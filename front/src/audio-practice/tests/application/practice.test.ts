@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest'
-import { FakeAudioPlayer, FakeTimer, flush } from '../test/fakes'
-import { PausePractice } from './pause-practice'
-import { PracticeRuntime } from './practice-runtime'
-import { ResumePractice } from './resume-practice'
-import { StartPractice } from './start-practice'
+import { FakeAudioPlayer, FakeTimer, flush } from '../fakes'
+import { PausePractice } from '../../application/pause-practice'
+import { PracticeRuntime } from '../../application/practice-runtime'
+import { ResumePractice } from '../../application/resume-practice'
+import { StartPractice } from '../../application/start-practice'
 
 const input = {
   audio: { id: '1', name: 'Once 02', src: '/once.m4a', duration: 30 },

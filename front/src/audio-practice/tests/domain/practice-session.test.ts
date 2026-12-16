@@ -7,7 +7,7 @@ import {
   start,
   waitElapsed,
   type PracticeSession,
-} from './practice-session'
+} from '../../domain/practice-session'
 
 const audio = { id: 'a', name: 'Once 02', src: '/a.m4a' }
 const idleSession = (tra = 2) =>

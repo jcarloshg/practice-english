@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { FakeAudioCatalog } from '../test/fakes'
-import { ListAudios } from './list-audios'
+import { FakeAudioCatalog } from '../fakes'
+import { ListAudios } from '../../application/list-audios'
 
 const audio = (n: number) => ({ id: `${n}`, name: `Audio ${n}`, src: `/${n}.m4a` })
 

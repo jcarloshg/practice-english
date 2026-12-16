@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { createPracticeSettings } from './practice-settings'
+import { createPracticeSettings } from '../../domain/practice-settings'
 
 describe('createPracticeSettings', () => {
   test('rejects a negative TWS', () => {

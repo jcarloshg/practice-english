@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { FakeAudioPlayer } from '../test/fakes'
-import { SelectAudio } from './select-audio'
+import { FakeAudioPlayer } from '../fakes'
+import { SelectAudio } from '../../application/select-audio'
 
 const audio = { id: '1', name: 'Once 02', src: '/once.m4a' }
 

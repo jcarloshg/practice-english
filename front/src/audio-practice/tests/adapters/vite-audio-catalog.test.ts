@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { ViteAudioCatalog } from './vite-audio-catalog'
+import { ViteAudioCatalog } from '../../adapters/vite-audio-catalog'
 
 test('lists only .m4a files with their name and url', async () => {
   // Arrange

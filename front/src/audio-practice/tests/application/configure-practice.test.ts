@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { ConfigurePractice } from './configure-practice'
+import { ConfigurePractice } from '../../application/configure-practice'
 
 const audio = { id: '1', name: 'Once 02', src: '/once.m4a', duration: 30 }
 

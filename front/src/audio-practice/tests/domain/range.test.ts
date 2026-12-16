@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { resolveRange } from './range'
+import { resolveRange } from '../../domain/range'
 
 describe('resolveRange', () => {
   test('uses the entire audio when no range is given', () => {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { HtmlAudioPlayer } from './html-audio-player'
+import { HtmlAudioPlayer } from '../../adapters/html-audio-player'
 
 class FakeElement extends EventTarget {
   src = ''

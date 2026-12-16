@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
-import { fail, ok } from '../../domain/result'
-import type { AudioPracticeUseCases } from '../../ports/inbound/use-cases'
-import { ListeningPage } from './ListeningPage'
+import { fail, ok } from '../../../domain/result'
+import type { AudioPracticeUseCases } from '../../../ports/inbound/use-cases'
+import { ListeningPage } from '../../../adapters/ui/ListeningPage'
 
 afterEach(cleanup)
 
