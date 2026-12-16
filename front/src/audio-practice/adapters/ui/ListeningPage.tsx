@@ -60,7 +60,7 @@ export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases })
 
   return (
     <section className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold text-slate-800">Listening</h1>
+      <h1 className="text-3xl font-bold">Listening</h1>
       {loaded && audios.length === 0 && <Message tone="info" text="Not audios available" />}
       <AudioList audios={audios} selectedId={selected?.id} onSelect={select} />
       <PracticeSettingsForm

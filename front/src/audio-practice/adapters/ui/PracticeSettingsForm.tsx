@@ -5,11 +5,11 @@ export interface SettingsValues {
   end: string
 }
 
-const fields: { key: keyof SettingsValues; label: string }[] = [
-  { key: 'tws', label: 'TWS (wait, seconds)' },
-  { key: 'tra', label: 'TRA (repetitions)' },
-  { key: 'start', label: 'Range start (seconds, optional)' },
-  { key: 'end', label: 'Range end (seconds, optional)' },
+const fields: { key: keyof SettingsValues; label: string; hint: string }[] = [
+  { key: 'tws', label: 'TWS (wait, seconds)', hint: 'Seconds to wait between rounds' },
+  { key: 'tra', label: 'TRA (repetitions)', hint: 'Times to play before each wait' },
+  { key: 'start', label: 'Range start (seconds, optional)', hint: 'Optional. Empty starts at the beginning' },
+  { key: 'end', label: 'Range end (seconds, optional)', hint: 'Optional. Empty plays to the end' },
 ]
 
 export function PracticeSettingsForm({
@@ -20,18 +20,25 @@ export function PracticeSettingsForm({
   onChange: (values: SettingsValues) => void
 }) {
   return (
-    <div className="grid grid-cols-2 gap-4">
-      {fields.map(({ key, label }) => (
-        <label key={key} className="flex flex-col gap-1 text-sm font-medium text-slate-700">
-          {label}
-          <input
-            inputMode="decimal"
-            value={values[key]}
-            onChange={(e) => onChange({ ...values, [key]: e.target.value })}
-            className="rounded-lg border border-slate-300 px-3 py-2"
-          />
-        </label>
-      ))}
-    </div>
+    <fieldset className="rounded-lg border border-edge bg-surface p-4">
+      <legend className="px-2 text-lg font-semibold">Practice settings</legend>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {fields.map(({ key, label, hint }) => (
+          <label key={key} className="flex flex-col gap-1 text-sm font-medium">
+            {label}
+            <input
+              inputMode="decimal"
+              value={values[key]}
+              onChange={(e) => onChange({ ...values, [key]: e.target.value })}
+              aria-describedby={`${key}-hint`}
+              className="min-h-11 rounded-lg border border-edge bg-page px-3 py-2 text-base text-ink"
+            />
+            <span id={`${key}-hint`} className="text-xs font-normal text-ink-muted">
+              {hint}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   )
 }

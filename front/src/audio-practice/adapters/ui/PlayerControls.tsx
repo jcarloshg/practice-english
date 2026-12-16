@@ -1,5 +1,12 @@
 import type { SessionState } from '../../domain/practice-session'
 
+const labels: Record<SessionState, string> = {
+  idle: 'Idle',
+  playing: 'Playing',
+  waiting: 'Waiting',
+  paused: 'Paused',
+}
+
 export function PlayerControls({
   state,
   disabled,
@@ -13,12 +20,12 @@ export function PlayerControls({
 }) {
   const running = state === 'playing' || state === 'waiting'
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <button
         type="button"
         onClick={onPlay}
         disabled={disabled || running}
-        className="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white disabled:opacity-40"
+        className="min-h-11 rounded-lg bg-accent px-6 font-semibold text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
       >
         Play
       </button>
@@ -26,11 +33,13 @@ export function PlayerControls({
         type="button"
         onClick={onPause}
         disabled={!running}
-        className="rounded-lg bg-slate-700 px-4 py-2 font-medium text-white disabled:opacity-40"
+        className="min-h-11 rounded-lg border border-edge bg-surface px-6 font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50"
       >
         Pause
       </button>
-      <span className="text-sm text-slate-500">{state}</span>
+      <p role="status" className="text-sm text-ink-muted">
+        Status: <span className="font-semibold text-ink">{labels[state] ?? state}</span>
+      </p>
     </div>
   )
 }

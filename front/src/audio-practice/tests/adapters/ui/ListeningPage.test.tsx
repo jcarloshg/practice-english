@@ -49,3 +49,23 @@ test('shows an error message when the selected audio fails to load', async () =>
   // Assert
   await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Could not load "Once 02"'))
 })
+
+test('announces invalid settings as an alert', async () => {
+  // Arrange
+  const audio = { id: '1', name: 'Once 02', src: '/once.m4a' }
+  const useCases = fakeUseCases({
+    listAudios: { execute: async () => ok([audio]) },
+    configurePractice: { execute: () => fail({ kind: 'InvalidInput', field: 'tws', message: 'TWS must be a non-negative number' }) },
+  })
+  render(<ListeningPage useCases={useCases} />)
+  const pick = await screen.findByRole('button', { name: 'Once 02' })
+  pick.click()
+  const play = screen.getByRole('button', { name: 'Play' })
+  await waitFor(() => expect((play as HTMLButtonElement).disabled).toBe(false))
+
+  // Act
+  play.click()
+
+  // Assert
+  await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('TWS must be a non-negative number'))
+})

@@ -1,0 +1,40 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, expect, test } from 'vitest'
+import { AudioList } from '../../../adapters/ui/AudioList'
+
+afterEach(cleanup)
+
+const audios = [
+  { id: '1', name: 'Once 01', src: '/1.m4a' },
+  { id: '2', name: 'Once 02', src: '/2.m4a' },
+]
+
+test('marks the selected audio with text, not only colour', () => {
+  // Arrange / Act
+  render(<AudioList audios={audios} selectedId="2" onSelect={() => {}} />)
+  // Assert
+  const selected = screen.getByRole('button', { name: /Once 02/ })
+  expect(selected.getAttribute('aria-pressed')).toBe('true')
+  expect(selected.textContent).toContain('Selected')
+  const other = screen.getByRole('button', { name: 'Once 01' })
+  expect(other.getAttribute('aria-pressed')).toBe('false')
+  expect(other.textContent).not.toContain('Selected')
+})
+
+test('calls onSelect with the clicked audio', () => {
+  // Arrange
+  const picked: string[] = []
+  render(<AudioList audios={audios} onSelect={(a) => picked.push(a.id)} />)
+  // Act
+  screen.getByRole('button', { name: 'Once 01' }).click()
+  // Assert
+  expect(picked).toEqual(['1'])
+})
+
+test('renders nothing when there are no audios', () => {
+  // Arrange / Act
+  render(<AudioList audios={[]} onSelect={() => {}} />)
+  // Assert
+  expect(screen.queryByRole('heading', { name: 'Audios' })).toBeNull()
+})

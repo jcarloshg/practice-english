@@ -1,1 +1,53 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic colour tokens. Components use these names (bg-surface, text-ink, ...) so each theme is tuned here only. */
+@theme {
+  --color-page: #f8fafc;
+  --color-surface: #ffffff;
+  --color-muted: #f1f5f9;
+  --color-edge: #64748b;
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-accent: #4338ca;
+  --color-on-accent: #ffffff;
+  --color-danger-bg: #fef2f2;
+  --color-danger-ink: #b91c1c;
+  --color-info-bg: #e2e8f0;
+  --color-info-ink: #1e293b;
+}
+
+.dark {
+  --color-page: #0b1120;
+  --color-surface: #111827;
+  --color-muted: #1f2937;
+  --color-edge: #94a3b8;
+  --color-ink: #f1f5f9;
+  --color-ink-muted: #cbd5e1;
+  --color-accent: #818cf8;
+  --color-on-accent: #0f172a;
+  --color-danger-bg: #450a0a;
+  --color-danger-ink: #fecaca;
+  --color-info-bg: #1f2937;
+  --color-info-ink: #e2e8f0;
+}
+
+body {
+  background-color: var(--color-page);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
