@@ -1,3 +1,4 @@
+import type { SessionState } from '../../domain/practice-session'
 import type { LoadFailed, NoAudios } from '../../application/errors'
 import type { Audio } from '../../domain/audio'
 import type { InvalidInput } from '../../domain/invalid-input'
@@ -24,4 +25,36 @@ export interface ConfigurePracticeInput {
 
 export interface ConfigurePracticeUseCase {
   execute(input: ConfigurePracticeInput): Result<{ settings: PracticeSettings; range: Range }, InvalidInput>
+}
+
+export interface StartPracticeInput {
+  audio: Audio
+  range: Range
+  settings: PracticeSettings
+}
+
+export interface StartPracticeUseCase {
+  /** Runs the cycle; resolves once the user pauses. */
+  execute(input: StartPracticeInput): Promise<void>
+}
+
+export interface PausePracticeUseCase {
+  execute(): void
+}
+
+export interface ResumePracticeUseCase {
+  /** Continues from the paused position; resolves once the user pauses again. */
+  execute(): Promise<void>
+}
+
+/** Everything the UI can call; the composition root builds it. */
+export interface AudioPracticeUseCases {
+  listAudios: ListAudiosUseCase
+  selectAudio: SelectAudioUseCase
+  configurePractice: ConfigurePracticeUseCase
+  startPractice: StartPracticeUseCase
+  pausePractice: PausePracticeUseCase
+  resumePractice: ResumePracticeUseCase
+  /** Calls the listener on every session change; returns an unsubscribe function. */
+  onSessionChange(listener: (state: SessionState) => void): () => void
 }

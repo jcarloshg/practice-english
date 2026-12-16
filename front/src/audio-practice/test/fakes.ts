@@ -4,6 +4,15 @@ import type { AudioCatalog } from '../ports/outbound/audio-catalog'
 import type { AudioPlayer } from '../ports/outbound/audio-player'
 import type { Timer } from '../ports/outbound/timer'
 
+const untilAborted = (signal: AbortSignal) =>
+  new Promise<'aborted'>((resolve) => {
+    if (signal.aborted) return resolve('aborted')
+    signal.addEventListener('abort', () => resolve('aborted'), { once: true })
+  })
+
+// Yields so queued promise callbacks (the loop) can run.
+export const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
+
 export class FakeAudioCatalog implements AudioCatalog {
   private readonly audios: Audio[]
 
@@ -15,11 +24,20 @@ export class FakeAudioCatalog implements AudioCatalog {
   }
 }
 
+interface FakePlayerOptions {
+  duration?: number
+  loadFails?: boolean
+  /** Plays that finish instantly; later ones stay playing until aborted. Default: all finish. */
+  instantPlays?: number
+  position?: number
+}
+
 export class FakeAudioPlayer implements AudioPlayer {
   readonly played: Range[] = []
-  private readonly options: { duration?: number; loadFails?: boolean }
+  pauseCalls = 0
+  private readonly options: FakePlayerOptions
 
-  constructor(options: { duration?: number; loadFails?: boolean } = {}) {
+  constructor(options: FakePlayerOptions = {}) {
     this.options = options
   }
 
@@ -30,20 +48,31 @@ export class FakeAudioPlayer implements AudioPlayer {
   async playRange(range: Range, signal: AbortSignal) {
     if (signal.aborted) return 'aborted' as const
     this.played.push(range)
+    if (this.played.length > (this.options.instantPlays ?? Infinity)) return untilAborted(signal)
+    await Promise.resolve()
     return 'ended' as const
   }
-  pause() {}
-  async resume() {}
+  pause() {
+    this.pauseCalls += 1
+  }
   position() {
-    return 0
+    return this.options.position ?? 0
   }
 }
 
 export class FakeTimer implements Timer {
   readonly waits: number[] = []
+  private readonly elapsingWaits: number
+
+  /** The first `elapsingWaits` waits elapse; later ones stay pending until aborted. */
+  constructor(elapsingWaits = Infinity) {
+    this.elapsingWaits = elapsingWaits
+  }
   async wait(seconds: number, signal: AbortSignal) {
     if (signal.aborted) return 'aborted' as const
     this.waits.push(seconds)
+    if (this.waits.length > this.elapsingWaits) return untilAborted(signal)
+    await Promise.resolve()
     return 'elapsed' as const
   }
 }

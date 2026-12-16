@@ -7,6 +7,5 @@ export interface AudioPlayer {
   /** Resolves when the range ends, or 'aborted' when the signal fires. */
   playRange(range: Range, signal: AbortSignal): Promise<'ended' | 'aborted'>
   pause(): void
-  resume(): Promise<void>
   position(): number
 }
