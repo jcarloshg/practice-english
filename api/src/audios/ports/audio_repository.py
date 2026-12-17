@@ -1,0 +1,16 @@
+from typing import Protocol
+
+from ..domain.audio import Audio
+from ..domain.relative_path import RelativePath
+
+
+class AudioRepository(Protocol):
+    def list(self) -> list[Audio]: ...
+
+    def get(self, audio_id: int) -> Audio | None: ...
+
+    def add(self, name: str, relative_path: RelativePath, script: str) -> Audio: ...
+
+    def remove(self, relative_path: RelativePath) -> None: ...
+
+    def paths(self) -> set[str]: ...

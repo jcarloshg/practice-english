@@ -1,0 +1,32 @@
+import logging
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from .audios.adapters.file_system_audio_folder import FileSystemAudioFolder
+from .audios.adapters.http.router import create_router
+from .audios.adapters.sqlite_audio_repository import SqliteAudioRepository
+from .audios.application.get_audio import GetAudio
+from .audios.application.list_audios import ListAudios
+from .audios.application.sync_audios import SyncAudios
+from .config import Config, load_config
+
+logger = logging.getLogger(__name__)
+FRONTEND_ORIGIN = "http://localhost:5173"
+
+
+def create_app(config: Config | None = None) -> FastAPI:
+    config = config or load_config()
+    repository = SqliteAudioRepository(config.db_path)
+    folder = FileSystemAudioFolder(config.audios_dir)
+
+    result = SyncAudios(repository, folder).execute()
+    logger.info("audio sync: %d added, %d removed", result.added, result.removed)
+
+    app = FastAPI(title="Practice English API")
+    app.add_middleware(
+        CORSMiddleware, allow_origins=[FRONTEND_ORIGIN], allow_methods=["GET"], allow_headers=["*"]
+    )
+    app.include_router(create_router(ListAudios(repository), GetAudio(repository)))
+    return app
+
