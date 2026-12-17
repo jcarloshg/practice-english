@@ -1,6 +1,7 @@
 import { Check, X } from 'lucide-react'
 import { pointsToPass, type Attempt } from '../../domain/writing'
 import { ChatBubble } from './ChatBubble'
+import { FeedbackList } from './FeedbackList'
 import { messages } from './messages'
 import { RightAnswer } from './RightAnswer'
 
@@ -26,7 +27,7 @@ export function AttemptMessage({ attempt }: { attempt: Attempt }) {
         </p>
         <div className="flex flex-col gap-1">
           <p className="text-sm font-semibold text-muted-foreground">{messages.feedback}</p>
-          <p className="whitespace-pre-line break-words text-foreground">{attempt.feedback}</p>
+          <FeedbackList text={attempt.feedback} />
         </div>
         {attempt.rightAnswer && <RightAnswer text={attempt.rightAnswer} />}
       </ChatBubble>

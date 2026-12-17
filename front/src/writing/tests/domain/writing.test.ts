@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { currentSentence, filterSentences, modelsOf, noFilters, type SentenceSummary, isPassed, pointsToPass, validateAnswer, validateGrammar } from '../../domain/writing'
+import { currentSentence, feedbackPoints, filterSentences, modelsOf, noFilters, type SentenceSummary, isPassed, pointsToPass, validateAnswer, validateGrammar } from '../../domain/writing'
 
 test('isPassed is true at 90 and false at 89', () => {
   // Arrange / Act / Assert
@@ -60,5 +60,23 @@ describe('filterSentences', () => {
   })
   test('the models come from the list, sorted', () => {
     expect(modelsOf(list)).toEqual(['Unknown model', 'llama3.2:3b'])
+  })
+})
+
+describe('feedbackPoints', () => {
+  test('splits dash lines into points without the marker', () => {
+    expect(feedbackPoints('- Use past simple\n- Check the article')).toEqual(['Use past simple', 'Check the article'])
+  })
+  test('keeps a one-sentence feedback as one point', () => {
+    expect(feedbackPoints('Use the present perfect.')).toEqual(['Use the present perfect.'])
+  })
+  test('drops blank lines and removes star, bullet and number markers', () => {
+    expect(feedbackPoints('* x\n\n\u2022 y\n1. z\n-\r\n  ')).toEqual(['x', 'y', 'z'])
+  })
+  test('keeps a very long text as at least one point', () => {
+    expect(feedbackPoints('a'.repeat(2000))).toHaveLength(1)
+  })
+  test('gives no points for an empty text', () => {
+    expect(feedbackPoints('  ')).toEqual([])
   })
 })

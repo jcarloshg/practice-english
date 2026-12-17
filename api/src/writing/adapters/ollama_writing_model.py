@@ -1,4 +1,5 @@
 import json
+from collections.abc import Sequence
 import logging
 import time
 
@@ -30,8 +31,10 @@ class OllamaWritingModel:
             raise InvalidModelReply("missing sentence")
         return reply["sentence"]
 
-    def evaluate(self, grammar: str, sentence: str, answer: str) -> Evaluation:
-        reply = self._chat(prompts.EVALUATE_SYSTEM, prompts.evaluate_user(grammar, sentence, answer))
+    def evaluate(
+        self, grammar: str, sentence: str, answer: str, known_right_answers: Sequence[str] = ()
+    ) -> Evaluation:
+        reply = self._chat(prompts.EVALUATE_SYSTEM, prompts.evaluate_user(grammar, sentence, answer, known_right_answers))
         if "score" not in reply or "feedback" not in reply or "right_answer" not in reply:
             raise InvalidModelReply("missing score, feedback or right answer")
         return Evaluation(score=reply["score"], feedback=reply["feedback"], right_answer=reply["right_answer"])

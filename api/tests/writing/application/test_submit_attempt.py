@@ -125,3 +125,48 @@ def test_a_bad_right_answer_followed_by_a_good_one_saves_the_second():
     attempt = SubmitAttempt(repo, model).execute(1, "answer")
 
     assert (attempt.score, attempt.right_answer) == (85, "Right.")
+
+
+def with_a_right_answer(right="I have lived here for five years."):
+    repo, model = started([Evaluation(60, "Close.", right)])
+    SubmitAttempt(repo, model).execute(1, "I live here")
+    model.evaluate_calls.clear()
+    model.known_right_answers_calls.clear()
+    return repo, model
+
+
+@pytest.mark.parametrize("typed", ["i have lived here for five years", " I have  lived here for five years! "])
+def test_a_copied_right_answer_passes_with_100_and_does_not_call_the_model(typed):
+    repo, model = with_a_right_answer()
+
+    attempt = SubmitAttempt(repo, model).execute(1, typed)
+
+    assert (attempt.score, attempt.passed, attempt.right_answer) == (100, True, "I have lived here for five years.")
+    assert repo.get_sentence(1).passed is True
+    assert model.evaluate_calls == []
+
+
+def test_a_copied_right_answer_passes_even_if_the_model_is_down():
+    repo, _ = with_a_right_answer()
+    down = FakeWritingModel(evaluations=[ModelUnavailable()])
+
+    attempt = SubmitAttempt(repo, down).execute(1, "I have lived here for five years.")
+
+    assert attempt.passed is True
+
+
+def test_a_different_answer_still_goes_to_the_model_with_the_known_right_answers():
+    repo, model = with_a_right_answer()
+
+    SubmitAttempt(repo, model).execute(1, "I live here for five years.")
+
+    assert len(model.evaluate_calls) == 1
+    assert model.known_right_answers_calls == [("I have lived here for five years.",)]
+
+
+def test_the_first_answer_of_a_sentence_goes_to_the_model_with_no_reference():
+    repo, model = started([Evaluation(60, "Close.")])
+
+    SubmitAttempt(repo, model).execute(1, "I live here")
+
+    assert model.known_right_answers_calls == [()]

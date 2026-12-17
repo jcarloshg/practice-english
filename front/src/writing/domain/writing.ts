@@ -37,6 +37,15 @@ export const isPassed = (attempt: Pick<Attempt, 'score'>): boolean => attempt.sc
 /** Points still missing to pass; 0 once the pass mark is reached. */
 export const pointsToPass = (score: number): number => Math.max(0, PASS_SCORE - score)
 
+/** The feedback as separate points: one per line, list markers removed, empty lines dropped. Never empty for a non-empty text. */
+export const feedbackPoints = (text: string): string[] => {
+  const points = text
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*(?:[-*\u2022]|\d+[.)])\s+/, '').trim())
+    .filter((line) => line !== '' && !/^[-*\u2022]+$/.test(line))
+  return points.length > 0 ? points : text.trim() === '' ? [] : [text.trim()]
+}
+
 /** The sentence the learner is working on: the newest one. */
 export const currentSentence = (conversation: Conversation): Sentence | undefined => conversation.sentences.at(-1)
 

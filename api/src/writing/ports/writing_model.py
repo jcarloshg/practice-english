@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from collections.abc import Sequence
 from typing import Protocol
 
 
@@ -17,4 +18,6 @@ class WritingModel(Protocol):
 
     def generate_sentence(self, grammar: str) -> object: ...
 
-    def evaluate(self, grammar: str, sentence: str, answer: str) -> Evaluation: ...
+    def evaluate(
+        self, grammar: str, sentence: str, answer: str, known_right_answers: Sequence[str] = ()
+    ) -> Evaluation: ...

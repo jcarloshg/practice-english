@@ -70,7 +70,7 @@ test('shows the learner answer as a "You" message, then the tutor result in that
   const answer = screen.getByText('I live here since 2020')
   expect(answer.getAttribute('lang')).toBe('en')
   expect(within(answer.closest('li')!).getByText('You')).toBeTruthy()
-  const tutor = screen.getByText('Use the present perfect.').closest('li')!
+  const tutor = screen.getByText('Use the present perfect.').closest('ul')!.closest('li')!
   expect(within(tutor).getByText('Tutor')).toBeTruthy()
   expect(answer.compareDocumentPosition(tutor) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
@@ -80,7 +80,7 @@ test('the sides differ by alignment and the score keeps its mark and words', () 
   renderAttempt(attempt())
   // Assert
   expect(screen.getByText('I live here since 2020').closest('li')!.className).toContain('self-end')
-  expect(screen.getByText('Use the present perfect.').closest('li')!.className).toContain('self-start')
+  expect(screen.getByText('Use the present perfect.').closest('ul')!.closest('li')!.className).toContain('self-start')
   expect(screen.getByText('62 / 100')).toBeTruthy()
   expect(screen.getByText('Not yet: 28 points to go')).toBeTruthy()
 })

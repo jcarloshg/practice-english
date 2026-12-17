@@ -39,7 +39,12 @@ const userEvent = {
   click: async (element: HTMLElement) => fireEvent.click(element),
 }
 
-const buttonNames = () => screen.getAllByRole('button').map((b) => b.textContent)
+// The reveal button of a right answer (aria-expanded) is not an action of the page.
+const buttonNames = () =>
+  screen
+    .getAllByRole('button')
+    .filter((b) => !b.hasAttribute('aria-expanded'))
+    .map((b) => b.textContent)
 
 test('with nothing saved it explains the page and offers one labelled field and one primary action', async () => {
   // Arrange / Act

@@ -168,3 +168,20 @@ def test_an_f14_database_gets_the_right_answer_column_and_keeps_its_attempts(tmp
 
     attempt = repo.conversation(1).sentences[0].attempts[0]
     assert (attempt.answer, attempt.score, attempt.right_answer) == ("x", 40, None)
+
+
+def test_right_answers_are_distinct_non_null_and_only_of_that_sentence(db):
+    from src.writing.domain.values import RightAnswer
+
+    repo = SqlitePracticeRepository(db)
+    session = repo.add_session(Grammar("past"))
+    one = repo.add_sentence(session.id, SentenceText("Fui"))
+    other = repo.add_sentence(session.id, SentenceText("Fuimos"))
+    repo.add_attempt(one.id, Answer("a"), Score(10), Feedback("f"), RightAnswer("I went."))
+    repo.add_attempt(one.id, Answer("b"), Score(10), Feedback("f"))
+    repo.add_attempt(one.id, Answer("c"), Score(10), Feedback("f"), RightAnswer("I went."))
+    repo.add_attempt(one.id, Answer("d"), Score(10), Feedback("f"), RightAnswer("I did go."))
+    repo.add_attempt(other.id, Answer("e"), Score(10), Feedback("f"), RightAnswer("We went."))
+
+    assert repo.right_answers(one.id) == ["I did go.", "I went."]
+    assert repo.right_answers(other.id) == ["We went."]

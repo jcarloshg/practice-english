@@ -18,6 +18,7 @@ class FakeWritingModel:
         self._evaluations = list(evaluations)
         self.sentence_calls: list[str] = []
         self.evaluate_calls: list[tuple[str, str, str]] = []
+        self.known_right_answers_calls: list[tuple[str, ...]] = []
 
     @staticmethod
     def _next(queue):
@@ -30,8 +31,9 @@ class FakeWritingModel:
         self.sentence_calls.append(grammar)
         return self._next(self._sentences)
 
-    def evaluate(self, grammar, sentence, answer):
+    def evaluate(self, grammar, sentence, answer, known_right_answers=()):
         self.evaluate_calls.append((grammar, sentence, answer))
+        self.known_right_answers_calls.append(tuple(known_right_answers))
         evaluation = self._next(self._evaluations)
         # Most tests do not care about the right answer: give a valid one unless the test sets its own value.
         return replace(evaluation, right_answer=DEFAULT_RIGHT_ANSWER) if evaluation.right_answer is None else evaluation
@@ -72,6 +74,10 @@ class InMemoryPracticeRepository:
         )
         self.attempts.append(attempt)
         return attempt
+
+    def right_answers(self, sentence_id):
+        found = [a.right_answer for a in reversed(self.attempts) if a.sentence_id == sentence_id and a.right_answer]
+        return list(dict.fromkeys(found))
 
     def get_session(self, session_id):
         return next((s for s in self.sessions if s.id == session_id), None)

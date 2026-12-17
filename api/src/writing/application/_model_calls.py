@@ -1,4 +1,4 @@
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import TypeVar
 
 from ..domain.errors import InvalidFeedback, InvalidModelReply, InvalidRightAnswer, InvalidScore, InvalidSentence
@@ -26,9 +26,11 @@ def ask_for_sentence(model: WritingModel, grammar: str) -> SentenceText:
     return with_one_retry(call)
 
 
-def ask_for_evaluation(model: WritingModel, grammar: str, sentence: str, answer: str) -> tuple[Score, Feedback, RightAnswer]:
+def ask_for_evaluation(
+    model: WritingModel, grammar: str, sentence: str, answer: str, known_right_answers: Sequence[str] = ()
+) -> tuple[Score, Feedback, RightAnswer]:
     def call() -> tuple[Score, Feedback, RightAnswer]:
-        evaluation: Evaluation = model.evaluate(grammar, sentence, answer)
+        evaluation: Evaluation = model.evaluate(grammar, sentence, answer, known_right_answers)
         try:
             return Score(evaluation.score), Feedback(evaluation.feedback), RightAnswer(evaluation.right_answer)  # type: ignore[arg-type]
         except (InvalidScore, InvalidFeedback, InvalidRightAnswer) as error:

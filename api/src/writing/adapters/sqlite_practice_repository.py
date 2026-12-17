@@ -114,6 +114,14 @@ class SqlitePracticeRepository:
                 right_answer.value if right_answer else None,
             )
 
+    def right_answers(self, sentence_id: int) -> list[str]:
+        with closing(self._connect()) as conn:
+            rows = conn.execute(
+                "SELECT right_answer FROM write_attempts WHERE sentence_id = ? AND right_answer IS NOT NULL GROUP BY right_answer ORDER BY MAX(id) DESC",
+                (sentence_id,),
+            ).fetchall()
+        return [row[0] for row in rows]
+
     def get_session(self, session_id: int) -> PracticeSession | None:
         with closing(self._connect()) as conn:
             row = conn.execute("SELECT id, grammar, created_at FROM write_sessions WHERE id = ?", (session_id,)).fetchone()
