@@ -27,6 +27,6 @@ def create_app(config: Config | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware, allow_origins=[FRONTEND_ORIGIN], allow_methods=["GET"], allow_headers=["*"]
     )
-    app.include_router(create_router(ListAudios(repository), GetAudio(repository)))
+    app.include_router(create_router(ListAudios(repository), GetAudio(repository), config.audios_dir))
     return app
 

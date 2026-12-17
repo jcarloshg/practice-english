@@ -29,3 +29,9 @@ def test_allows_cors_for_the_frontend_dev_origin(tmp_path):
     )
 
     assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_serves_the_file_of_a_synced_audio(tmp_path):
+    response = make_client(tmp_path).get("/audios/1/file")
+
+    assert (response.status_code, response.content) == (200, b"x")
