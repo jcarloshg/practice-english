@@ -153,3 +153,19 @@ test('starts again instead of resuming when the range changes after a pause', as
   await waitFor(() => expect(start).toHaveBeenCalled())
   expect(resume).not.toHaveBeenCalled()
 })
+
+test('shows the script of the selected audio as word buttons', async () => {
+  // Arrange
+  const audio = { id: '1', name: 'According 01', src: '/a.m4a', script: 'The words and then' }
+  const useCases = fakeUseCases({
+    listAudios: { execute: async () => ok([audio]) },
+    registerWordClick: { execute: async () => ok(1) },
+  })
+  render(<ListeningPage useCases={useCases} />)
+
+  // Act
+  fireEvent.click(await screen.findByText('According 01'))
+
+  // Assert
+  expect(await screen.findByRole('button', { name: 'words' })).toBeTruthy()
+})

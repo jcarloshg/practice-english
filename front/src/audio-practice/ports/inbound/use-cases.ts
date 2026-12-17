@@ -1,5 +1,5 @@
 import type { SessionState } from '../../domain/practice-session'
-import type { CatalogUnavailable, LoadFailed, NoAudios, WaveformFailed } from '../../application/errors'
+import type { CatalogUnavailable, ClickFailed, LoadFailed, NoAudios, WaveformFailed } from '../../application/errors'
 import type { Audio } from '../../domain/audio'
 import type { InvalidInput } from '../../domain/invalid-input'
 import type { PracticeSettings } from '../../domain/practice-settings'
@@ -52,6 +52,11 @@ export interface ResumePracticeUseCase {
   execute(): Promise<void>
 }
 
+export interface RegisterWordClickUseCase {
+  /** Counts a click on a script word; resolves with the word's new total. */
+  execute(audioId: string, rawWord: string): Promise<Result<number, ClickFailed>>
+}
+
 /** Everything the UI can call; the composition root builds it. */
 export interface AudioPracticeUseCases {
   listAudios: ListAudiosUseCase
@@ -61,6 +66,7 @@ export interface AudioPracticeUseCases {
   startPractice: StartPracticeUseCase
   pausePractice: PausePracticeUseCase
   resumePractice: ResumePracticeUseCase
+  registerWordClick: RegisterWordClickUseCase
   /** Calls the listener on every session change; returns an unsubscribe function. */
   onSessionChange(listener: (state: SessionState) => void): () => void
 }

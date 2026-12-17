@@ -7,6 +7,7 @@ import { AudioList } from './AudioList'
 import { Message } from './Message'
 import { PlayerControls } from './PlayerControls'
 import { Waveform } from './Waveform'
+import { ScriptView } from './ScriptView'
 import { PracticeSettingsForm, type SettingsValues } from './PracticeSettingsForm'
 
 const emptySettings: SettingsValues = { tws: '', tra: '', start: '', end: '' }
@@ -98,6 +99,13 @@ export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases })
           start={values.start}
           end={values.end}
           onRangeChange={changeRange}
+        />
+      )}
+      {selected && (
+        <ScriptView
+          audioId={selected.id}
+          script={selected.script ?? ''}
+          registerWordClick={useCases.registerWordClick}
         />
       )}
       <PracticeSettingsForm

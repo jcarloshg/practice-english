@@ -24,6 +24,6 @@ export class ApiAudioCatalog implements AudioCatalog {
     const response = await this.fetchJson(`${this.baseUrl}/audios`)
     if (!response.ok) throw new Error(`Audio API answered ${response.status}`)
     const items = (await response.json()) as AudioOut[]
-    return items.map(({ id, name }) => ({ id: String(id), name, src: `${this.baseUrl}/audios/${id}/file` }))
+    return items.map(({ id, name, script }) => ({ id: String(id), name, script, src: `${this.baseUrl}/audios/${id}/file` }))
   }
 }

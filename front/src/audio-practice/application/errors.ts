@@ -34,3 +34,13 @@ export const catalogUnavailable = (): CatalogUnavailable => ({
   kind: 'CatalogUnavailable',
   message: 'Could not load the audios. Check that the API is running.',
 })
+
+export interface ClickFailed {
+  kind: 'ClickFailed'
+  message: string
+}
+
+export const clickFailed = (): ClickFailed => ({
+  kind: 'ClickFailed',
+  message: 'Could not save your click. Check that the API is running.',
+})
