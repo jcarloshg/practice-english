@@ -38,9 +38,9 @@ export function HomePage() {
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-[28px] leading-tight font-bold text-heading">Home</h1>
-        <p className="max-w-2xl text-text">Pick a word you struggle with, then practice it.</p>
-        <p role="status" className="min-h-6 text-sm text-muted">
+        <h1 className="text-2xl font-semibold tracking-tight">Home</h1>
+        <p className="max-w-2xl text-foreground">Pick a word you struggle with, then practice it.</p>
+        <p role="status" className="min-h-6 text-sm text-muted-foreground">
           {wordsQuery.isFetching && !wordsQuery.isPending ? 'Refreshing your words…' : ''}
         </p>
       </header>
@@ -61,10 +61,10 @@ export function HomePage() {
 
       <section aria-labelledby="skills-heading" className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
-          <h2 id="skills-heading" className="text-xl leading-snug font-bold text-heading">
+          <h2 id="skills-heading" className="text-xl leading-snug font-bold text-foreground">
             {selected ? `Ways to practice "${selected}"` : 'Ways to practice'}
           </h2>
-          {!selected && <p className="text-sm text-muted">Choose a word above to see audios and exercises for it.</p>}
+          {!selected && <p className="text-sm text-muted-foreground">Choose a word above to see audios and exercises for it.</p>}
         </div>
         <ul className="grid grid-cols-2 gap-4">
           <SkillCard kind="listening" skill="Listen" description="Hear it in your audios." word={selected} href="/listening">
@@ -80,7 +80,7 @@ export function HomePage() {
 }
 
 function AudiosWithWord({ word, audios, onRetry }: { word?: string; audios?: Load<HomeAudio>; onRetry: () => void }) {
-  if (!word || !audios) return <p className="text-sm text-muted">Select a word to see the audios that contain it.</p>
+  if (!word || !audios) return <p className="text-sm text-muted-foreground">Select a word to see the audios that contain it.</p>
   if (audios.status === 'loading')
     return (
       <div role="status" aria-label="Loading audios" className="flex flex-col gap-2">
@@ -97,7 +97,7 @@ function AudiosWithWord({ word, audios, onRetry }: { word?: string; audios?: Loa
         </Button>
       </>
     )
-  if (audios.items.length === 0) return <p className="text-sm text-muted">No audio contains "{word}" in its script yet.</p>
+  if (audios.items.length === 0) return <p className="text-sm text-muted-foreground">No audio contains "{word}" in its script yet.</p>
   return (
     <ul aria-label={`Audios with "${word}"`} className="flex flex-col gap-2">
       {audios.items.map((audio) => (
@@ -105,9 +105,9 @@ function AudiosWithWord({ word, audios, onRetry }: { word?: string; audios?: Loa
           <Link
             to="/listening"
             search={{ audio: audio.id }}
-            className="flex min-h-12 items-center gap-3 rounded-xl border border-border bg-surface px-4 py-2 font-medium text-text hover:bg-bg active:bg-tint-info"
+            className="flex min-h-12 items-center gap-3 rounded-xl border border-border bg-card px-4 py-2 font-medium text-foreground hover:bg-background active:bg-muted"
           >
-            <PlayCircle size={24} aria-hidden="true" className="shrink-0 text-primary-text" />
+            <PlayCircle size={24} aria-hidden="true" className="shrink-0 text-foreground" />
             {audio.name}
           </Link>
         </li>

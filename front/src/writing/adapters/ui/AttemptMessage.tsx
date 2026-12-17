@@ -17,7 +17,7 @@ export function AttemptMessage({ attempt }: { attempt: Attempt }) {
       <ChatBubble side="tutor" label={messages.tutor}>
         <p
           className={`flex flex-wrap items-center gap-2 self-start rounded-lg px-3 py-1 font-semibold ${
-            attempt.passed ? 'bg-success-bg text-success-text' : 'bg-tint-warn text-warn-text'
+            attempt.passed ? 'bg-muted text-foreground' : 'bg-muted text-foreground'
           }`}
         >
           {attempt.passed ? <Check size={20} aria-hidden="true" /> : <X size={20} aria-hidden="true" />}
@@ -25,8 +25,8 @@ export function AttemptMessage({ attempt }: { attempt: Attempt }) {
           <span>{status}</span>
         </p>
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-semibold text-muted">{messages.feedback}</p>
-          <p className="whitespace-pre-line break-words text-text">{attempt.feedback}</p>
+          <p className="text-sm font-semibold text-muted-foreground">{messages.feedback}</p>
+          <p className="whitespace-pre-line break-words text-foreground">{attempt.feedback}</p>
         </div>
         {attempt.rightAnswer && <RightAnswer text={attempt.rightAnswer} />}
       </ChatBubble>

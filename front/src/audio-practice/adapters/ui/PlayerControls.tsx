@@ -27,12 +27,12 @@ export function PlayerControls({
         <Play size={16} aria-hidden="true" />
         Play
       </Button>
-      <Button type="button" variant="outline" onClick={onPause} disabled={!running} className="bg-surface">
+      <Button type="button" variant="outline" onClick={onPause} disabled={!running} className="bg-card">
         <Pause size={16} aria-hidden="true" />
         Pause
       </Button>
-      <p role="status" className="text-sm text-muted">
-        Status: <span className="font-semibold text-text">{labels[state] ?? state}</span>
+      <p role="status" className="text-sm text-muted-foreground">
+        Status: <span className="font-semibold text-foreground">{labels[state] ?? state}</span>
       </p>
     </div>
   )

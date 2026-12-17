@@ -118,8 +118,8 @@ export function ListeningPage({ requestedId }: { requestedId?: string }) {
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
-          <h1 className="text-[28px] leading-tight font-bold text-heading">Listening</h1>
-          <p className="max-w-2xl text-text">
+          <h1 className="text-2xl font-semibold tracking-tight">Listening</h1>
+          <p className="max-w-2xl text-foreground">
             Pick an audio, read its script and replay it. Click the words you could not understand.
           </p>
         </div>
@@ -145,7 +145,7 @@ export function ListeningPage({ requestedId }: { requestedId?: string }) {
         </ScriptView>
       ) : (
         <Card id="script" title="Read along" emphasis>
-          <p className="text-muted">The waveform and the script appear here after you select an audio.</p>
+          <p className="text-muted-foreground">The waveform and the script appear here after you select an audio.</p>
         </Card>
       )}
       <Card id="practice" title="Practice settings">

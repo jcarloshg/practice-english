@@ -35,7 +35,7 @@ export function PracticeSettingsForm({
               onChange={(e) => onChange({ ...values, [key]: e.target.value })}
               aria-describedby={`${key}-hint`}
             />
-            <span id={`${key}-hint`} className="text-xs font-normal text-muted">
+            <span id={`${key}-hint`} className="text-xs font-normal text-muted-foreground">
               {hint}
             </span>
           </Label>

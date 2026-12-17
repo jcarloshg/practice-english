@@ -7,7 +7,7 @@ import { errorMessage } from '../query/error-message'
 export function RouteError({ error, reset }: ErrorComponentProps) {
   return (
     <section className="flex flex-col gap-6">
-      <h1 className="text-[28px] leading-tight font-bold text-heading">Something went wrong</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Something went wrong</h1>
       <div className="flex flex-col items-start gap-4">
         <Message text={errorMessage(error)} />
         <div className="flex flex-wrap gap-2">

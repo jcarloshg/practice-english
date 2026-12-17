@@ -24,11 +24,11 @@ export function Conversation({
   const end = useStickToBottom(`${items.length}:${conversation.sentences.length}:${pending}`)
   return (
     <div className="flex flex-col gap-4">
-      <p className="self-start rounded-lg bg-tint-info px-3 py-1 text-sm font-semibold break-words text-text">
+      <p className="self-start rounded-lg bg-muted px-3 py-1 text-sm font-semibold break-words text-foreground">
         {messages.grammarChip(conversation.grammar)}
       </p>
       {conversation.sentences.length === 0 ? (
-        <p className="text-muted">{messages.noSentenceYet}</p>
+        <p className="text-muted-foreground">{messages.noSentenceYet}</p>
       ) : (
         items.length > 0 && (
           <ol aria-label={messages.conversationLabel} aria-live="polite" aria-relevant="additions" className="flex flex-col gap-6">

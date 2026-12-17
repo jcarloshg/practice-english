@@ -4,8 +4,8 @@ import { messages } from './messages'
 export function WriteEmptyState() {
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="text-xl leading-snug font-bold text-heading">{messages.emptyTitle}</h2>
-      <p className="max-w-2xl text-text">{messages.emptyBody}</p>
+      <h2 className="text-xl leading-snug font-bold text-foreground">{messages.emptyTitle}</h2>
+      <p className="max-w-2xl text-foreground">{messages.emptyBody}</p>
     </div>
   )
 }

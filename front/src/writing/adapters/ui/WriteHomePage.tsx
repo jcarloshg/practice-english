@@ -23,8 +23,8 @@ export function WriteHomePage({ onNewPractice, onOpenSession }: { onNewPractice:
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-2">
-          <h1 className="text-[28px] leading-tight font-bold text-heading">{messages.title}</h1>
-          <p className="text-muted">{messages.homeSubtitle}</p>
+          <h1 className="text-2xl font-semibold tracking-tight">{messages.title}</h1>
+          <p className="text-muted-foreground">{messages.homeSubtitle}</p>
         </div>
         <Button asChild className="shrink-0">
           <a
@@ -67,9 +67,9 @@ export function WriteHomePage({ onNewPractice, onOpenSession }: { onNewPractice:
       <Card id="sentences" title={messages.listTitle}>
         <SentenceFiltersForm filters={filters} models={modelsOf(sentences.data)} shown={visible.length} total={sentences.data.length} onChange={setFilters} />
         {visible.length === 0 ? (
-          <div className="flex flex-col gap-2 rounded-xl border border-border p-6">
-            <h3 className="text-lg font-semibold text-heading">{messages.noMatchTitle}</h3>
-            <p className="text-text">{messages.noMatchBody}</p>
+          <div className="flex flex-col gap-2 rounded-xl border p-6">
+            <h3 className="text-lg font-semibold text-foreground">{messages.noMatchTitle}</h3>
+            <p className="text-foreground">{messages.noMatchBody}</p>
           </div>
         ) : (
           <SentenceList sentences={visible} onOpen={onOpenSession} />

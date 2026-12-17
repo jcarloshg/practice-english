@@ -13,21 +13,21 @@ const nav: NavItem[] = [
   ...skills.map(({ path, label, icon, key }): NavItem => ({ path, label, icon, ...(key === 'listening' ? { children: [manageAudios] } : {}) })),
 ]
 
-const base = 'inline-flex min-h-11 w-full items-center gap-3 rounded-xl px-4 font-medium'
+const base = 'flex h-8 w-full items-center gap-2 rounded-md px-2 text-sm font-medium'
 
 function NavLinkItem({ path, label, icon: Icon, children }: NavItem) {
   return (
     <li>
       <Link
         to={path as LinkProps['to']}
-        activeProps={{ className: `${base} bg-tint-primary font-semibold text-primary-text` }}
-        inactiveProps={{ className: `${base} text-text hover:bg-bg active:bg-tint-info` }}
+        activeProps={{ className: `${base} bg-sidebar-accent text-sidebar-accent-foreground` }}
+        inactiveProps={{ className: `${base} text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground` }}
       >
-        <Icon size={20} aria-hidden="true" className="shrink-0" />
+        <Icon size={16} aria-hidden="true" className="shrink-0" />
         {label}
       </Link>
       {children && (
-        <ul className="mt-2 flex flex-col gap-2 pl-6">
+        <ul className="mt-1 ml-3.5 flex flex-col gap-1 border-l pl-2.5">
           {children.map((child) => (
             <NavLinkItem key={child.path} {...child} />
           ))}
@@ -48,17 +48,17 @@ export default function App() {
   }, [pathname])
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-text md:flex-row">
+    <div className="flex min-h-screen flex-col bg-background text-foreground md:flex-row">
       <a
         href="#content"
-        className="sr-only rounded-xl bg-primary px-6 py-3 font-semibold text-onprimary focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10"
+        className="sr-only rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10"
       >
         Skip to content
       </a>
-      <aside className="flex flex-col gap-6 border-b border-border bg-surface p-4 md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:self-start md:overflow-y-auto md:border-r md:border-b-0 md:p-6">
+      <aside className="flex flex-col gap-4 border-b bg-sidebar p-4 text-sidebar-foreground md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:self-start md:overflow-y-auto md:border-r md:border-b-0">
         <div className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2 text-lg font-bold text-heading">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-onprimary">
+          <span className="flex items-center gap-2 text-base font-semibold">
+            <span className="flex size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
               <GraduationCap size={20} aria-hidden="true" />
             </span>
             Practice English
@@ -66,11 +66,11 @@ export default function App() {
           <ThemeToggle />
         </div>
         <nav aria-label="Skills">
-          <ul className="flex flex-wrap gap-2 md:flex-col">
+          <ul className="flex flex-wrap gap-1 md:flex-col">
             {nav.map((item, index) => (
               <Fragment key={item.path}>
                 {index === 1 && (
-                  <li aria-hidden="true" className="h-11 w-px self-center bg-border md:my-2 md:h-px md:w-full" />
+                  <li aria-hidden="true" className="h-6 w-px self-center bg-border md:my-2 md:h-px md:w-full" />
                 )}
                 <NavLinkItem {...item} />
               </Fragment>

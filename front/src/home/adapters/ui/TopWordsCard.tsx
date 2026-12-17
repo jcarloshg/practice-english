@@ -39,7 +39,7 @@ export function TopWordsCard({
         )}
         {words.status === 'ready' && words.items.length === 0 && (
           <>
-            <p className="text-muted">No hard words yet. Click the words you could not understand while you listen.</p>
+            <p className="text-muted-foreground">No hard words yet. Click the words you could not understand while you listen.</p>
             <Button asChild className="self-start">
               <Link to="/listening">Go to Listening</Link>
             </Button>
@@ -57,10 +57,10 @@ export function TopWordsCard({
                     aria-pressed={current}
                     onClick={() => onSelect(word)}
                     className={`min-h-12 w-full justify-start gap-3 px-4 text-left font-normal whitespace-normal ${
-                      current ? 'border-primary bg-tint-primary text-primary-text hover:bg-tint-primary' : 'bg-surface text-text'
+                      current ? 'border-primary bg-muted text-foreground hover:bg-muted' : 'bg-card text-foreground'
                     }`}
                   >
-                    <span className="w-6 text-sm text-muted">{index + 1}.</span>
+                    <span className="w-6 text-sm text-muted-foreground">{index + 1}.</span>
                     <span className="flex-1 text-lg font-semibold break-words">{word}</span>
                     <span className="text-right text-sm font-semibold tabular-nums">
                       {clicks} {clicks === 1 ? 'click' : 'clicks'}

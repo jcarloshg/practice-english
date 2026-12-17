@@ -50,8 +50,8 @@ export function ScriptView({ audioId, script, registerWordClick, children }: Pro
     >
       {children && <div className="flex flex-col gap-2 border-b border-border pb-6">{children}</div>}
       <div className="flex flex-col gap-2">
-      <p className="text-sm text-muted">{blurred ? 'Turn off the blur to click words.' : 'Click a word you could not understand.'}</p>
-      <p id="script-text" data-testid="script-text" className={`max-w-2xl text-2xl leading-[3rem] text-heading ${blurred ? 'blur-sm select-none' : ''}`}>
+      <p className="text-sm text-muted-foreground">{blurred ? 'Turn off the blur to click words.' : 'Click a word you could not understand.'}</p>
+      <p id="script-text" data-testid="script-text" className={`max-w-2xl text-2xl leading-[3rem] text-foreground ${blurred ? 'blur-sm select-none' : ''}`}>
         {tokens.map((token, index) =>
           token.kind === 'word' ? (
             <Button
@@ -60,7 +60,7 @@ export function ScriptView({ audioId, script, registerWordClick, children }: Pro
               variant="ghost"
               disabled={blurred}
               onClick={() => void click(token.text)}
-              className="h-auto min-h-10 min-w-10 cursor-pointer rounded-lg px-1 py-0 align-baseline text-2xl leading-[3rem] font-normal text-heading underline decoration-border decoration-2 underline-offset-4 enabled:hover:bg-tint-info enabled:hover:text-heading enabled:hover:decoration-muted enabled:active:bg-tint-primary disabled:cursor-not-allowed disabled:opacity-100"
+              className="h-auto min-h-10 min-w-10 cursor-pointer rounded-lg px-1 py-0 align-baseline text-2xl leading-[3rem] font-normal text-foreground underline decoration-border decoration-2 underline-offset-4 enabled:hover:bg-muted enabled:hover:text-foreground enabled:hover:decoration-muted-foreground enabled:active:bg-muted disabled:cursor-not-allowed disabled:opacity-100"
             >
               {token.text}
             </Button>
@@ -69,13 +69,13 @@ export function ScriptView({ audioId, script, registerWordClick, children }: Pro
           ),
         )}
       </p>
-      <p role="status" className="min-h-6 text-sm text-muted">
+      <p role="status" className="min-h-6 text-sm text-muted-foreground">
         {saved && <><span aria-hidden="true">&#10003; </span>{saved}</>}
       </p>
       {error && <Message text={error} />}
       </div>
       <div className="flex flex-col gap-4">
-        <Label className="min-h-11 cursor-pointer gap-3 self-start font-semibold">
+        <Label className="cursor-pointer gap-3 self-start font-semibold">
           <Switch checked={blurred} onCheckedChange={setBlurred} aria-controls="script-text" aria-label="Blur script" />
           <span aria-hidden="true">{blurred ? 'Script blurred' : 'Script clear'}</span>
         </Label>

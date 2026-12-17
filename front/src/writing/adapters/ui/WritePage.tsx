@@ -25,7 +25,7 @@ const savedSessionOf = (error: unknown) =>
 
 /** The message box stays at the bottom of the viewport while the thread scrolls (FR-306). */
 function Docked({ children }: { children: ReactNode }) {
-  return <div className="sticky bottom-0 z-10 -mx-1 border-t border-border bg-bg px-1 py-4">{children}</div>
+  return <div className="sticky bottom-0 z-10 -mx-1 border-t border-border bg-background px-1 py-4">{children}</div>
 }
 
 /**
@@ -72,7 +72,7 @@ export function WritePage({
 
   return (
     <section className="flex max-w-2xl flex-col gap-6">
-      <header className="sticky top-0 z-10 flex max-h-[40vh] flex-col gap-2 overflow-y-auto border-b border-border bg-bg py-4">
+      <header className="sticky top-0 z-10 flex max-h-[40vh] flex-col gap-2 overflow-y-auto border-b border-border bg-background py-4">
         <a
           href="/write"
           onClick={(event) => {
@@ -80,14 +80,14 @@ export function WritePage({
             event.preventDefault()
             onBack()
           }}
-          className="inline-flex min-h-11 items-center self-start font-semibold text-primary-text underline"
+          className="inline-flex items-center self-start font-semibold text-foreground underline"
         >
           {messages.backToSentences}
         </a>
-        <h1 className="text-[28px] leading-tight font-bold text-heading">{messages.title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{messages.title}</h1>
         {pinned && <PinnedSentence text={pinned.text} />}
       </header>
-      <p className="text-muted">{messages.subtitle}</p>
+      <p className="text-muted-foreground">{messages.subtitle}</p>
       {renderBody()}
     </section>
   )
@@ -98,9 +98,9 @@ export function WritePage({
     if (conversation.isError) {
       if (errorKind(conversation.error) === 'not-found' && sessionId !== undefined)
         return (
-          <div className="flex flex-col items-start gap-4 rounded-2xl border border-border bg-surface p-6">
-            <h2 className="text-xl leading-snug font-bold text-heading">{messages.notFoundTitle}</h2>
-            <p className="text-text">{messages.notFoundBody}</p>
+          <div className="flex flex-col items-start gap-4 rounded-xl border bg-card text-card-foreground shadow-sm p-6">
+            <h2 className="text-xl leading-snug font-bold text-foreground">{messages.notFoundTitle}</h2>
+            <p className="text-foreground">{messages.notFoundBody}</p>
             <Button type="button" onClick={onClearSession}>
               {messages.startNew}
             </Button>
@@ -162,7 +162,7 @@ export function WritePage({
         <>
           <Conversation conversation={data} pinnedSentenceId={pinned?.id} pending={working} />
           {sentence?.passed && best && (
-            <p role="status" className="flex items-start gap-2 rounded-xl border border-success bg-success-bg px-4 py-3 text-success-text">
+            <p role="status" className="flex items-start gap-2 rounded-xl border border-border bg-muted px-4 py-3 text-foreground">
               <Check size={20} aria-hidden="true" className="mt-0.5 shrink-0" />
               <span>{messages.passedMessage(best.score)}</span>
             </p>

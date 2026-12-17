@@ -7,7 +7,7 @@ import { messages } from './messages'
 export function StatusBadge({ status }: { status: SentenceStatus }) {
   const passed = status === 'passed'
   return (
-    <Badge variant={passed ? 'passed' : 'pending'}>
+    <Badge variant={passed ? 'default' : 'secondary'}>
       {passed ? <Check aria-hidden="true" /> : <Clock aria-hidden="true" />}
       {passed ? messages.statusPassed : messages.statusPending}
     </Badge>

@@ -18,10 +18,10 @@ export function SentenceRow({ sentence, onOpen }: { sentence: SentenceSummary; o
             event.preventDefault()
             onOpen(sentence.sessionId)
           }}
-          className="flex min-h-11 flex-col justify-center gap-1"
+          className="flex flex-col justify-center gap-1"
         >
-          <span className="font-semibold break-words text-heading">{sentence.text}</span>
-          <span className="text-sm text-muted">{sentence.grammar}</span>
+          <span className="font-semibold break-words text-foreground">{sentence.text}</span>
+          <span className="text-sm text-muted-foreground">{sentence.grammar}</span>
         </a>
       </TableHead>
       <TableCell>
@@ -29,8 +29,8 @@ export function SentenceRow({ sentence, onOpen }: { sentence: SentenceSummary; o
       </TableCell>
       <TableCell className="text-right whitespace-nowrap">{sentence.bestScore === null ? messages.noScore : `${sentence.bestScore} / 100`}</TableCell>
       <TableCell className="text-right">{sentence.attemptsCount}</TableCell>
-      <TableCell className="text-sm text-muted-foreground">{modelLabel(sentence.model)}</TableCell>
-      <TableCell className="text-sm whitespace-nowrap text-muted-foreground">{date(sentence.createdAt)}</TableCell>
+      <TableCell className="text-sm text-muted-foreground-foreground">{modelLabel(sentence.model)}</TableCell>
+      <TableCell className="text-sm whitespace-nowrap text-muted-foreground-foreground">{date(sentence.createdAt)}</TableCell>
     </TableRow>
   )
 }

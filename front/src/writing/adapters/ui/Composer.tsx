@@ -79,13 +79,13 @@ export function Composer({
           <Label htmlFor={id}>{label}</Label>
           {multiline ? <Textarea ref={ref} rows={3} {...common} onKeyDown={onKeyDown} className="max-h-[40vh] leading-normal" /> : <Input ref={ref} type="text" autoComplete="off" {...common} />}
           {hint && (
-            <p id={`${id}-hint`} className="text-sm text-muted">
+            <p id={`${id}-hint`} className="text-sm text-muted-foreground">
               {hint}
               {multiline && ` ${messages.keyHint}`}
             </p>
           )}
           {fieldError && (
-            <p id={`${id}-error`} role="alert" className="flex items-start gap-2 text-error-text">
+            <p id={`${id}-error`} role="alert" className="flex items-start gap-2 text-destructive">
               <CircleAlert size={20} aria-hidden="true" className="mt-0.5 shrink-0" />
               <span>{fieldError}</span>
             </p>

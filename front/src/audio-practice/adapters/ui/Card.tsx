@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
-import { Card as UiCard, CardAction, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card as UiCard, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 export { Skeleton } from '@/components/ui/skeleton'
 
-/** A page section on the shadcn card: bordered surface, optional titled header, no shadow. */
+/** A page section on the shadcn card: an optional titled header and the content, exposed as a named region. */
 export function Card({
   id,
   title,
@@ -13,25 +13,23 @@ export function Card({
 }: {
   id?: string
   title?: string
-  /** The focal card of a page: larger title and padding. */
+  /** The focal card of a page: larger title. */
   emphasis?: boolean
   /** Optional control shown at the end of the title row. */
   action?: ReactNode
   children: ReactNode
 }) {
   return (
-    <UiCard asChild className={`h-full ${emphasis ? 'p-8' : ''}`}>
-      <section aria-labelledby={title ? `${id}-heading` : undefined}>
-        {title && (
-          <CardHeader>
-            <CardTitle id={`${id}-heading`} className={emphasis ? 'text-2xl' : undefined}>
-              {title}
-            </CardTitle>
-            {action && <CardAction>{action}</CardAction>}
-          </CardHeader>
-        )}
-        {children}
-      </section>
+    <UiCard role="region" aria-labelledby={title ? `${id}-heading` : undefined} className="h-full">
+      {title && (
+        <CardHeader>
+          <CardTitle id={`${id}-heading`} className={emphasis ? 'text-2xl' : undefined}>
+            {title}
+          </CardTitle>
+          {action && <CardAction>{action}</CardAction>}
+        </CardHeader>
+      )}
+      <CardContent className="flex flex-col gap-4">{children}</CardContent>
     </UiCard>
   )
 }

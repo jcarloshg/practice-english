@@ -71,13 +71,13 @@ export function Waveform({ status, peaks, duration, start, end, onRangeChange }:
       <div
         ref={area}
         data-testid="waveform-area"
-        className="relative h-40 touch-none rounded-xl bg-bg select-none"
+        className="relative h-40 touch-none rounded-xl bg-background select-none"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={() => (drag.current = undefined)}
         onPointerCancel={() => (drag.current = undefined)}
       >
-        <svg aria-hidden="true" viewBox={`0 0 1 ${BAR_AREA}`} preserveAspectRatio="none" className="h-full w-full text-muted">
+        <svg aria-hidden="true" viewBox={`0 0 1 ${BAR_AREA}`} preserveAspectRatio="none" className="h-full w-full text-muted-foreground">
           {peaks.map((peak, i) => {
             const height = Math.max(2, peak * BAR_AREA)
             return <rect key={i} x={i * barWidth} y={(BAR_AREA - height) / 2} width={barWidth * 0.7} height={height} fill="currentColor" />
@@ -107,14 +107,14 @@ export function Waveform({ status, peaks, duration, start, end, onRangeChange }:
                 style={{ left: percent(selection[handle], duration) }}
               >
                 <span className="h-full w-1 rounded bg-primary" />
-                <span className="absolute top-1/2 h-6 w-3 -translate-y-1/2 rounded border-2 border-surface bg-primary" />
+                <span className="absolute top-1/2 h-6 w-3 -translate-y-1/2 rounded border-2 border-card bg-primary" />
               </div>
             ))}
           </>
         )}
       </div>
       <div className="flex items-center justify-between gap-2 text-sm">
-        <p className="text-muted">
+        <p className="text-muted-foreground">
           {selection
             ? `Selected: ${formatTime(selection.start)} – ${formatTime(selection.end)}`
             : 'Drag on the waveform to select a range. No range plays the whole audio.'}

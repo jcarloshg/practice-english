@@ -41,12 +41,12 @@ export function PlayAudioButton({ name, src }: { name: string; src: string }) {
         aria-label={`${playing ? 'Pause' : 'Play'} ${name}`}
         aria-pressed={playing}
         onClick={() => void toggle()}
-        className="rounded-full bg-tint-primary text-primary-text"
+        className="rounded-full bg-muted text-foreground"
       >
         {playing ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
       </Button>
       {failed && (
-        <span role="alert" className="text-sm text-error-text">
+        <span role="alert" className="text-sm text-destructive">
           Could not play this audio.
         </span>
       )}

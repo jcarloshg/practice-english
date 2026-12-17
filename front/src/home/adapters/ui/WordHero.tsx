@@ -21,7 +21,7 @@ export function WordHero({
   return (
     <section
       aria-labelledby="hero-word"
-      className="flex min-w-[300px] flex-[2_1_340px] flex-col gap-6 rounded-2xl bg-primary p-8 text-onprimary"
+      className="flex min-w-[300px] flex-[2_1_340px] flex-col gap-6 rounded-2xl bg-primary p-8 text-primary-foreground"
     >
       <div className="flex flex-col gap-2">
         <span className="text-[13px] font-semibold tracking-wider uppercase">
@@ -38,9 +38,9 @@ export function WordHero({
           aria-valuemin={0}
           aria-valuemax={maxClicks}
           aria-valuenow={hero.clicks}
-          className="h-2 rounded-full bg-onprimary/30"
+          className="h-2 rounded-full bg-primary-foreground/30"
         >
-          <div className="h-2 rounded-full bg-reward" style={{ width: `${(hero.clicks / maxClicks) * 100}%` }} />
+          <div className="h-2 rounded-full bg-primary text-primary-foreground" style={{ width: `${(hero.clicks / maxClicks) * 100}%` }} />
         </div>
         <span className="text-sm">
           {hero.clicks} {hero.clicks === 1 ? 'click' : 'clicks'} · number {rank} of {total}
@@ -50,7 +50,7 @@ export function WordHero({
         type="button"
         disabled={practicing}
         onClick={onPractice}
-        className="self-start bg-surface font-bold text-primary-text disabled:cursor-not-allowed disabled:opacity-70"
+        className="self-start bg-card font-bold text-foreground disabled:cursor-not-allowed disabled:opacity-70"
       >
         {practicing ? <Check size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
         {practicing ? 'Practicing this word' : 'Practice this word'}

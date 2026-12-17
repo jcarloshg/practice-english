@@ -33,7 +33,7 @@ export function AudioList({
       <Label className="flex-col items-stretch">
         Search audios
         <span className="relative font-normal">
-          <Search size={20} aria-hidden="true" className="absolute top-3 left-4 text-muted" />
+          <Search size={20} aria-hidden="true" className="absolute top-3 left-4 text-muted-foreground" />
           <Input
             type="search"
             value={query}
@@ -52,11 +52,11 @@ export function AudioList({
         </div>
       )}
       {!loading && audios.length === 0 && (
-        <p className="text-muted">Add an audio file to the library, then reload this page.</p>
+        <p className="text-muted-foreground">Add an audio file to the library, then reload this page.</p>
       )}
       {!loading && audios.length > 0 && visible.length === 0 && (
         <div className="flex flex-col items-start gap-3">
-          <p className="text-muted">No audio matches “{query}”.</p>
+          <p className="text-muted-foreground">No audio matches “{query}”.</p>
           <Button type="button" variant="outline" size="sm" onClick={() => setQuery('')}>
             Clear search
           </Button>
@@ -75,14 +75,14 @@ export function AudioList({
                   aria-pressed={selected}
                   onClick={() => onSelect(audio)}
                   className={`h-auto min-w-0 flex-1 basis-64 justify-between gap-3 px-4 text-left font-normal whitespace-normal ${
-                    selected ? 'border-primary bg-tint-primary text-primary-text hover:bg-tint-primary' : 'border-transparent text-text'
+                    selected ? 'border-primary bg-muted text-foreground hover:bg-muted' : 'border-transparent text-foreground'
                   }`}
                 >
                   <span className="min-w-0">
-                    <span className="block font-semibold text-heading">
-                      {audio.name} <span className="font-normal text-muted">#{audio.id}</span>
+                    <span className="block font-semibold text-foreground">
+                      {audio.name} <span className="font-normal text-muted-foreground">#{audio.id}</span>
                     </span>
-                    <span className="block truncate text-sm text-muted">{audio.script || 'No script yet'}</span>
+                    <span className="block truncate text-sm text-muted-foreground">{audio.script || 'No script yet'}</span>
                   </span>
                   {selected && (
                     <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium">

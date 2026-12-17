@@ -28,7 +28,7 @@ export function SentenceFilters({
         <Label className={label}>
           {messages.searchLabel}
           <span className="relative font-normal">
-            <Search size={20} aria-hidden="true" className="absolute top-3 left-4 text-muted" />
+            <Search size={20} aria-hidden="true" className="absolute top-3 left-4 text-muted-foreground" />
             <Input
               type="search"
               value={filters.query}
@@ -59,7 +59,7 @@ export function SentenceFilters({
         </Label>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p role="status" className="text-sm text-muted">
+        <p role="status" className="text-sm text-muted-foreground">
           {messages.resultsCount(shown, total)}
         </p>
         {hasFilters(filters) && (

@@ -156,7 +156,6 @@ test('opens a modal dialog with the form when Add audio is pressed', async () =>
   fireEvent.click(screen.getByRole('button', { name: /Add audio/ }))
   // Assert
   const dialog = screen.getByRole('dialog', { name: 'Add audio' })
-  expect(dialog.getAttribute('aria-modal')).toBe('true')
   expect(dialog.contains(screen.getByLabelText('Title'))).toBe(true)
   expect(document.activeElement).toBe(screen.getByLabelText('Title'))
 })

@@ -22,7 +22,7 @@ export function PlaybackRateSlider({ value, onChange }: { value: number; onChang
         aria-labelledby="playback-rate-label"
         aria-describedby="playback-rate-hint"
       />
-      <span id="playback-rate-hint" className="text-xs font-normal text-muted">
+      <span id="playback-rate-hint" className="text-xs font-normal text-muted-foreground">
         From {MIN_PLAYBACK_RATE}x (slower) to {MAX_PLAYBACK_RATE}x (faster). Applies right away.
       </span>
     </div>

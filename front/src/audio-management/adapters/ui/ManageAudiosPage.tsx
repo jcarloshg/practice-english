@@ -70,7 +70,7 @@ export function ManageAudiosPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-[28px] leading-tight font-bold text-heading">Manage audios</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Manage audios</h1>
         <Button
           type="button"
           onClick={() => {
@@ -105,7 +105,7 @@ export function ManageAudiosPage() {
         <Label className="flex-col items-stretch">
           Search audios
           <span className="relative font-normal">
-            <Search size={20} aria-hidden="true" className="absolute top-3 left-4 text-muted" />
+            <Search size={20} aria-hidden="true" className="absolute top-3 left-4 text-muted-foreground" />
             <Input
               type="search"
               value={query}
@@ -132,11 +132,11 @@ export function ManageAudiosPage() {
           </div>
         )}
         {status === 'ready' && audios.length === 0 && (
-          <p className="text-muted">There are no audios yet. Use “Add audio” to upload the first one.</p>
+          <p className="text-muted-foreground">There are no audios yet. Use “Add audio” to upload the first one.</p>
         )}
         {status === 'ready' && audios.length > 0 && visible.length === 0 && (
           <div className="flex flex-col items-start gap-3">
-            <p className="text-muted">No audio matches “{query}”.</p>
+            <p className="text-muted-foreground">No audio matches “{query}”.</p>
             <Button type="button" variant="outline" size="sm" onClick={() => setQuery('')}>
               Clear search
             </Button>
@@ -148,14 +148,14 @@ export function ManageAudiosPage() {
               <li key={audio.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 {audio.src && <PlayAudioButton name={audio.name} src={audio.src} />}
                 <div className="min-w-0 flex-1 basis-64">
-                  <p className="font-semibold text-heading">
-                    {audio.name} <span className="font-normal text-muted">#{audio.id}</span>
+                  <p className="font-semibold text-foreground">
+                    {audio.name} <span className="font-normal text-muted-foreground">#{audio.id}</span>
                   </p>
-                  <p className="truncate text-sm text-muted">{audio.script || 'No script yet'}</p>
+                  <p className="truncate text-sm text-muted-foreground">{audio.script || 'No script yet'}</p>
                 </div>
                 {confirming === audio.id ? (
                   <div className="flex flex-wrap items-center gap-2" role="group" aria-label={`Confirm deleting ${audio.name}`}>
-                    <span className="text-sm text-text">Delete the audio and its script?</span>
+                    <span className="text-sm text-foreground">Delete the audio and its script?</span>
                     <Button type="button" variant="destructive" size="sm" onClick={() => void removeAudio(audio)} disabled={remove.isPending}>
                       <Trash2 size={20} aria-hidden="true" /> Confirm delete
                     </Button>
@@ -179,7 +179,7 @@ export function ManageAudiosPage() {
                     >
                       <Pencil size={20} aria-hidden="true" />
                     </Button>
-                    <Button type="button" variant="ghost" size="icon" aria-label={`Delete ${audio.name}`} onClick={() => setConfirming(audio.id)} title="Delete" className="text-error-text hover:text-error">
+                    <Button type="button" variant="ghost" size="icon" aria-label={`Delete ${audio.name}`} onClick={() => setConfirming(audio.id)} title="Delete" className="text-destructive hover:text-destructive">
                       <Trash2 size={20} aria-hidden="true" />
                     </Button>
                   </div>

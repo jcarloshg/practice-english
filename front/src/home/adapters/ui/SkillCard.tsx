@@ -18,7 +18,7 @@ interface Props {
   children?: ReactNode
 }
 
-const cardClass = 'flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:p-8 min-h-56'
+const cardClass = 'flex flex-col gap-4 rounded-xl border bg-card text-card-foreground shadow-sm p-4 sm:p-8 min-h-56'
 
 /** Explains one skill for the selected word. A skill not built yet says so with a badge, never with color alone. */
 export function SkillCard({ skill, kind, description, word, href, children }: Props) {
@@ -29,17 +29,17 @@ export function SkillCard({ skill, kind, description, word, href, children }: Pr
         <Icon size={16} aria-hidden="true" />
         {label}
       </span>
-      <h3 className="text-xl leading-snug font-bold text-heading">
+      <h3 className="text-xl leading-snug font-bold text-foreground">
         {word ? `${skill} with "${word}"` : skill}
       </h3>
-      <p className="text-base text-text">{description}</p>
+      <p className="text-base text-foreground">{description}</p>
       {children}
       {href ? (
         <Button asChild variant="outline" className="self-start">
           <Link to={href}>Open Listening</Link>
         </Button>
       ) : (
-        <p className="inline-flex items-center gap-2 self-start rounded-full bg-tint-warn px-3 py-1 text-sm font-semibold text-warn-text">
+        <p className="inline-flex items-center gap-2 self-start rounded-full bg-muted px-3 py-1 text-sm font-semibold text-foreground">
           <Clock size={16} aria-hidden="true" className="shrink-0" />
           In development. Coming soon.
         </p>
