@@ -28,7 +28,7 @@ test('reports NoAudios when the catalog is empty', async () => {
 })
 
 test('fails with CatalogUnavailable when the catalog throws', async () => {
-  const result = await new ListAudios({ list: async () => Promise.reject(new Error('down')) }).execute()
+  const result = await new ListAudios({ list: async () => Promise.reject(new Error('down')), get: async () => undefined }).execute()
 
   expect(result).toEqual({ ok: false, error: { kind: 'CatalogUnavailable', message: 'Could not load the audios. Check that the API is running.' } })
 })

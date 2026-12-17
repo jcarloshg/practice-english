@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, test, vi } from 'vitest'
 import { fail, ok } from '../../../domain/result'
 import type { AudioPracticeUseCases } from '../../../ports/inbound/use-cases'
@@ -7,9 +8,18 @@ import { ListeningPage } from '../../../adapters/ui/ListeningPage'
 
 afterEach(cleanup)
 
+function renderPage(useCases: AudioPracticeUseCases, path = '/listening') {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <ListeningPage useCases={useCases} />
+    </MemoryRouter>,
+  )
+}
+
 function fakeUseCases(overrides: Partial<AudioPracticeUseCases>): AudioPracticeUseCases {
   return {
     listAudios: { execute: async () => ok([]) },
+    getAudio: { execute: async () => fail({ kind: 'AudioNotFound', message: 'That audio does not exist anymore.' }) },
     selectAudio: { execute: async (audio) => ok({ ...audio, duration: 30 }) },
     loadWaveform: { execute: async () => ok([0.5, 1, 0.5]) },
     configurePractice: { execute: vi.fn() },
@@ -28,7 +38,7 @@ test('shows "Not audios available" when there are no audios', async () => {
   })
 
   // Act
-  render(<ListeningPage useCases={useCases} />)
+  renderPage(useCases)
 
   // Assert
   expect(await screen.findByText('Not audios available')).toBeTruthy()
@@ -41,7 +51,7 @@ test('shows an error message when the selected audio fails to load', async () =>
     listAudios: { execute: async () => ok([audio]) },
     selectAudio: { execute: async () => fail({ kind: 'LoadFailed', message: 'Could not load "Once 02"' }) },
   })
-  render(<ListeningPage useCases={useCases} />)
+  renderPage(useCases)
 
   // Act
   const button = await screen.findByRole('button', { name: 'Once 02' })
@@ -58,7 +68,7 @@ test('announces invalid settings as an alert', async () => {
     listAudios: { execute: async () => ok([audio]) },
     configurePractice: { execute: () => fail({ kind: 'InvalidInput', field: 'tws', message: 'TWS must be a non-negative number' }) },
   })
-  render(<ListeningPage useCases={useCases} />)
+  renderPage(useCases)
   const pick = await screen.findByRole('button', { name: 'Once 02' })
   pick.click()
   const play = screen.getByRole('button', { name: 'Play' })
@@ -76,7 +86,7 @@ const audio = { id: '1', name: 'Once 02', src: '/once.m4a' }
 test('fills the range fields while the waveform is dragged', async () => {
   // Arrange
   const useCases = fakeUseCases({ listAudios: { execute: async () => ok([audio]) } })
-  render(<ListeningPage useCases={useCases} />)
+  renderPage(useCases)
   ;(await screen.findByRole('button', { name: 'Once 02' })).click()
   const area = await screen.findByTestId('waveform-area')
   area.getBoundingClientRect = () => ({ left: 0, width: 300 }) as DOMRect
@@ -93,7 +103,7 @@ test('fills the range fields while the waveform is dragged', async () => {
 test('shows the typed range on the waveform', async () => {
   // Arrange
   const useCases = fakeUseCases({ listAudios: { execute: async () => ok([audio]) } })
-  render(<ListeningPage useCases={useCases} />)
+  renderPage(useCases)
   ;(await screen.findByRole('button', { name: 'Once 02' })).click()
   await screen.findByTestId('waveform-area')
 
@@ -111,7 +121,7 @@ test('shows an error and keeps the form usable when the waveform fails', async (
     listAudios: { execute: async () => ok([audio]) },
     loadWaveform: { execute: async () => fail({ kind: 'WaveformFailed', message: 'Could not draw the waveform' }) },
   })
-  render(<ListeningPage useCases={useCases} />)
+  renderPage(useCases)
 
   // Act
   ;(await screen.findByRole('button', { name: 'Once 02' })).click()
@@ -136,7 +146,7 @@ test('starts again instead of resuming when the range changes after a pause', as
       return () => {}
     },
   })
-  render(<ListeningPage useCases={useCases} />)
+  renderPage(useCases)
   ;(await screen.findByRole('button', { name: 'Once 02' })).click()
   const area = await screen.findByTestId('waveform-area')
   area.getBoundingClientRect = () => ({ left: 0, width: 300 }) as DOMRect
@@ -161,7 +171,7 @@ test('shows the script of the selected audio as word buttons', async () => {
     listAudios: { execute: async () => ok([audio]) },
     registerWordClick: { execute: async () => ok(1) },
   })
-  render(<ListeningPage useCases={useCases} />)
+  renderPage(useCases)
 
   // Act
   fireEvent.click(await screen.findByText('According 01'))
@@ -172,7 +182,7 @@ test('shows the script of the selected audio as word buttons', async () => {
 
 test('puts the primary Play action in the practice settings card', () => {
   // Arrange / Act
-  render(<ListeningPage useCases={fakeUseCases({})} />)
+  renderPage(fakeUseCases({}))
   // Assert
   const card = screen.getByRole('region', { name: 'Practice settings' })
   expect(card.contains(screen.getByRole('button', { name: 'Play' }))).toBe(true)
@@ -181,15 +191,35 @@ test('puts the primary Play action in the practice settings card', () => {
 
 test('shows a placeholder for the script until an audio is selected', () => {
   // Arrange / Act
-  render(<ListeningPage useCases={fakeUseCases({})} />)
+  renderPage(fakeUseCases({}))
   // Assert
   expect(screen.getByText('The waveform and the script appear here after you select an audio.')).toBeTruthy()
 })
 
 test('starts TWS and TRA at 3', () => {
   // Arrange / Act
-  render(<ListeningPage useCases={fakeUseCases({})} />)
+  renderPage(fakeUseCases({}))
   // Assert
   expect((screen.getByLabelText(/TWS/) as HTMLInputElement).value).toBe('3')
   expect((screen.getByLabelText(/TRA/) as HTMLInputElement).value).toBe('3')
+})
+
+test('requests the audio from the link through its id and selects it', async () => {
+  // Arrange
+  const audio = { id: '7', name: 'Seven', src: '/7.m4a', script: 'Hello there' }
+  const getAudio = { execute: vi.fn(async () => ok(audio)) }
+  const selectAudio = { execute: vi.fn(async (a) => ok({ ...a, duration: 30 })) }
+  // Act
+  renderPage(fakeUseCases({ getAudio, selectAudio }), '/listening?audio=7')
+  // Assert
+  await waitFor(() => expect(selectAudio.execute).toHaveBeenCalledWith(audio))
+  expect(getAudio.execute).toHaveBeenCalledWith('7')
+  expect(await screen.findByRole('button', { name: 'Hello' })).toBeTruthy()
+})
+
+test('shows an error when the requested audio does not exist', async () => {
+  // Arrange / Act
+  renderPage(fakeUseCases({}), '/listening?audio=99')
+  // Assert
+  expect((await screen.findByRole('alert')).textContent).toContain('does not exist')
 })

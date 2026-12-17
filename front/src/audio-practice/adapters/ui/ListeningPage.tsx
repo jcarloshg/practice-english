@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import type { Audio } from '../../domain/audio'
 import type { Range } from '../../domain/range'
 import type { SessionState } from '../../domain/practice-session'
@@ -17,6 +18,8 @@ const emptyMessage = 'Not audios available'
 const defaultSettings: SettingsValues = { tws: '3', tra: '3', start: '', end: '' }
 
 export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases }) {
+  const [params] = useSearchParams()
+  const requestedId = params.get('audio')
   const [audios, setAudios] = useState<Audio[]>([])
   const [loaded, setLoaded] = useState(false)
   const [selected, setSelected] = useState<Audio>()
@@ -38,6 +41,22 @@ export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases })
     })
     return useCases.onSessionChange(setState)
   }, [useCases])
+
+  // A link such as /listening?audio=3 requests that audio by its id and selects it.
+  useEffect(() => {
+    if (!requestedId) return
+    let current = true
+    void useCases.getAudio.execute(requestedId).then((result) => {
+      if (!current) return
+      if (result.ok) void select(result.value)
+      else setMessage(result.error.message)
+    })
+    return () => {
+      current = false
+    }
+    // select only uses stable use cases and state setters
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestedId, useCases])
 
   async function select(audio: Audio) {
     useCases.pausePractice.execute()

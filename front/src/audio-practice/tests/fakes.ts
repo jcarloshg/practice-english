@@ -23,6 +23,9 @@ export class FakeAudioCatalog implements AudioCatalog {
   async list() {
     return this.audios
   }
+  async get(id: string) {
+    return this.audios.find((audio) => audio.id === id)
+  }
 }
 
 interface FakePlayerOptions {

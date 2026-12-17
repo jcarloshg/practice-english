@@ -24,6 +24,17 @@ export class ApiAudioCatalog implements AudioCatalog {
     const response = await this.fetchJson(`${this.baseUrl}/audios`)
     if (!response.ok) throw new Error(`Audio API answered ${response.status}`)
     const items = (await response.json()) as AudioOut[]
-    return items.map(({ id, name, script }) => ({ id: String(id), name, script, src: `${this.baseUrl}/audios/${id}/file` }))
+    return items.map((item) => this.toAudio(item))
+  }
+
+  async get(id: string): Promise<Audio | undefined> {
+    const response = await this.fetchJson(`${this.baseUrl}/audios/${encodeURIComponent(id)}`)
+    if (response.status === 404 || response.status === 422) return undefined
+    if (!response.ok) throw new Error(`Audio API answered ${response.status}`)
+    return this.toAudio((await response.json()) as AudioOut)
+  }
+
+  private toAudio({ id, name, script }: AudioOut): Audio {
+    return { id: String(id), name, script, src: `${this.baseUrl}/audios/${id}/file` }
   }
 }

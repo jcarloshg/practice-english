@@ -1,5 +1,5 @@
 import type { SessionState } from '../../domain/practice-session'
-import type { CatalogUnavailable, ClickFailed, LoadFailed, NoAudios, WaveformFailed } from '../../application/errors'
+import type { AudioNotFound, CatalogUnavailable, ClickFailed, LoadFailed, NoAudios, WaveformFailed } from '../../application/errors'
 import type { Audio } from '../../domain/audio'
 import type { InvalidInput } from '../../domain/invalid-input'
 import type { PracticeSettings } from '../../domain/practice-settings'
@@ -8,6 +8,11 @@ import type { Result } from '../../domain/result'
 
 export interface ListAudiosUseCase {
   execute(): Promise<Result<Audio[], NoAudios | CatalogUnavailable>>
+}
+
+export interface GetAudioUseCase {
+  /** Requests one audio by its id (used by deep links such as /listening?audio=3). */
+  execute(id: string): Promise<Result<Audio, AudioNotFound | CatalogUnavailable>>
 }
 
 export interface SelectAudioUseCase {
@@ -60,6 +65,7 @@ export interface RegisterWordClickUseCase {
 /** Everything the UI can call; the composition root builds it. */
 export interface AudioPracticeUseCases {
   listAudios: ListAudiosUseCase
+  getAudio: GetAudioUseCase
   selectAudio: SelectAudioUseCase
   loadWaveform: LoadWaveformUseCase
   configurePractice: ConfigurePracticeUseCase

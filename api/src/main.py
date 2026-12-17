@@ -4,12 +4,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .audios.adapters.file_system_audio_folder import FileSystemAudioFolder
+from .audios.adapters.http.home_router import create_top_words_router
 from .audios.adapters.http.router import create_router
 from .audios.adapters.http.words_router import create_words_router
 from .audios.adapters.sqlite_audio_repository import SqliteAudioRepository
 from .audios.adapters.sqlite_word_click_repository import SqliteWordClickRepository
 from .audios.application.get_audio import GetAudio
+from .audios.application.get_top_words import GetTopWords
 from .audios.application.list_audios import ListAudios
+from .audios.application.list_audios_by_word import ListAudiosByWord
 from .audios.application.list_word_clicks import ListWordClicks
 from .audios.application.register_word_click import RegisterWordClick
 from .audios.application.sync_audios import SyncAudios
@@ -36,5 +39,6 @@ def create_app(config: Config | None = None) -> FastAPI:
     app.include_router(
         create_words_router(RegisterWordClick(repository, word_clicks), ListWordClicks(repository, word_clicks))
     )
+    app.include_router(create_top_words_router(GetTopWords(word_clicks), ListAudiosByWord(repository)))
     return app
 

@@ -1,4 +1,5 @@
 import { ConfigurePractice } from './application/configure-practice'
+import { GetAudio } from './application/get-audio'
 import { ListAudios } from './application/list-audios'
 import { LoadWaveform } from './application/load-waveform'
 import { PausePractice } from './application/pause-practice'
@@ -24,6 +25,7 @@ export function createAudioPractice(): AudioPracticeUseCases {
 
   return {
     listAudios: new ListAudios(catalog),
+    getAudio: new GetAudio(catalog),
     selectAudio: new SelectAudio(player),
     loadWaveform: new LoadWaveform(new WebAudioWaveformSource()),
     configurePractice: new ConfigurePractice(),

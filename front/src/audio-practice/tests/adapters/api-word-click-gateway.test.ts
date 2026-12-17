@@ -5,7 +5,7 @@ test('posts to the url-encoded word endpoint and returns the count', async () =>
   const urls: string[] = []
   const gateway = new ApiWordClickGateway('http://api/', async (url, init) => {
     urls.push(`${init.method} ${url}`)
-    return { ok: true, status: 200, json: async () => ({ word: "don't", count: 4 }) }
+    return { ok: true, status: 200, json: async () => ({ word: "don't", clicks: 4 }) }
   })
 
   const count = await gateway.register('1', "don't")

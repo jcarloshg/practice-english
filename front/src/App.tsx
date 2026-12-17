@@ -1,9 +1,12 @@
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { ListeningPage } from './audio-practice/adapters/ui/ListeningPage'
 import type { AudioPracticeUseCases } from './audio-practice/ports/inbound/use-cases'
+import { HomePage } from './home/adapters/ui/HomePage'
+import type { HomeUseCases } from './home/ports/inbound/use-cases'
 import { ThemeToggle } from './theme/adapters/ui/ThemeToggle'
 
 const skills = [
+  { path: '/home', label: 'Home' },
   { path: '/listening', label: 'Listening' },
   { path: '/talk', label: 'Talk' },
   { path: '/write', label: 'Write' },
@@ -30,7 +33,7 @@ function SkillPage({ title }: { title: string }) {
   )
 }
 
-export default function App({ audioPractice }: { audioPractice: AudioPracticeUseCases }) {
+export default function App({ audioPractice, home }: { audioPractice: AudioPracticeUseCases; home: HomeUseCases }) {
   return (
     <div className="flex min-h-screen flex-col bg-bg text-text md:flex-row">
       <a
@@ -66,10 +69,11 @@ export default function App({ audioPractice }: { audioPractice: AudioPracticeUse
       <main id="content" tabIndex={-1} className="min-w-0 flex-1 p-4 outline-none md:p-8">
         <div className="mx-auto max-w-5xl">
           <Routes>
-            <Route path="/" element={<Navigate to="/listening" replace />} />
+            <Route path="/" element={<Navigate to="/home" replace />} />
+            <Route path="/home" element={<HomePage useCases={home} />} />
             <Route path="/listening" element={<ListeningPage useCases={audioPractice} />} />
             {skills
-              .filter(({ path }) => path !== '/listening')
+              .filter(({ path }) => !['/home', '/listening'].includes(path))
               .map(({ path, label }) => (
                 <Route key={path} path={path} element={<SkillPage title={label} />} />
               ))}

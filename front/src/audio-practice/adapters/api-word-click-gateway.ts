@@ -15,6 +15,6 @@ export class ApiWordClickGateway implements WordClickGateway {
     const url = `${this.baseUrl}/audios/${encodeURIComponent(audioId)}/words/${encodeURIComponent(word)}/clicks`
     const response = await this.post(url, { method: 'POST' })
     if (!response.ok) throw new Error(`Click API answered ${response.status}`)
-    return ((await response.json()) as { count: number }).count
+    return ((await response.json()) as { clicks: number }).clicks
   }
 }

@@ -44,3 +44,13 @@ export const clickFailed = (): ClickFailed => ({
   kind: 'ClickFailed',
   message: 'Could not save your click. Check that the API is running.',
 })
+
+export interface AudioNotFound {
+  kind: 'AudioNotFound'
+  message: string
+}
+
+export const audioNotFound = (): AudioNotFound => ({
+  kind: 'AudioNotFound',
+  message: 'That audio does not exist anymore. Pick another one from the list.',
+})

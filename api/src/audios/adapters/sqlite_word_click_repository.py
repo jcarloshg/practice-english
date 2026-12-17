@@ -35,3 +35,12 @@ class SqliteWordClickRepository:
                 "SELECT word, clicks FROM word_clicks WHERE audio_id = ? ORDER BY word", (audio_id,)
             ).fetchall()
         return dict(rows)
+
+    def top(self, limit: int) -> list[tuple[str, int]]:
+        with closing(sqlite3.connect(self._db_path)) as conn:
+            rows = conn.execute(
+                "SELECT word, SUM(clicks) AS total FROM word_clicks GROUP BY word "
+                "ORDER BY total DESC, word ASC LIMIT ?",
+                (limit,),
+            ).fetchall()
+        return [(word, total) for word, total in rows]
