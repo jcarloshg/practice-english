@@ -1,10 +1,10 @@
-import { CircleAlert } from 'lucide-react'
+import { CircleAlert, SendHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { useEffect, useId, useRef, type FormEvent, type ReactNode } from 'react'
-
+import { useEffect, useId, useRef, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { messages } from './messages'
 
 /**
  * One labelled field and the one primary action of the view (CP-023, CP-055). With no `label` it is only a button row
@@ -55,6 +55,13 @@ export function Composer({
     if (!pending) onSubmit()
   }
 
+  // Enter sends, Shift+Enter adds a line; a key pressed to compose text (IME) or an empty box never sends.
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+    event.preventDefault()
+    if (!pending && value.trim()) event.currentTarget.form?.requestSubmit()
+  }
+
   const described = [hint ? `${id}-hint` : '', fieldError ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined
   const common = {
     id,
@@ -70,10 +77,11 @@ export function Composer({
       {label && (
         <div className="flex flex-col gap-2">
           <Label htmlFor={id}>{label}</Label>
-          {multiline ? <Textarea ref={ref} rows={3} {...common} className="leading-normal" /> : <Input ref={ref} type="text" autoComplete="off" {...common} />}
+          {multiline ? <Textarea ref={ref} rows={3} {...common} onKeyDown={onKeyDown} className="max-h-[40vh] leading-normal" /> : <Input ref={ref} type="text" autoComplete="off" {...common} />}
           {hint && (
             <p id={`${id}-hint`} className="text-sm text-muted">
               {hint}
+              {multiline && ` ${messages.keyHint}`}
             </p>
           )}
           {fieldError && (
@@ -86,6 +94,7 @@ export function Composer({
       )}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending} aria-busy={pending}>
+          {!pending && multiline && <SendHorizontal aria-hidden="true" />}
           {pending ? pendingLabel : primaryLabel}
         </Button>
         {secondary}

@@ -1,12 +1,14 @@
+import { ChatBubble } from './ChatBubble'
 import { messages } from './messages'
 
+/** An earlier Spanish sentence, as a tutor message. */
 export function SentenceMessage({ text }: { text: string }) {
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-6">
+    <ChatBubble side="tutor" label={messages.tutor}>
       <p className="text-sm font-semibold text-muted">{messages.spanishSentence}</p>
       <p lang="es" className="text-lg leading-snug font-semibold break-words text-heading">
         {text}
       </p>
-    </li>
+    </ChatBubble>
   )
 }

@@ -62,3 +62,25 @@ test('has no accessibility violations with and without the right answer', async 
   const without = renderAttempt(attempt({ rightAnswer: null }))
   expect(await axe(without.container)).toHaveNoViolations()
 })
+
+test('shows the learner answer as a "You" message, then the tutor result in that order', () => {
+  // Arrange / Act
+  renderAttempt(attempt())
+  // Assert
+  const answer = screen.getByText('I live here since 2020')
+  expect(answer.getAttribute('lang')).toBe('en')
+  expect(within(answer.closest('li')!).getByText('You')).toBeTruthy()
+  const tutor = screen.getByText('Use the present perfect.').closest('li')!
+  expect(within(tutor).getByText('Tutor')).toBeTruthy()
+  expect(answer.compareDocumentPosition(tutor) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
+test('the sides differ by alignment and the score keeps its mark and words', () => {
+  // Arrange / Act
+  renderAttempt(attempt())
+  // Assert
+  expect(screen.getByText('I live here since 2020').closest('li')!.className).toContain('self-end')
+  expect(screen.getByText('Use the present perfect.').closest('li')!.className).toContain('self-start')
+  expect(screen.getByText('62 / 100')).toBeTruthy()
+  expect(screen.getByText('Not yet: 28 points to go')).toBeTruthy()
+})

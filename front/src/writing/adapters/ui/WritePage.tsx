@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Check } from 'lucide-react'
 import { Message } from '../../../audio-practice/adapters/ui/Message'
@@ -9,6 +9,7 @@ import { useNewSentence } from '../query/use-new-sentence'
 import { useStartPractice } from '../query/use-start-practice'
 import { useSubmitAttempt } from '../query/use-submit-attempt'
 import { Composer } from './Composer'
+import { TypingBubble } from './TypingBubble'
 import { Conversation } from './Conversation'
 import { PinnedSentence } from './PinnedSentence'
 import { isPlainClick } from './is-plain-click'
@@ -21,6 +22,11 @@ const fieldErrorOf = (error: unknown) => (errorKind(error) === 'validation' ? er
 const failureOf = (error: unknown) => (error && errorKind(error) !== 'validation' ? errorMessage(error) : undefined)
 const savedSessionOf = (error: unknown) =>
   typeof error === 'object' && error !== null && 'sessionId' in error && typeof error.sessionId === 'number' ? error.sessionId : undefined
+
+/** The message box stays at the bottom of the viewport while the thread scrolls (FR-306). */
+function Docked({ children }: { children: ReactNode }) {
+  return <div className="sticky bottom-0 z-10 -mx-1 border-t border-border bg-bg px-1 py-4">{children}</div>
+}
 
 /**
  * The Write chat. Task: the learner wants to practice one grammar topic by translating a sentence and see how
@@ -82,7 +88,6 @@ export function WritePage({
         {pinned && <PinnedSentence text={pinned.text} />}
       </header>
       <p className="text-muted">{messages.subtitle}</p>
-      {working && <Message tone="info" text={messages.waiting} />}
       {renderBody()}
     </section>
   )
@@ -117,7 +122,9 @@ export function WritePage({
       return (
         <>
           {data === null && <WriteEmptyState />}
+          {working && <TypingBubble />}
           {failure && <Message text={failure} />}
+          <Docked>
           <Composer
             label={messages.grammarLabel}
             hint={messages.grammarHint}
@@ -136,6 +143,7 @@ export function WritePage({
               )
             }
           />
+          </Docked>
         </>
       )
     }
@@ -152,7 +160,7 @@ export function WritePage({
       const best = sentence?.attempts.at(-1)
       return (
         <>
-          <Conversation conversation={data} pinnedSentenceId={pinned?.id} />
+          <Conversation conversation={data} pinnedSentenceId={pinned?.id} pending={working} />
           {sentence?.passed && best && (
             <p role="status" className="flex items-start gap-2 rounded-xl border border-success bg-success-bg px-4 py-3 text-success-text">
               <Check size={20} aria-hidden="true" className="mt-0.5 shrink-0" />
@@ -160,6 +168,7 @@ export function WritePage({
             </p>
           )}
           {failure && <Message text={failure} />}
+          <Docked>
           <Composer
             value=""
             onChange={() => {}}
@@ -169,14 +178,16 @@ export function WritePage({
             onSubmit={() => newSentence.mutate(data.id)}
             secondary={changeGrammar}
           />
+          </Docked>
         </>
       )
     }
 
     return (
       <>
-        <Conversation conversation={data} pinnedSentenceId={pinned?.id} />
+        <Conversation conversation={data} pinnedSentenceId={pinned?.id} pending={working} />
         {failure && <Message text={failure} />}
+        <Docked>
         <Composer
           label={messages.answerLabel}
           hint={messages.answerHint}
@@ -191,6 +202,7 @@ export function WritePage({
           secondary={changeGrammar}
           focusKey={sentence.attempts.length}
         />
+        </Docked>
       </>
     )
   }
