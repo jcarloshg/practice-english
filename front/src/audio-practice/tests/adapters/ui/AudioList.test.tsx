@@ -32,9 +32,17 @@ test('calls onSelect with the clicked audio', () => {
   expect(picked).toEqual(['1'])
 })
 
-test('renders nothing when there are no audios', () => {
+test('explains the empty list and offers the next step', () => {
   // Arrange / Act
   render(<AudioList audios={[]} onSelect={() => {}} />)
   // Assert
-  expect(screen.queryByRole('heading', { name: 'Audios' })).toBeNull()
+  expect(screen.getByText(/Add an audio file/)).toBeTruthy()
+})
+
+test('shows a loading placeholder while audios load', () => {
+  // Arrange / Act
+  render(<AudioList audios={[]} loading onSelect={() => {}} />)
+  // Assert
+  expect(screen.getByRole('status', { name: 'Loading audios' })).toBeTruthy()
+  expect(screen.queryByText(/Add an audio file/)).toBeNull()
 })

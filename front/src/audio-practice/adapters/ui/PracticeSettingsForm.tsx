@@ -20,11 +20,11 @@ export function PracticeSettingsForm({
   onChange: (values: SettingsValues) => void
 }) {
   return (
-    <fieldset className="rounded-2xl border border-border bg-surface p-6">
-      <legend className="px-2 text-xl font-bold text-heading">Practice settings</legend>
+    <fieldset className="flex flex-col gap-4">
+      <legend className="mb-4 text-xl leading-snug font-bold text-heading">Practice settings</legend>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {fields.map(({ key, label, hint }) => (
-          <label key={key} className="flex flex-col gap-1 text-sm font-medium text-heading">
+          <label key={key} className="flex flex-col gap-2 text-sm font-medium text-heading">
             {label}
             <input
               inputMode="decimal"

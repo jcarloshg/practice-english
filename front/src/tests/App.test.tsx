@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from '../App'
@@ -57,5 +57,24 @@ test('keeps the navigation and the toggle inside the sidebar', () => {
   // Assert
   expect(sidebar.contains(screen.getByRole('navigation', { name: 'Skills' }))).toBe(true)
   expect(sidebar.contains(screen.getByRole('button', { name: 'Dark theme' }))).toBe(true)
-  expect(screen.getAllByRole('link')).toHaveLength(4)
+  expect(within(sidebar).getAllByRole('link')).toHaveLength(4)
+})
+
+test('puts the skip link first and points it at the main region', () => {
+  // Arrange / Act
+  renderAt('/listening')
+  const skip = screen.getByRole('link', { name: 'Skip to content' })
+  // Assert
+  expect(screen.getAllByRole('link')[0]).toBe(skip)
+  expect(skip.getAttribute('href')).toBe('#content')
+  expect(screen.getByRole('main').id).toBe('content')
+})
+
+test('explains that a placeholder skill is not available and offers a next step', () => {
+  // Arrange / Act
+  renderAt('/write')
+  // Assert
+  expect(screen.getByRole('heading', { name: 'Write', level: 1 })).toBeTruthy()
+  expect(screen.getByText(/not available yet/)).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Go to Listening' })).toBeTruthy()
 })

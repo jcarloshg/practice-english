@@ -22,7 +22,12 @@ export function Waveform({ status, peaks, duration, start, end, onRangeChange }:
   const drag = useRef<Drag>(undefined)
   const selection = selectionFromValues(start, end, duration)
 
-  if (status === 'loading') return <p className="text-muted">Loading waveform…</p>
+  if (status === 'loading')
+    return (
+      <div role="status" aria-label="Loading waveform" className="flex flex-col gap-2">
+        <div aria-hidden="true" className="h-24 animate-pulse rounded-2xl bg-border" />
+      </div>
+    )
   if (status === 'error') return null // the page shows the error message
 
   const timeAt = (clientX: number) => {
@@ -117,7 +122,7 @@ export function Waveform({ status, peaks, duration, start, end, onRangeChange }:
           <button
             type="button"
             onClick={() => onRangeChange(undefined)}
-            className="min-h-11 rounded-xl border border-border px-3 font-medium hover:bg-bg"
+            className="min-h-11 rounded-xl border border-border px-3 font-medium hover:bg-bg active:bg-tint-info"
           >
             Clear range
           </button>

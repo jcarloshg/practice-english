@@ -3,6 +3,7 @@ import type { Audio } from '../../domain/audio'
 import type { Range } from '../../domain/range'
 import type { SessionState } from '../../domain/practice-session'
 import type { AudioPracticeUseCases } from '../../ports/inbound/use-cases'
+import { Card } from './Card'
 import { AudioList } from './AudioList'
 import { Message } from './Message'
 import { PlayerControls } from './PlayerControls'
@@ -10,6 +11,8 @@ import { Waveform } from './Waveform'
 import { ScriptView } from './ScriptView'
 import { PracticeSettingsForm, type SettingsValues } from './PracticeSettingsForm'
 
+// Text of the NoAudios error from the application layer.
+const emptyMessage = 'Not audios available'
 const emptySettings: SettingsValues = { tws: '', tra: '', start: '', end: '' }
 
 export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases }) {
@@ -88,40 +91,55 @@ export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases })
 
   return (
     <section className="flex flex-col gap-6">
-      <h1 className="text-[28px] font-bold text-heading">Listening</h1>
-      {loaded && audios.length === 0 && <Message tone="info" text="Not audios available" />}
-      <AudioList audios={audios} selectedId={selected?.id} onSelect={select} />
-      {selected?.duration !== undefined && (
-        <Waveform
-          status={waveform.status}
-          peaks={waveform.peaks}
-          duration={selected.duration}
-          start={values.start}
-          end={values.end}
-          onRangeChange={changeRange}
+      <header className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-[28px] leading-tight font-bold text-heading">Listening</h1>
+          <p className="max-w-2xl text-text">
+            Pick an audio, read its script and replay it. Click the words you could not understand.
+          </p>
+        </div>
+        <PlayerControls
+          state={state}
+          disabled={!selected}
+          onPlay={play}
+          onPause={() => useCases.pausePractice.execute()}
         />
-      )}
-      {selected && (
+        {!selected && loaded && audios.length > 0 && <p className="text-sm text-muted">Select an audio below to enable Play.</p>}
+      </header>
+      {message && <Message tone={message === emptyMessage ? 'info' : 'error'} text={message} />}
+      <AudioList audios={audios} loading={!loaded} selectedId={selected?.id} onSelect={select} />
+      {selected ? (
         <ScriptView
           audioId={selected.id}
           script={selected.script ?? ''}
           registerWordClick={useCases.registerWordClick}
         />
+      ) : (
+        <Card id="script" title="Script">
+          <p className="text-muted">The script appears here after you select an audio.</p>
+        </Card>
       )}
-      <PracticeSettingsForm
-        values={values}
-        onChange={(next) => {
-          setValues(next)
-          setChanged(true)
-        }}
-      />
-      <PlayerControls
-        state={state}
-        disabled={!selected}
-        onPlay={play}
-        onPause={() => useCases.pausePractice.execute()}
-      />
-      {message && message !== 'Not audios available' && <Message text={message} />}
+      <Card id="practice" title="Practice range and settings">
+        {selected?.duration !== undefined ? (
+          <Waveform
+            status={waveform.status}
+            peaks={waveform.peaks}
+            duration={selected.duration}
+            start={values.start}
+            end={values.end}
+            onRangeChange={changeRange}
+          />
+        ) : (
+          <p className="text-muted">The waveform appears here after you select an audio.</p>
+        )}
+        <PracticeSettingsForm
+          values={values}
+          onChange={(next) => {
+            setValues(next)
+            setChanged(true)
+          }}
+        />
+      </Card>
     </section>
   )
 }

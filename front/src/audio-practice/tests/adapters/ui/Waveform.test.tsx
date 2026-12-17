@@ -26,11 +26,11 @@ function setup(props: { start?: string; end?: string; status?: 'loading' | 'read
   return { area, onRangeChange }
 }
 
-test('shows a loading text while the waveform is computed', () => {
+test('shows a loading placeholder while the waveform is computed', () => {
   // Arrange / Act
   setup({ status: 'loading' })
   // Assert
-  expect(screen.getByText('Loading waveform…')).toBeTruthy()
+  expect(screen.getByRole('status', { name: 'Loading waveform' })).toBeTruthy()
 })
 
 test('draws nothing when the waveform failed', () => {

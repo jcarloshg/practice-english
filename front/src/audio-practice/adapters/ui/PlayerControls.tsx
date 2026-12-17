@@ -25,7 +25,7 @@ export function PlayerControls({
         type="button"
         onClick={onPlay}
         disabled={disabled || running}
-        className="min-h-11 rounded-xl bg-primary px-6 font-semibold text-onprimary disabled:cursor-not-allowed disabled:opacity-50"
+        className="min-h-11 rounded-xl bg-primary px-6 font-semibold text-onprimary hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
       >
         Play
       </button>
@@ -33,7 +33,7 @@ export function PlayerControls({
         type="button"
         onClick={onPause}
         disabled={!running}
-        className="min-h-11 rounded-xl border border-border bg-surface px-6 font-semibold text-text disabled:cursor-not-allowed disabled:opacity-50"
+        className="min-h-11 rounded-xl border border-border bg-surface px-6 font-semibold text-text hover:bg-bg active:bg-tint-info disabled:cursor-not-allowed disabled:opacity-50"
       >
         Pause
       </button>

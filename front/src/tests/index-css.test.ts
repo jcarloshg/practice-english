@@ -15,7 +15,7 @@ const lightValues: Record<string, string> = {
 }
 const darkValues: Record<string, string> = {
   bg: '#0f172a', surface: '#1e293b', border: '#334155', text: '#cbd5e1', muted: '#94a3b8', heading: '#f8fafc',
-  primary: '#4ade80', onprimary: '#052e16', 'primary-text': '#bbf7d0', 'primary-btn-text': '#f8fafc',
+  primary: '#4ade80', onprimary: '#052e16', 'primary-text': '#bbf7d0', 'primary-btn-text': '#052e16',
   accent: '#fbbf24', 'tint-primary': '#14532d', 'tint-info': '#0c4a6e', 'tint-warn': '#431407', 'warn-text': '#fdba74',
 }
 

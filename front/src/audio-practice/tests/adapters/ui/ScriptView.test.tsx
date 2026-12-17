@@ -12,7 +12,7 @@ test('renders one button per word and keeps punctuation as text', () => {
   render(<ScriptView audioId="1" script="Hello, world!" registerWordClick={useCase} />)
 
   expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Hello', 'world'])
-  expect(screen.getByLabelText('Script').textContent).toBe('Hello, world!')
+  expect(screen.getByTestId('script-text').textContent).toBe('Hello, world!')
 })
 
 test('shows an empty state when the script is empty', () => {
@@ -58,4 +58,13 @@ test('renders 2000 words within 500 ms', () => {
 
   expect(performance.now() - started).toBeLessThan(500)
   expect(screen.getAllByRole('button')).toHaveLength(2000)
+})
+
+test('announces the saved word and its new count', async () => {
+  // Arrange
+  render(<ScriptView audioId="1" script="Hello world" registerWordClick={{ execute: vi.fn(async () => ok(3)) }} />)
+  // Act
+  screen.getByRole('button', { name: 'Hello' }).click()
+  // Assert
+  expect((await screen.findByRole('status')).textContent).toContain('Saved "Hello" as a hard word (3 clicks).')
 })
