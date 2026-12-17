@@ -24,3 +24,13 @@ export const waveformFailed = (name: string): WaveformFailed => ({
   kind: 'WaveformFailed',
   message: `Could not draw the waveform of "${name}". You can still type the range.`,
 })
+
+export interface CatalogUnavailable {
+  kind: 'CatalogUnavailable'
+  message: string
+}
+
+export const catalogUnavailable = (): CatalogUnavailable => ({
+  kind: 'CatalogUnavailable',
+  message: 'Could not load the audios. Check that the API is running.',
+})

@@ -1,5 +1,5 @@
 import type { SessionState } from '../../domain/practice-session'
-import type { LoadFailed, NoAudios, WaveformFailed } from '../../application/errors'
+import type { CatalogUnavailable, LoadFailed, NoAudios, WaveformFailed } from '../../application/errors'
 import type { Audio } from '../../domain/audio'
 import type { InvalidInput } from '../../domain/invalid-input'
 import type { PracticeSettings } from '../../domain/practice-settings'
@@ -7,7 +7,7 @@ import type { Range } from '../../domain/range'
 import type { Result } from '../../domain/result'
 
 export interface ListAudiosUseCase {
-  execute(): Promise<Result<Audio[], NoAudios>>
+  execute(): Promise<Result<Audio[], NoAudios | CatalogUnavailable>>
 }
 
 export interface SelectAudioUseCase {

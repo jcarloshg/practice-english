@@ -8,18 +8,13 @@ import { SelectAudio } from './application/select-audio'
 import { StartPractice } from './application/start-practice'
 import { BrowserTimer } from './adapters/browser-timer'
 import { HtmlAudioPlayer } from './adapters/html-audio-player'
-import { ViteAudioCatalog } from './adapters/vite-audio-catalog'
+import { ApiAudioCatalog } from './adapters/api-audio-catalog'
 import { WebAudioWaveformSource } from './adapters/web-audio-waveform-source'
 import type { AudioPracticeUseCases } from './ports/inbound/use-cases'
 
 // The only place where adapters are wired into use cases.
 export function createAudioPractice(): AudioPracticeUseCases {
-  const files = import.meta.glob<string>('../assets/audios/*.m4a', {
-    eager: true,
-    query: '?url',
-    import: 'default',
-  })
-  const catalog = new ViteAudioCatalog(files)
+  const catalog = new ApiAudioCatalog(import.meta.env.VITE_API_URL ?? 'http://localhost:8000')
   const player = new HtmlAudioPlayer()
   const timer = new BrowserTimer()
   const runtime = new PracticeRuntime()
