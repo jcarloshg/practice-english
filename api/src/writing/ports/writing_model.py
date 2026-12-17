@@ -11,6 +11,9 @@ class Evaluation:
 
 
 class WritingModel(Protocol):
+    @property
+    def name(self) -> str: ...
+
     def generate_sentence(self, grammar: str) -> object: ...
 
     def evaluate(self, grammar: str, sentence: str, answer: str) -> Evaluation: ...

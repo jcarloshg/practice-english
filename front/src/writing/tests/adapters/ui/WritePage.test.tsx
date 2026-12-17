@@ -22,8 +22,8 @@ const saved = (over: Partial<Conversation> = {}): Conversation => ({
 
 function renderPage(fake = createFakeWriting(), initialSession?: number) {
   function Harness() {
-    const [session, setSession] = useState<number | undefined>(initialSession)
-    return <WritePage sessionId={session} onOpenSession={setSession} onClearSession={() => setSession(undefined)} />
+    const [session, setSession] = useState<number | undefined>(initialSession ?? fake.latestId())
+    return <WritePage sessionId={session} onOpenSession={setSession} onClearSession={() => setSession(undefined)} onBack={() => {}} />
   }
   const Wrapper = createWrapper({ writing: fake.useCases })
   const view = render(
@@ -218,12 +218,13 @@ test('a model error on an answer keeps the typed text and shows no raw error', a
 
 test('an unknown ?session shows a not-found message with a way to start again', async () => {
   // Arrange
-  renderPage(createFakeWriting({ saved: [saved()] }), 999)
+  const { fake } = renderPage(createFakeWriting({ saved: [saved()] }), 999)
   // Act
   expect(await screen.findByText('We could not find that practice')).toBeTruthy()
   await userEvent.click(screen.getByRole('button', { name: 'Start a new practice' }))
-  // Assert: back on the latest saved practice
-  expect(await screen.findByText('Grammar: present perfect')).toBeTruthy()
+  // Assert: a new practice starts, the saved one is not resumed
+  expect(await screen.findByRole('heading', { name: 'Practice a grammar topic' })).toBeTruthy()
+  expect(fake.gateway.getLatestConversation).not.toHaveBeenCalled()
 })
 
 test('resumes a saved practice with all its attempts', async () => {
@@ -251,7 +252,7 @@ test('a session without a sentence offers to get one', async () => {
 test('a failing load shows a message and retries', async () => {
   // Arrange
   const fake = createFakeWriting({ saved: [saved()] })
-  fake.failNext('getLatestConversation', writingError('network'))
+  fake.failNext('getConversation', writingError('network'))
   renderPage(fake)
   // Act
   await userEvent.click(await screen.findByRole('button', { name: 'Try again' }))
@@ -266,7 +267,7 @@ test('keyboard only: the DOM order is the tab order, with the field before the p
   // Act
   const focusable = [...container.querySelectorAll<HTMLElement>('input, textarea, button, a[href], [tabindex]')]
   // Assert
-  expect(focusable.map((el) => (el.tagName === 'TEXTAREA' ? 'field' : el.textContent))).toEqual(['field', 'Check my answer', 'Change grammar'])
+  expect(focusable.map((el) => (el.tagName === 'TEXTAREA' ? 'field' : el.textContent))).toEqual(['Back to my sentences', 'field', 'Check my answer', 'Change grammar'])
   expect(focusable.every((el) => Number(el.getAttribute('tabindex') ?? 0) <= 0)).toBe(true)
 })
 
@@ -288,4 +289,20 @@ test('has no accessibility violations in the empty, answering, error and passed 
   const passed = renderPage(createFakeWriting({ saved: [saved({ sentences: [{ id: 50, text: 'Uno', passed: true, attempts: [{ id: 1, answer: 'One', score: 95, feedback: 'Great.', passed: true }] }] })] }))
   await screen.findByText('Passed')
   expect(await axe(passed.container)).toHaveNoViolations()
+})
+
+test('the header has a link back to the list of sentences', async () => {
+  // Arrange
+  let back = 0
+  const fake = createFakeWriting({ saved: [saved()] })
+  const Wrapper = createWrapper({ writing: fake.useCases })
+  render(
+    <Wrapper>
+      <WritePage sessionId={5} onOpenSession={() => {}} onClearSession={() => {}} onBack={() => back++} />
+    </Wrapper>,
+  )
+  // Act
+  fireEvent.click(await screen.findByRole('link', { name: 'Back to my sentences' }))
+  // Assert
+  expect(back).toBe(1)
 })

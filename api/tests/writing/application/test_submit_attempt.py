@@ -79,3 +79,22 @@ def test_submit_rejects_an_invalid_answer_before_any_model_call():
         SubmitAttempt(repo, model).execute(1, "")
 
     assert model.evaluate_calls == []
+
+
+def test_a_score_of_90_marks_the_sentence_passed_and_89_does_not():
+    for score, status in ((90, "passed"), (89, "pending")):
+        repo, model = started([Evaluation(score, "ok")])
+
+        SubmitAttempt(repo, model).execute(1, "answer")
+
+        assert repo.get_sentence(1).status == status
+
+
+def test_a_passed_sentence_stays_passed_after_a_lower_attempt():
+    repo, model = started([Evaluation(95, "ok"), Evaluation(20, "bad")])
+    submit = SubmitAttempt(repo, model)
+
+    submit.execute(1, "first")
+    submit.execute(1, "second")
+
+    assert repo.get_sentence(1).status == "passed"

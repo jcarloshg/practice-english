@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest'
 import { GetConversation } from '../../application/get-conversation'
 import { GetLatestConversation } from '../../application/get-latest-conversation'
+import { ListSentences } from '../../application/list-sentences'
 import { NewSentence } from '../../application/new-sentence'
 import { StartPractice } from '../../application/start-practice'
 import { SubmitAttempt } from '../../application/submit-attempt'
@@ -18,6 +19,7 @@ function fakeGateway(overrides: Partial<WritingGateway> = {}): WritingGateway {
     submitAttempt: vi.fn(async () => attempt),
     getConversation: vi.fn(async () => conversation),
     getLatestConversation: vi.fn(async () => conversation),
+    listSentences: vi.fn(async () => []),
     ...overrides,
   }
 }
@@ -88,4 +90,17 @@ test('an unknown failure becomes a plain network error', async () => {
   // Assert
   expect(result.ok).toBe(false)
   if (!result.ok) expect(result.error.kind).toBe('network')
+})
+
+test('list sentences returns the rows from the gateway and turns a rejection into an error result', async () => {
+  // Arrange
+  const rows = [{ id: 1, sessionId: 2, text: 'Hola', grammar: 'g', status: 'passed' as const, bestScore: 95, attemptsCount: 1, model: 'm', createdAt: 't' }]
+  const good = fakeGateway({ listSentences: vi.fn(async () => rows) })
+  const bad = fakeGateway({ listSentences: vi.fn(async () => Promise.reject(new TypeError('boom'))) })
+  // Act
+  const ok = await new ListSentences(good).execute()
+  const failed = await new ListSentences(bad).execute()
+  // Assert
+  expect(ok).toEqual({ ok: true, value: rows })
+  expect(failed.ok).toBe(false)
 })

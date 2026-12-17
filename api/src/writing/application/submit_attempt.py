@@ -1,6 +1,6 @@
 from ..domain.entities import Attempt
 from ..domain.errors import SentenceNotFound
-from ..domain.values import Answer
+from ..domain.values import PASS_SCORE, Answer
 from ..ports.practice_repository import PracticeRepository
 from ..ports.writing_model import WritingModel
 from ._model_calls import ask_for_evaluation
@@ -21,4 +21,7 @@ class SubmitAttempt:
         session = self._repository.get_session(sentence.session_id)
         assert session is not None
         score, feedback = ask_for_evaluation(self._model, session.grammar, sentence.text, valid.value)
-        return self._repository.add_attempt(sentence.id, valid, score, feedback)
+        attempt = self._repository.add_attempt(sentence.id, valid, score, feedback)
+        if score.value >= PASS_SCORE:
+            self._repository.mark_passed(sentence.id)
+        return attempt

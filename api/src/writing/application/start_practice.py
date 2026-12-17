@@ -21,7 +21,7 @@ class StartPractice:
         except ModelError as error:
             error.session_id = session.id
             raise
-        self._repository.add_sentence(session.id, text)
+        self._repository.add_sentence(session.id, text, self._model.name)
         conversation = self._repository.conversation(session.id)
         assert conversation is not None
         return conversation

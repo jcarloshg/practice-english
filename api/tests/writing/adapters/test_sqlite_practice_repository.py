@@ -20,6 +20,7 @@ def test_repository_round_trip_keeps_order(db):
     repo.add_sentence(session.id, SentenceText("Dos"))
     repo.add_attempt(first.id, Answer("a1"), Score(40), Feedback("f1"))
     repo.add_attempt(first.id, Answer("a2"), Score(91), Feedback("f2"))
+    repo.mark_passed(first.id)
 
     conversation = SqlitePracticeRepository(db).conversation(session.id)
 
@@ -72,3 +73,57 @@ def test_latest_session_id_is_the_newest_or_none(db):
     newest = repo.add_session(Grammar("b"))
 
     assert repo.latest_session_id() == newest.id
+
+
+def test_new_database_has_pending_status_and_the_model_of_each_sentence(db):
+    repo = SqlitePracticeRepository(db)
+    session = repo.add_session(Grammar("past"))
+    saved = repo.add_sentence(session.id, SentenceText("Hola"), "llama3.2:3b")
+    plain = repo.add_sentence(session.id, SentenceText("Adiós"))
+
+    assert (repo.get_sentence(saved.id).status, repo.get_sentence(saved.id).model) == ("pending", "llama3.2:3b")
+    assert repo.get_sentence(plain.id).model is None
+
+
+def test_old_database_gets_both_columns_and_a_backfilled_status_without_losing_rows(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "old.db"
+    conn = sqlite3.connect(path)
+    conn.executescript(
+        """
+        CREATE TABLE write_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT, grammar TEXT NOT NULL, created_at TEXT NOT NULL);
+        CREATE TABLE write_sentences (id INTEGER PRIMARY KEY AUTOINCREMENT, session_id INTEGER NOT NULL, text TEXT NOT NULL, created_at TEXT NOT NULL);
+        CREATE TABLE write_attempts (id INTEGER PRIMARY KEY AUTOINCREMENT, sentence_id INTEGER NOT NULL, answer TEXT NOT NULL,
+            score INTEGER NOT NULL, feedback TEXT NOT NULL, created_at TEXT NOT NULL);
+        INSERT INTO write_sessions VALUES (1, 'past', 't');
+        INSERT INTO write_sentences VALUES (1, 1, 'A', 't'), (2, 1, 'B', 't'), (3, 1, 'C', 't');
+        INSERT INTO write_attempts VALUES (1, 1, 'x', 95, 'f', 't'), (2, 2, 'x', 40, 'f', 't'), (3, 2, 'y', 89, 'f', 't');
+        """
+    )
+    conn.commit()
+    conn.close()
+
+    repo = SqlitePracticeRepository(path)
+    SqlitePracticeRepository(path)  # starting twice must not fail
+
+    rows = {r.text: r for r in repo.list_sentences(10)}
+    assert {k: v.status for k, v in rows.items()} == {"A": "passed", "B": "pending", "C": "pending"}
+    assert all(r.model is None for r in rows.values())
+    assert rows["B"].best_score == 89 and rows["B"].attempts_count == 2
+
+
+def test_list_sentences_returns_grammar_best_score_count_and_respects_the_limit(db):
+    repo = SqlitePracticeRepository(db)
+    session = repo.add_session(Grammar("future"))
+    first = repo.add_sentence(session.id, SentenceText("Uno"), "m")
+    repo.add_sentence(session.id, SentenceText("Dos"), "m")
+    repo.add_attempt(first.id, Answer("a"), Score(30), Feedback("f"))
+    repo.add_attempt(first.id, Answer("b"), Score(70), Feedback("f"))
+
+    rows = repo.list_sentences(10)
+
+    assert [r.text for r in rows] == ["Dos", "Uno"]
+    assert (rows[1].grammar, rows[1].best_score, rows[1].attempts_count, rows[1].model) == ("future", 70, 2, "m")
+    assert rows[0].best_score is None and rows[0].attempts_count == 0
+    assert len(repo.list_sentences(1)) == 1

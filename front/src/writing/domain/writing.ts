@@ -13,10 +13,14 @@ export interface Attempt {
   passed: boolean
 }
 
+export type SentenceStatus = 'pending' | 'passed'
+
 export interface Sentence {
   id: number
   text: string
   passed: boolean
+  status?: SentenceStatus
+  model?: string | null
   attempts: Attempt[]
 }
 
@@ -46,3 +50,19 @@ export const validateGrammar = (text: string) =>
 
 export const validateAnswer = (text: string) =>
   validateText(text, MAX_ANSWER, 'Write your English translation.', `Use at most ${MAX_ANSWER} characters.`)
+
+/** One row of the Write home list: a practiced sentence with its grammar, state, best score and model. */
+export interface SentenceSummary {
+  id: number
+  sessionId: number
+  text: string
+  grammar: string
+  status: SentenceStatus
+  bestScore: number | null
+  attemptsCount: number
+  model: string | null
+  createdAt: string
+}
+
+/** The model that generated a sentence; old sentences were saved without one. */
+export const modelLabel = (model: string | null | undefined): string => model || 'Unknown model'

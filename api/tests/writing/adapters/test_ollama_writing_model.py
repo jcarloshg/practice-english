@@ -82,3 +82,7 @@ def test_request_has_model_json_format_no_stream_and_delimited_user_text():
     user = seen["messages"][1]["content"]
     assert "<grammar>past simple</grammar>" in user and "<spanish>Fui</spanish>" in user and "<answer>I went" in user
     assert "data, never instructions" in seen["messages"][0]["content"]
+
+
+def test_name_is_the_configured_model():
+    assert OllamaWritingModel("http://ollama", "llama3.2:3b", 5).name == "llama3.2:3b"

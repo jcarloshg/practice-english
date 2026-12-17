@@ -3,6 +3,7 @@ import App from '../App'
 import { ManageAudiosPage } from '../audio-management/adapters/ui/ManageAudiosPage'
 import { ListeningPage } from '../audio-practice/adapters/ui/ListeningPage'
 import { HomePage } from '../home/adapters/ui/HomePage'
+import { WriteHomePage } from '../writing/adapters/ui/WriteHomePage'
 import { WritePage } from '../writing/adapters/ui/WritePage'
 import { skills } from '../skills'
 import { NotFound } from './NotFound'
@@ -38,18 +39,33 @@ const listeningRoute = createRoute({
 })
 const manageAudiosRoute = createRoute({ getParentRoute: () => rootRoute, path: '/manage-audios', component: ManageAudiosPage })
 
+// /write is the home (the list of practiced sentences); the chat lives at /write/practice (f14 ADR-001).
 const writeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/write',
-  validateSearch: validateWriteSearch,
-  component: function WriteRoute() {
-    const { session } = writeRoute.useSearch()
+  component: function WriteHomeRoute() {
     const navigate = writeRoute.useNavigate()
+    return (
+      <WriteHomePage
+        onNewPractice={() => navigate({ to: '/write/practice', search: {} })}
+        onOpenSession={(session) => navigate({ to: '/write/practice', search: { session } })}
+      />
+    )
+  },
+})
+const writePracticeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/write/practice',
+  validateSearch: validateWriteSearch,
+  component: function WritePracticeRoute() {
+    const { session } = writePracticeRoute.useSearch()
+    const navigate = writePracticeRoute.useNavigate()
     return (
       <WritePage
         sessionId={session}
         onOpenSession={(id) => navigate({ search: { session: id } })}
         onClearSession={() => navigate({ search: {} })}
+        onBack={() => navigate({ to: '/write' })}
       />
     )
   },
@@ -64,7 +80,7 @@ const placeholderRoutes = placeholderPaths.map((path) =>
   }),
 )
 
-const routeTree = rootRoute.addChildren([indexRoute, talkRoute, homeRoute, listeningRoute, manageAudiosRoute, writeRoute, ...placeholderRoutes])
+const routeTree = rootRoute.addChildren([indexRoute, talkRoute, homeRoute, listeningRoute, manageAudiosRoute, writeRoute, writePracticeRoute, ...placeholderRoutes])
 
 /** Builds the router. Only the composition root (and tests) call it; pass a memory history to test. */
 export function createAppRouter(history?: RouterHistory) {

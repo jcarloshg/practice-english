@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-from ...domain.entities import Attempt, Conversation, PracticeSentence
+from ...domain.entities import Attempt, Conversation, PracticeSentence, SentenceSummary
 
 
 class GrammarIn(BaseModel):
@@ -35,6 +35,8 @@ class SentenceOut(BaseModel):
     id: int
     text: str
     passed: bool
+    status: str
+    model: str | None
     attempts: list[AttemptOut]
 
     @classmethod
@@ -43,6 +45,8 @@ class SentenceOut(BaseModel):
             id=sentence.id,
             text=sentence.text,
             passed=sentence.passed,
+            status=sentence.status,
+            model=sentence.model,
             attempts=[AttemptOut.from_domain(a) for a in sentence.attempts],
         )
 
@@ -61,3 +65,19 @@ class ConversationOut(BaseModel):
             created_at=conversation.created_at,
             sentences=[SentenceOut.from_domain(s) for s in conversation.sentences],
         )
+
+
+class SentenceSummaryOut(BaseModel):
+    id: int
+    session_id: int
+    text: str
+    grammar: str
+    status: str
+    best_score: int | None
+    attempts_count: int
+    model: str | None
+    created_at: str
+
+    @classmethod
+    def from_domain(cls, summary: SentenceSummary) -> "SentenceSummaryOut":
+        return cls(**summary.__dict__)

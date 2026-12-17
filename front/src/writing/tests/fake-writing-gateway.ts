@@ -1,11 +1,12 @@
 import { vi } from 'vitest'
 import { GetConversation } from '../application/get-conversation'
 import { GetLatestConversation } from '../application/get-latest-conversation'
+import { ListSentences } from '../application/list-sentences'
 import { NewSentence } from '../application/new-sentence'
 import { StartPractice } from '../application/start-practice'
 import { SubmitAttempt } from '../application/submit-attempt'
 import { writingError } from '../domain/errors'
-import type { Attempt, Conversation } from '../domain/writing'
+import type { Attempt, Conversation, SentenceSummary } from '../domain/writing'
 import type { WritingUseCases } from '../ports/inbound/use-cases'
 import type { WritingGateway } from '../ports/outbound/writing-gateway'
 
@@ -57,6 +58,23 @@ export function createFakeWriting(options: { saved?: Conversation[]; scores?: nu
       await enter('getConversation')
       return copy(find(id))
     }),
+    listSentences: vi.fn(async (): Promise<SentenceSummary[]> => {
+      await enter('listSentences')
+      return sessions
+        .flatMap((session) => session.sentences.map((s) => ({ session, s })))
+        .map(({ session, s }) => ({
+          id: s.id,
+          sessionId: session.id,
+          text: s.text,
+          grammar: session.grammar,
+          status: s.passed ? ('passed' as const) : ('pending' as const),
+          bestScore: s.attempts.length ? Math.max(...s.attempts.map((a) => a.score)) : null,
+          attemptsCount: s.attempts.length,
+          model: s.model ?? null,
+          createdAt: '2026-12-17T10:00:00Z',
+        }))
+        .sort((a, b) => b.id - a.id)
+    }),
     getLatestConversation: vi.fn(async () => {
       await enter('getLatestConversation')
       return sessions.length ? copy(sessions.at(-1)!) : null
@@ -68,10 +86,13 @@ export function createFakeWriting(options: { saved?: Conversation[]; scores?: nu
     submitAttempt: new SubmitAttempt(gateway),
     getConversation: new GetConversation(gateway),
     getLatestConversation: new GetLatestConversation(gateway),
+    listSentences: new ListSentences(gateway),
   }
   return {
     gateway,
     useCases,
+    /** The id of the newest saved session, if any. */
+    latestId: () => sessions.at(-1)?.id,
     /** The next call of `method` rejects with `error`. */
     failNext(method: keyof WritingGateway, error: unknown) {
       ;(failures[method] ??= []).push(error)

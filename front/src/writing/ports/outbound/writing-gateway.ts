@@ -1,4 +1,4 @@
-import type { Attempt, Conversation } from '../../domain/writing'
+import type { Attempt, Conversation, SentenceSummary } from '../../domain/writing'
 
 /** Rejects with a `WritingError` when something goes wrong. */
 export interface WritingGateway {
@@ -7,5 +7,7 @@ export interface WritingGateway {
   submitAttempt(sentenceId: number, answer: string): Promise<Attempt>
   getConversation(sessionId: number): Promise<Conversation>
   /** The newest saved session, or null when there is none yet. */
+  /** Every practiced sentence, newest first. */
+  listSentences(): Promise<SentenceSummary[]>
   getLatestConversation(): Promise<Conversation | null>
 }

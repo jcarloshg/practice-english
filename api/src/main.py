@@ -26,6 +26,7 @@ from .writing.adapters.ollama_writing_model import OllamaWritingModel
 from .writing.adapters.sqlite_practice_repository import SqlitePracticeRepository
 from .writing.application.get_conversation import GetConversation
 from .writing.application.get_latest_conversation import GetLatestConversation
+from .writing.application.list_sentences import ListSentences
 from .writing.application.new_sentence import NewSentence
 from .writing.application.start_practice import StartPractice
 from .writing.application.submit_attempt import SubmitAttempt
@@ -67,6 +68,7 @@ def create_app(config: Config | None = None, writing_model: WritingModel | None 
             SubmitAttempt(practice, model),
             GetConversation(practice),
             GetLatestConversation(practice),
+            ListSentences(practice),
         )
     )
     return app

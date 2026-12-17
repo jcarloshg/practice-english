@@ -7,6 +7,7 @@ from src.main import create_app
 from src.writing.adapters.http.writing_router import create_writing_router
 from src.writing.application.get_conversation import GetConversation
 from src.writing.application.get_latest_conversation import GetLatestConversation
+from src.writing.application.list_sentences import ListSentences
 from src.writing.application.new_sentence import NewSentence
 from src.writing.application.start_practice import StartPractice
 from src.writing.application.submit_attempt import SubmitAttempt
@@ -20,7 +21,8 @@ def make_client(model=None):
     app = FastAPI()
     app.include_router(
         create_writing_router(
-            StartPractice(repo, model), NewSentence(repo, model), SubmitAttempt(repo, model), GetConversation(repo), GetLatestConversation(repo)
+            StartPractice(repo, model), NewSentence(repo, model), SubmitAttempt(repo, model), GetConversation(repo), GetLatestConversation(repo),
+            ListSentences(repo),
         )
     )
     return TestClient(app)
@@ -124,3 +126,33 @@ def test_cors_allows_post_from_the_frontend(tmp_path):
     )
 
     assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_get_sentences_lists_newest_first_with_status_best_score_and_model():
+    client = make_client(FakeWritingModel(sentences=["Uno", "Dos"], evaluations=[Evaluation(95, "Great.")], name="llama3.2:3b"))
+    session = client.post("/write/sessions", json={"grammar": "present perfect"}).json()
+    client.post(f"/write/sessions/{session['id']}/sentences")
+    client.post("/write/sentences/1/attempts", json={"answer": "One"})
+
+    response = client.get("/write/sentences")
+
+    assert response.status_code == 200
+    rows = response.json()
+    assert [r["text"] for r in rows] == ["Dos", "Uno"]
+    assert rows[0]["status"] == "pending" and rows[0]["best_score"] is None and rows[0]["attempts_count"] == 0
+    assert rows[1] == {**rows[1], "status": "passed", "best_score": 95, "attempts_count": 1, "model": "llama3.2:3b", "grammar": "present perfect"}
+
+
+def test_get_sentences_is_empty_without_practice_and_rejects_a_bad_limit():
+    client = make_client()
+
+    assert client.get("/write/sentences").json() == []
+    assert client.get("/write/sentences?limit=0").status_code == 422
+
+
+def test_conversation_payload_includes_status_and_model():
+    client = make_client(FakeWritingModel(name="qwen"))
+
+    sentence = client.post("/write/sessions", json={"grammar": "past"}).json()["sentences"][0]
+
+    assert sentence["status"] == "pending" and sentence["model"] == "qwen" and sentence["passed"] is False

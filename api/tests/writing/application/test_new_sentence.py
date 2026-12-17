@@ -29,3 +29,14 @@ def test_new_sentence_reports_the_session_id_when_the_model_times_out():
         NewSentence(repo, FakeWritingModel(sentences=[ModelTimeout()])).execute(1)
 
     assert raised.value.session_id == 1
+
+
+def test_a_new_sentence_saves_the_model_name():
+    from src.writing.application.start_practice import StartPractice
+
+    repo, model = InMemoryPracticeRepository(), FakeWritingModel(sentences=["Uno", "Dos"], name="qwen2.5:3b")
+    StartPractice(repo, model).execute("past")
+
+    NewSentence(repo, model).execute(1)
+
+    assert [s.model for s in repo.sentences] == ["qwen2.5:3b", "qwen2.5:3b"]

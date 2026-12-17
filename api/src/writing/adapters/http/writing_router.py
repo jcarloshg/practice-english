@@ -1,8 +1,9 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 
 from ...application.get_conversation import GetConversation
 from ...application.get_latest_conversation import GetLatestConversation
+from ...application.list_sentences import ListSentences
 from ...application.new_sentence import NewSentence
 from ...application.start_practice import StartPractice
 from ...application.submit_attempt import SubmitAttempt
@@ -16,7 +17,7 @@ from ...domain.errors import (
     SentenceNotFound,
     SessionNotFound,
 )
-from .schemas import AnswerIn, AttemptOut, ConversationOut, GrammarIn
+from .schemas import AnswerIn, AttemptOut, ConversationOut, GrammarIn, SentenceSummaryOut
 
 # (status, code, message). Messages are plain text: never a stack trace or raw model output.
 _MODEL_ERRORS = {
@@ -52,9 +53,14 @@ def create_writing_router(
     submit: SubmitAttempt,
     get_conversation: GetConversation,
     get_latest: GetLatestConversation,
+    list_sentences: ListSentences,
 ) -> APIRouter:
     router = APIRouter(prefix="/write", tags=["write"])
     errors = (InvalidGrammar, InvalidAnswer, SessionNotFound, SentenceNotFound, ModelError)
+
+    @router.get("/sentences", response_model=list[SentenceSummaryOut])
+    def sentences(limit: int = Query(100, ge=1, le=100)):
+        return [SentenceSummaryOut.from_domain(s) for s in list_sentences.execute(limit)]
 
     @router.post("/sessions", status_code=201, response_model=ConversationOut)
     def start_practice(body: GrammarIn):

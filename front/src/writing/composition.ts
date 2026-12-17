@@ -1,6 +1,7 @@
 import { ApiWritingGateway } from './adapters/api-writing-gateway'
 import { GetConversation } from './application/get-conversation'
 import { GetLatestConversation } from './application/get-latest-conversation'
+import { ListSentences } from './application/list-sentences'
 import { NewSentence } from './application/new-sentence'
 import { StartPractice } from './application/start-practice'
 import { SubmitAttempt } from './application/submit-attempt'
@@ -15,5 +16,6 @@ export function createWriting(): WritingUseCases {
     submitAttempt: new SubmitAttempt(gateway),
     getConversation: new GetConversation(gateway),
     getLatestConversation: new GetLatestConversation(gateway),
+    listSentences: new ListSentences(gateway),
   }
 }

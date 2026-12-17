@@ -1,5 +1,5 @@
 import { writingError, type WritingError, type WritingErrorKind } from '../domain/errors'
-import type { Attempt, Conversation } from '../domain/writing'
+import type { Attempt, Conversation, SentenceStatus, SentenceSummary } from '../domain/writing'
 import type { WritingGateway } from '../ports/outbound/writing-gateway'
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Pick<Response, 'ok' | 'status' | 'json'>>
@@ -14,7 +14,18 @@ interface ApiAttempt {
 interface ApiConversation {
   id: number
   grammar: string
-  sentences: { id: number; text: string; passed: boolean; attempts: ApiAttempt[] }[]
+  sentences: { id: number; text: string; passed: boolean; status?: SentenceStatus; model?: string | null; attempts: ApiAttempt[] }[]
+}
+interface ApiSentenceSummary {
+  id: number
+  session_id: number
+  text: string
+  grammar: string
+  status: SentenceStatus
+  best_score: number | null
+  attempts_count: number
+  model: string | null
+  created_at: string
 }
 
 const KINDS: Record<string, Exclude<WritingErrorKind, 'validation' | 'network'>> = {
@@ -28,7 +39,14 @@ const toAttempt = ({ id, answer, score, feedback, passed }: ApiAttempt): Attempt
 const toConversation = (c: ApiConversation): Conversation => ({
   id: c.id,
   grammar: c.grammar,
-  sentences: c.sentences.map((s) => ({ id: s.id, text: s.text, passed: s.passed, attempts: s.attempts.map(toAttempt) })),
+  sentences: c.sentences.map((s) => ({
+    id: s.id,
+    text: s.text,
+    passed: s.passed,
+    status: s.status ?? (s.passed ? 'passed' : 'pending'),
+    model: s.model ?? null,
+    attempts: s.attempts.map(toAttempt),
+  })),
 })
 
 /** Talks to the Write endpoints of the API. Rejects with a `WritingError`, never with raw server text. */
@@ -55,6 +73,21 @@ export class ApiWritingGateway implements WritingGateway {
 
   async getConversation(sessionId: number) {
     return toConversation(await this.request<ApiConversation>('GET', `/write/sessions/${sessionId}`))
+  }
+
+  async listSentences(): Promise<SentenceSummary[]> {
+    const rows = await this.request<ApiSentenceSummary[]>('GET', '/write/sentences')
+    return rows.map((r) => ({
+      id: r.id,
+      sessionId: r.session_id,
+      text: r.text,
+      grammar: r.grammar,
+      status: r.status,
+      bestScore: r.best_score,
+      attemptsCount: r.attempts_count,
+      model: r.model,
+      createdAt: r.created_at,
+    }))
   }
 
   async getLatestConversation() {

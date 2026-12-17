@@ -50,3 +50,11 @@ def test_start_fails_after_two_invalid_sentences_and_saves_no_sentence():
         StartPractice(repo, model).execute("greetings")
 
     assert repo.sentences == []
+
+
+def test_the_model_name_is_saved_with_the_sentence():
+    repo = InMemoryPracticeRepository()
+
+    StartPractice(repo, FakeWritingModel(name="llama3.2:3b")).execute("past")
+
+    assert repo.sentences[0].model == "llama3.2:3b" and repo.sentences[0].status == "pending"

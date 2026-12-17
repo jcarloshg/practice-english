@@ -20,6 +20,10 @@ class OllamaWritingModel:
         self._model = model
         self._client = httpx.Client(base_url=base_url, timeout=timeout_seconds, transport=transport)
 
+    @property
+    def name(self) -> str:
+        return self._model
+
     def generate_sentence(self, grammar: str) -> object:
         reply = self._chat(prompts.SENTENCE_SYSTEM, prompts.sentence_user(grammar))
         if "sentence" not in reply:

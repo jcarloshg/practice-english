@@ -50,7 +50,14 @@ test('maps the API conversation to the domain shape', async () => {
     id: 7,
     grammar: 'future',
     sentences: [
-      { id: 12, text: 'Iré mañana.', passed: false, attempts: [{ id: 3, answer: 'I go', score: 50, feedback: 'Use will.', passed: false }] },
+      {
+        id: 12,
+        text: 'Iré mañana.',
+        passed: false,
+        status: 'pending',
+        model: null,
+        attempts: [{ id: 3, answer: 'I go', score: 50, feedback: 'Use will.', passed: false }],
+      },
     ],
   })
 })
@@ -94,4 +101,25 @@ test('the latest conversation is null when the API has no session yet', async ()
   const { gateway } = gatewayReplying(404, { code: 'not_found', message: 'x' })
   // Act / Assert
   expect(await gateway.getLatestConversation()).toBeNull()
+})
+
+test('lists the practiced sentences and maps the row fields', async () => {
+  // Arrange
+  const { gateway, fetchJson } = gatewayReplying(200, [
+    { id: 3, session_id: 7, text: 'Hola', grammar: 'future', status: 'passed', best_score: 93, attempts_count: 2, model: 'llama3.2:3b', created_at: '2026-12-17T10:00:00Z' },
+  ])
+  // Act
+  const rows = await gateway.listSentences()
+  // Assert
+  expect(fetchJson.mock.calls[0][0]).toBe('http://api.test/write/sentences')
+  expect(rows).toEqual([
+    { id: 3, sessionId: 7, text: 'Hola', grammar: 'future', status: 'passed', bestScore: 93, attemptsCount: 2, model: 'llama3.2:3b', createdAt: '2026-12-17T10:00:00Z' },
+  ])
+})
+
+test('listing sentences rejects with a plain error when the API fails', async () => {
+  // Arrange
+  const { gateway } = gatewayReplying(500, {})
+  // Act / Assert
+  await expect(gateway.listSentences()).rejects.toMatchObject({ kind: 'network' })
 })

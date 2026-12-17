@@ -1,6 +1,6 @@
 from dataclasses import replace
 
-from src.writing.domain.entities import Attempt, Conversation, PracticeSentence, PracticeSession
+from src.writing.domain.entities import Attempt, Conversation, PracticeSentence, PracticeSession, SentenceSummary
 from src.writing.ports.writing_model import Evaluation
 
 NOW = "2026-12-17T10:00:00Z"
@@ -9,7 +9,10 @@ NOW = "2026-12-17T10:00:00Z"
 class FakeWritingModel:
     """Replies are scripted: a value is returned, an Exception is raised. The last reply repeats."""
 
-    def __init__(self, sentences=("Yo he vivido aquí.",), evaluations=(Evaluation(72, "Use the present perfect."),)):
+    def __init__(
+        self, sentences=("Yo he vivido aquí.",), evaluations=(Evaluation(72, "Use the present perfect."),), name="fake-model"
+    ):
+        self.name = name
         self._sentences = list(sentences)
         self._evaluations = list(evaluations)
         self.sentence_calls: list[str] = []
@@ -42,10 +45,23 @@ class InMemoryPracticeRepository:
         self.sessions.append(session)
         return session
 
-    def add_sentence(self, session_id, text):
-        sentence = PracticeSentence(len(self.sentences) + 1, session_id, text.value, NOW)
+    def add_sentence(self, session_id, text, model=None):
+        sentence = PracticeSentence(len(self.sentences) + 1, session_id, text.value, NOW, model=model)
         self.sentences.append(sentence)
         return sentence
+
+    def mark_passed(self, sentence_id):
+        self.sentences = [replace(s, status="passed") if s.id == sentence_id else s for s in self.sentences]
+
+    def list_sentences(self, limit):
+        rows = []
+        for s in reversed(self.sentences):
+            scores = [a.score for a in self.attempts if a.sentence_id == s.id]
+            grammar = self.get_session(s.session_id).grammar
+            rows.append(
+                SentenceSummary(s.id, s.session_id, s.text, grammar, s.status, max(scores, default=None), len(scores), s.model, s.created_at)
+            )
+        return rows[:limit]
 
     def add_attempt(self, sentence_id, answer, score, feedback):
         attempt = Attempt(len(self.attempts) + 1, sentence_id, answer.value, score.value, feedback.value, NOW)

@@ -11,7 +11,7 @@ export function useStartPractice() {
     mutationFn: async (grammar: string) => unwrap(await writing.startPractice.execute(grammar)),
     onSuccess: (conversation) => {
       client.setQueryData(writeKeys.session(conversation.id), conversation)
-      return client.invalidateQueries({ queryKey: writeKeys.latest() })
+      return client.invalidateQueries({ queryKey: writeKeys.sentences() })
     },
   })
 }

@@ -11,7 +11,7 @@ export function useNewSentence() {
     mutationFn: async (sessionId: number) => unwrap(await writing.newSentence.execute(sessionId)),
     onSuccess: (conversation) => {
       client.setQueryData(writeKeys.session(conversation.id), conversation)
-      return client.invalidateQueries({ queryKey: writeKeys.latest() })
+      return client.invalidateQueries({ queryKey: writeKeys.sentences() })
     },
   })
 }

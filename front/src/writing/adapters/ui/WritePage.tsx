@@ -9,6 +9,7 @@ import { useStartPractice } from '../query/use-start-practice'
 import { useSubmitAttempt } from '../query/use-submit-attempt'
 import { Composer, primaryButton, secondaryButton } from './Composer'
 import { Conversation } from './Conversation'
+import { isPlainClick } from './is-plain-click'
 import { messages } from './messages'
 import { WriteEmptyState } from './WriteEmptyState'
 import { WriteSkeleton } from './WriteSkeleton'
@@ -27,10 +28,13 @@ export function WritePage({
   sessionId,
   onOpenSession,
   onClearSession,
+  onBack,
 }: {
   sessionId?: number
   onOpenSession: (id: number) => void
   onClearSession: () => void
+  /** Returns to the Write home (the list of sentences). */
+  onBack: () => void
 }) {
   const conversation = useConversation(sessionId)
   const start = useStartPractice()
@@ -59,6 +63,17 @@ export function WritePage({
   return (
     <section className="flex max-w-2xl flex-col gap-6">
       <header className="flex flex-col gap-2">
+        <a
+          href="/write"
+          onClick={(event) => {
+            if (!isPlainClick(event)) return
+            event.preventDefault()
+            onBack()
+          }}
+          className="inline-flex min-h-11 items-center self-start font-semibold text-primary-text underline"
+        >
+          {messages.backToSentences}
+        </a>
         <h1 className="text-[28px] leading-tight font-bold text-heading">{messages.title}</h1>
         <p className="text-muted">{messages.subtitle}</p>
       </header>

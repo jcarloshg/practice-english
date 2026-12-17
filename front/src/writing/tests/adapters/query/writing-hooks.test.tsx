@@ -3,16 +3,18 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { createTestQueryClient, createWrapper } from '../../../../tests/query-test-utils'
 import { useConversation } from '../../../adapters/query/use-conversation'
+import { useSentences } from '../../../adapters/query/use-sentences'
 import { useNewSentence } from '../../../adapters/query/use-new-sentence'
 import { useStartPractice } from '../../../adapters/query/use-start-practice'
 import { useSubmitAttempt } from '../../../adapters/query/use-submit-attempt'
 import { writeKeys } from '../../../adapters/query/writing-keys'
 import { writingError } from '../../../domain/errors'
 import { fail, ok } from '../../../domain/result'
-import type { Conversation } from '../../../domain/writing'
+import type { Conversation, SentenceSummary } from '../../../domain/writing'
 import type { WritingUseCases } from '../../../ports/inbound/use-cases'
 
 const conversation: Conversation = { id: 7, grammar: 'future', sentences: [] }
+const summary: SentenceSummary = { id: 1, sessionId: 7, text: 'Hola', grammar: 'future', status: 'pending', bestScore: null, attemptsCount: 0, model: null, createdAt: 't' }
 const attempt = { id: 1, answer: 'a', score: 50, feedback: 'f', passed: false }
 
 function useCases(over: Partial<WritingUseCases> = {}): WritingUseCases {
@@ -22,6 +24,7 @@ function useCases(over: Partial<WritingUseCases> = {}): WritingUseCases {
     submitAttempt: { execute: vi.fn(async () => ok(attempt)) },
     getConversation: { execute: vi.fn(async () => ok(conversation)) },
     getLatestConversation: { execute: vi.fn(async () => ok<Conversation | null>(conversation)) },
+    listSentences: { execute: vi.fn(async () => ok<SentenceSummary[]>([summary])) },
     ...over,
   }
 }
@@ -38,15 +41,17 @@ test('the conversation query loads the given session', async () => {
   expect(writing.getLatestConversation.execute).not.toHaveBeenCalled()
 })
 
-test('without a session id the query loads the latest one, and none saved is empty data, not an error', async () => {
+test('without a session id the query is a new practice: null data and no request', async () => {
   // Arrange
-  const writing = useCases({ getLatestConversation: { execute: async () => ok(null) } })
+  const writing = useCases()
   // Act
   const { result } = renderHook(() => useConversation(undefined), { wrapper: wrap(writing) })
   // Assert
   await waitFor(() => expect(result.current.isSuccess).toBe(true))
   expect(result.current.data).toBeNull()
   expect(result.current.isError).toBe(false)
+  expect(writing.getLatestConversation.execute).not.toHaveBeenCalled()
+  expect(writing.getConversation.execute).not.toHaveBeenCalled()
 })
 
 test('an unknown session is an error that is not retried', async () => {
@@ -66,7 +71,7 @@ test('keys are stable and differ per session', () => {
   expect(writeKeys.latest()[0]).toBe('write')
 })
 
-test('starting a practice stores the conversation and refreshes the latest one', async () => {
+test('starting a practice stores the conversation and refreshes the sentences list', async () => {
   // Arrange
   const client = createTestQueryClient()
   const invalidate = vi.spyOn(client, 'invalidateQueries')
@@ -75,7 +80,7 @@ test('starting a practice stores the conversation and refreshes the latest one',
   await act(() => result.current.mutateAsync('future'))
   // Assert
   expect(client.getQueryData(writeKeys.session(7))).toEqual(conversation)
-  expect(invalidate).toHaveBeenCalledWith({ queryKey: writeKeys.latest() })
+  expect(invalidate).toHaveBeenCalledWith({ queryKey: writeKeys.sentences() })
 })
 
 test('submitting an attempt refreshes the conversation queries', async () => {
@@ -112,4 +117,28 @@ test('mutations are not retried and expose the pending state', async () => {
   // Assert
   await waitFor(() => expect(result.current.isError).toBe(true))
   expect(submit).toHaveBeenCalledTimes(1)
+})
+
+test('the sentences query loads the list and an error is not retried', async () => {
+  // Arrange
+  const ok1 = useCases()
+  const failing = useCases({ listSentences: { execute: vi.fn(async () => fail(writingError('network'))) } })
+  // Act
+  const good = renderHook(() => useSentences(), { wrapper: wrap(ok1) })
+  const bad = renderHook(() => useSentences(), { wrapper: wrap(failing) })
+  // Assert
+  await waitFor(() => expect(good.result.current.data).toEqual([summary]))
+  await waitFor(() => expect(bad.result.current.isError).toBe(true))
+  expect(failing.listSentences.execute).toHaveBeenCalledTimes(1)
+})
+
+test('submitting an attempt refreshes the sentences list', async () => {
+  // Arrange
+  const client = createTestQueryClient()
+  await client.prefetchQuery({ queryKey: writeKeys.sentences(), queryFn: async () => [summary] })
+  const { result } = renderHook(() => useSubmitAttempt(), { wrapper: wrap(useCases(), client) })
+  // Act
+  await act(() => result.current.mutateAsync({ sentenceId: 1, answer: 'a' }))
+  // Assert
+  expect(client.getQueryState(writeKeys.sentences())?.isInvalidated).toBe(true)
 })

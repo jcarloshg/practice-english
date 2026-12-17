@@ -1,6 +1,6 @@
 import type { WritingError } from '../../domain/errors'
 import type { Result } from '../../domain/result'
-import type { Attempt, Conversation } from '../../domain/writing'
+import type { Attempt, Conversation, SentenceSummary } from '../../domain/writing'
 
 export interface StartPracticeUseCase {
   execute(grammar: string): Promise<Result<Conversation, WritingError>>
@@ -17,6 +17,9 @@ export interface GetConversationUseCase {
 export interface GetLatestConversationUseCase {
   execute(): Promise<Result<Conversation | null, WritingError>>
 }
+export interface ListSentencesUseCase {
+  execute(): Promise<Result<SentenceSummary[], WritingError>>
+}
 
 export interface WritingUseCases {
   startPractice: StartPracticeUseCase
@@ -24,4 +27,5 @@ export interface WritingUseCases {
   submitAttempt: SubmitAttemptUseCase
   getConversation: GetConversationUseCase
   getLatestConversation: GetLatestConversationUseCase
+  listSentences: ListSentencesUseCase
 }
