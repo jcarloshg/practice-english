@@ -1,4 +1,5 @@
-import { GraduationCap, House, ListMusic } from 'lucide-react'
+import { GraduationCap, House, ListMusic, type LucideIcon } from 'lucide-react'
+import { Fragment } from 'react'
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { ListeningPage } from './audio-practice/adapters/ui/ListeningPage'
 import type { AudioPracticeUseCases } from './audio-practice/ports/inbound/use-cases'
@@ -9,12 +10,39 @@ import type { HomeUseCases } from './home/ports/inbound/use-cases'
 import { skills } from './skills'
 import { ThemeToggle } from './theme/adapters/ui/ThemeToggle'
 
-const manageAudios = { path: '/manage-audios', label: 'Manage audios', icon: ListMusic }
-// Manage audios sits directly below Listening.
-const nav = [
+type NavItem = { path: string; label: string; icon: LucideIcon; children?: NavItem[] }
+
+const manageAudios: NavItem = { path: '/manage-audios', label: 'Manage audios', icon: ListMusic }
+// Manage audios is a child of Listening.
+const nav: NavItem[] = [
   { path: '/home', label: 'Home', icon: House },
-  ...skills.flatMap((skill) => (skill.key === 'listening' ? [skill, manageAudios] : [skill])),
+  ...skills.map((skill): NavItem => (skill.key === 'listening' ? { ...skill, children: [manageAudios] } : skill)),
 ]
+
+function NavLinkItem({ path, label, icon: Icon, children }: NavItem) {
+  return (
+    <li>
+      <NavLink
+        to={path}
+        className={({ isActive }) =>
+          `inline-flex min-h-11 w-full items-center gap-3 rounded-xl px-4 font-medium ${
+            isActive ? 'bg-tint-primary font-semibold text-primary-text' : 'text-text hover:bg-bg active:bg-tint-info'
+          }`
+        }
+      >
+        <Icon size={20} aria-hidden="true" className="shrink-0" />
+        {label}
+      </NavLink>
+      {children && (
+        <ul className="mt-2 flex flex-col gap-2 pl-6">
+          {children.map((child) => (
+            <NavLinkItem key={child.path} {...child} />
+          ))}
+        </ul>
+      )}
+    </li>
+  )
+}
 
 function SkillPage({ title }: { title: string }) {
   return (
@@ -65,20 +93,13 @@ export default function App({
         </div>
         <nav aria-label="Skills">
           <ul className="flex flex-wrap gap-2 md:flex-col">
-            {nav.map(({ path, label, icon: Icon }) => (
-              <li key={path}>
-                <NavLink
-                  to={path}
-                  className={({ isActive }) =>
-                    `inline-flex min-h-11 w-full items-center gap-3 rounded-xl px-4 font-medium ${
-                      isActive ? 'bg-tint-primary font-semibold text-primary-text' : 'text-text hover:bg-bg active:bg-tint-info'
-                    }`
-                  }
-                >
-                  <Icon size={20} aria-hidden="true" className="shrink-0" />
-                  {label}
-                </NavLink>
-              </li>
+            {nav.map((item, index) => (
+              <Fragment key={item.path}>
+                {index === 1 && (
+                  <li role="separator" aria-orientation="horizontal" className="h-11 w-px self-center bg-border md:my-2 md:h-px md:w-full" />
+                )}
+                <NavLinkItem {...item} />
+              </Fragment>
             ))}
           </ul>
         </nav>

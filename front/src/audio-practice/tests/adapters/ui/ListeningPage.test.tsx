@@ -54,7 +54,7 @@ test('shows an error message when the selected audio fails to load', async () =>
   renderPage(useCases)
 
   // Act
-  const button = await screen.findByRole('button', { name: 'Once 02' })
+  const button = await screen.findByRole('button', { name: /^Once 02/ })
   button.click()
 
   // Assert
@@ -69,7 +69,7 @@ test('announces invalid settings as an alert', async () => {
     configurePractice: { execute: () => fail({ kind: 'InvalidInput', field: 'tws', message: 'TWS must be a non-negative number' }) },
   })
   renderPage(useCases)
-  const pick = await screen.findByRole('button', { name: 'Once 02' })
+  const pick = await screen.findByRole('button', { name: /^Once 02/ })
   pick.click()
   const play = screen.getByRole('button', { name: 'Play' })
   await waitFor(() => expect((play as HTMLButtonElement).disabled).toBe(false))
@@ -87,7 +87,7 @@ test('fills the range fields while the waveform is dragged', async () => {
   // Arrange
   const useCases = fakeUseCases({ listAudios: { execute: async () => ok([audio]) } })
   renderPage(useCases)
-  ;(await screen.findByRole('button', { name: 'Once 02' })).click()
+  ;(await screen.findByRole('button', { name: /^Once 02/ })).click()
   const area = await screen.findByTestId('waveform-area')
   area.getBoundingClientRect = () => ({ left: 0, width: 300 }) as DOMRect
 
@@ -104,7 +104,7 @@ test('shows the typed range on the waveform', async () => {
   // Arrange
   const useCases = fakeUseCases({ listAudios: { execute: async () => ok([audio]) } })
   renderPage(useCases)
-  ;(await screen.findByRole('button', { name: 'Once 02' })).click()
+  ;(await screen.findByRole('button', { name: /^Once 02/ })).click()
   await screen.findByTestId('waveform-area')
 
   // Act
@@ -124,7 +124,7 @@ test('shows an error and keeps the form usable when the waveform fails', async (
   renderPage(useCases)
 
   // Act
-  ;(await screen.findByRole('button', { name: 'Once 02' })).click()
+  ;(await screen.findByRole('button', { name: /^Once 02/ })).click()
 
   // Assert
   await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Could not draw the waveform'))
@@ -147,7 +147,7 @@ test('starts again instead of resuming when the range changes after a pause', as
     },
   })
   renderPage(useCases)
-  ;(await screen.findByRole('button', { name: 'Once 02' })).click()
+  ;(await screen.findByRole('button', { name: /^Once 02/ })).click()
   const area = await screen.findByTestId('waveform-area')
   area.getBoundingClientRect = () => ({ left: 0, width: 300 }) as DOMRect
   const play = screen.getByRole('button', { name: 'Play' })

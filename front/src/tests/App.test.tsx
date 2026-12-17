@@ -114,7 +114,7 @@ test('redirects the old /talk address to Speak', () => {
   expect(screen.getByRole('link', { name: 'Speak' }).getAttribute('aria-current')).toBe('page')
 })
 
-test('lists Manage audios directly below Listening and opens its page', () => {
+test('lists Manage audios as a child of Listening and opens its page', () => {
   // Arrange / Act
   renderAt('/manage-audios')
   // Assert
@@ -122,5 +122,7 @@ test('lists Manage audios directly below Listening and opens its page', () => {
     .getAllByRole('link')
     .map((link) => link.textContent)
   expect(labels).toEqual(['Home', 'Listening', 'Manage audios', 'Write', 'Read', 'Speak'])
+  const listeningItem = screen.getByRole('link', { name: 'Listening' }).closest('li')!
+  expect(within(listeningItem).getByRole('link', { name: 'Manage audios' })).toBeTruthy()
   expect(screen.getByRole('heading', { level: 1, name: 'Manage audios' })).toBeTruthy()
 })
