@@ -10,6 +10,8 @@ export interface Attempt {
   answer: string
   score: number
   feedback: string
+  /** The correct English translation the model suggests; null for attempts saved before it existed. */
+  rightAnswer: string | null
   passed: boolean
 }
 

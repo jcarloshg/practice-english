@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, expect, test } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -160,7 +160,7 @@ test('a score of 90 or more shows success and replaces the field with the next a
 
 test('practice another sentence adds a new sentence on the same grammar', async () => {
   // Arrange
-  const { fake } = renderPage(createFakeWriting({ saved: [saved({ sentences: [{ id: 50, text: 'Uno', passed: true, attempts: [{ id: 1, answer: 'One', score: 95, feedback: 'f', passed: true }] }] })] }))
+  const { fake } = renderPage(createFakeWriting({ saved: [saved({ sentences: [{ id: 50, text: 'Uno', passed: true, attempts: [{ id: 1, answer: 'One', score: 95, feedback: 'f', rightAnswer: null, passed: true }] }] })] }))
   // Act
   await userEvent.click(await screen.findByRole('button', { name: 'Practice another sentence' }))
   // Assert
@@ -229,7 +229,7 @@ test('an unknown ?session shows a not-found message with a way to start again', 
 
 test('resumes a saved practice with all its attempts', async () => {
   // Arrange
-  const attempt = { id: 1, answer: 'I live here', score: 50, feedback: 'Use the present perfect.', passed: false }
+  const attempt = { id: 1, answer: 'I live here', score: 50, feedback: 'Use the present perfect.', rightAnswer: null, passed: false }
   // Act
   renderPage(createFakeWriting({ saved: [saved({ sentences: [{ id: 50, text: 'Yo he vivido aquí.', passed: false, attempts: [attempt] }] })] }))
   // Assert
@@ -286,7 +286,7 @@ test('has no accessibility violations in the empty, answering, error and passed 
   expect(await axe(answering.container)).toHaveNoViolations()
   cleanup()
 
-  const passed = renderPage(createFakeWriting({ saved: [saved({ sentences: [{ id: 50, text: 'Uno', passed: true, attempts: [{ id: 1, answer: 'One', score: 95, feedback: 'Great.', passed: true }] }] })] }))
+  const passed = renderPage(createFakeWriting({ saved: [saved({ sentences: [{ id: 50, text: 'Uno', passed: true, attempts: [{ id: 1, answer: 'One', score: 95, feedback: 'Great.', rightAnswer: null, passed: true }] }] })] }))
   await screen.findByText('Passed')
   expect(await axe(passed.container)).toHaveNoViolations()
 })
@@ -305,4 +305,71 @@ test('the header has a link back to the list of sentences', async () => {
   fireEvent.click(await screen.findByRole('link', { name: 'Back to my sentences' }))
   // Assert
   expect(back).toBe(1)
+})
+
+const twoSentences = (): Conversation =>
+  saved({
+    sentences: [
+      { id: 50, text: 'Primera frase.', passed: true, attempts: [{ id: 1, answer: 'First', score: 95, feedback: 'Great.', rightAnswer: null, passed: true }] },
+      { id: 51, text: 'Segunda frase.', passed: false, attempts: [{ id: 2, answer: 'Second', score: 40, feedback: 'Fix it.', rightAnswer: null, passed: false }] },
+    ],
+  })
+
+test('the sticky region holds the back link, the title and the newest sentence', async () => {
+  // Arrange / Act
+  renderPage(createFakeWriting({ saved: [twoSentences()] }))
+  // Assert
+  await screen.findByText('Segunda frase.')
+  const header = screen.getByRole('heading', { name: 'Write', level: 1 }).closest('header')!
+  expect(header.className).toContain('sticky')
+  expect(header.className).toContain('top-0')
+  expect(header.className).toContain('max-h-[40vh]')
+  expect(header.querySelector('a')?.textContent).toBe('Back to my sentences')
+  expect(header.textContent).toContain('Segunda frase.')
+  expect(header.textContent).not.toContain('Primera frase.')
+})
+
+test('the pinned sentence is read once and older sentences keep their place in the list', async () => {
+  // Arrange / Act
+  renderPage(createFakeWriting({ saved: [twoSentences()] }))
+  // Assert
+  await screen.findByText('Segunda frase.')
+  expect(screen.getAllByText('Segunda frase.')).toHaveLength(1)
+  const list = screen.getByRole('list', { name: 'Your practice' })
+  expect(within(list).getByText('Primera frase.')).toBeTruthy()
+  expect(within(list).getByText('Fix it.')).toBeTruthy()
+  expect(within(list).queryByText('Segunda frase.')).toBeNull()
+})
+
+test('with no sentence yet the sticky region holds only the header', async () => {
+  // Arrange / Act
+  renderPage()
+  // Assert
+  const header = (await screen.findByRole('heading', { name: 'Write', level: 1 })).closest('header')!
+  expect(header.className).toContain('sticky')
+  expect(within(header).queryByText('Spanish sentence')).toBeNull()
+})
+
+test('a new sentence replaces the pinned one', async () => {
+  // Arrange
+  renderPage(createFakeWriting({ saved: [saved({ sentences: [{ id: 50, text: 'Yo he vivido aquí.', passed: true, attempts: [{ id: 1, answer: 'I', score: 95, feedback: 'ok', rightAnswer: null, passed: true }] }] })] }))
+  await screen.findByText('Yo he vivido aquí.')
+  const header = screen.getByRole('heading', { name: 'Write', level: 1 }).closest('header')!
+  expect(header.textContent).toContain('Yo he vivido aquí.')
+  // Act
+  await userEvent.click(screen.getByRole('button', { name: 'Practice another sentence' }))
+  // Assert
+  await waitFor(() => expect(header.textContent).toContain('Frase 2'))
+  expect(header.textContent).not.toContain('Yo he vivido aquí.')
+})
+
+test('the right answer shows in the chat after an attempt', async () => {
+  // Arrange
+  renderPage(createFakeWriting({ saved: [saved()] }))
+  await userEvent.type(await screen.findByLabelText('Your English translation'), 'I live here')
+  // Act
+  await userEvent.click(screen.getByRole('button', { name: 'Check my answer' }))
+  // Assert
+  expect(await screen.findByText('Right answer')).toBeTruthy()
+  expect(screen.getByText('Right: I live here')).toBeTruthy()
 })

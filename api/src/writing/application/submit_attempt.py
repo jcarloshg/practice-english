@@ -20,8 +20,8 @@ class SubmitAttempt:
             raise SentenceNotFound(sentence_id)
         session = self._repository.get_session(sentence.session_id)
         assert session is not None
-        score, feedback = ask_for_evaluation(self._model, session.grammar, sentence.text, valid.value)
-        attempt = self._repository.add_attempt(sentence.id, valid, score, feedback)
+        score, feedback, right_answer = ask_for_evaluation(self._model, session.grammar, sentence.text, valid.value)
+        attempt = self._repository.add_attempt(sentence.id, valid, score, feedback, right_answer)
         if score.value >= PASS_SCORE:
             self._repository.mark_passed(sentence.id)
         return attempt

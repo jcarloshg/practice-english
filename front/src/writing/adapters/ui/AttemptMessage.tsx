@@ -1,6 +1,7 @@
 import { Check, X } from 'lucide-react'
 import { pointsToPass, type Attempt } from '../../domain/writing'
 import { messages } from './messages'
+import { RightAnswer } from './RightAnswer'
 
 /** One attempt: the learner's answer, the score as text with a ✓ or ✗ (never color alone), then the feedback. */
 export function AttemptMessage({ attempt }: { attempt: Attempt }) {
@@ -26,6 +27,7 @@ export function AttemptMessage({ attempt }: { attempt: Attempt }) {
         <p className="text-sm font-semibold text-muted">{messages.feedback}</p>
         <p className="whitespace-pre-line break-words text-text">{attempt.feedback}</p>
       </div>
+      {attempt.rightAnswer && <RightAnswer text={attempt.rightAnswer} />}
     </li>
   )
 }

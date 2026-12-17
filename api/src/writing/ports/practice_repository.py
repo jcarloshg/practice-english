@@ -1,7 +1,7 @@
 from typing import Protocol
 
 from ..domain.entities import Attempt, Conversation, PracticeSentence, PracticeSession, SentenceSummary
-from ..domain.values import Answer, Feedback, Grammar, Score, SentenceText
+from ..domain.values import Answer, Feedback, Grammar, RightAnswer, Score, SentenceText
 
 
 class PracticeRepository(Protocol):
@@ -9,7 +9,9 @@ class PracticeRepository(Protocol):
 
     def add_sentence(self, session_id: int, text: SentenceText, model: str | None = None) -> PracticeSentence: ...
 
-    def add_attempt(self, sentence_id: int, answer: Answer, score: Score, feedback: Feedback) -> Attempt: ...
+    def add_attempt(
+        self, sentence_id: int, answer: Answer, score: Score, feedback: Feedback, right_answer: RightAnswer | None = None
+    ) -> Attempt: ...
 
     def mark_passed(self, sentence_id: int) -> None: ...
 

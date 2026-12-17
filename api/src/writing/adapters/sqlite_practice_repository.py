@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..domain.entities import Attempt, Conversation, PracticeSentence, PracticeSession, SentenceSummary
-from ..domain.values import PASS_SCORE, Answer, Feedback, Grammar, Score, SentenceText
+from ..domain.values import PASS_SCORE, Answer, Feedback, Grammar, RightAnswer, Score, SentenceText
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS write_sessions (
@@ -26,7 +26,8 @@ CREATE TABLE IF NOT EXISTS write_attempts (
     answer TEXT NOT NULL,
     score INTEGER NOT NULL CHECK (score BETWEEN 0 AND 100),
     feedback TEXT NOT NULL,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    right_answer TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_write_sentences_session ON write_sentences(session_id);
 CREATE INDEX IF NOT EXISTS idx_write_attempts_sentence ON write_attempts(sentence_id);
@@ -47,6 +48,9 @@ class SqlitePracticeRepository:
     @staticmethod
     def _add_missing_columns(conn: sqlite3.Connection) -> None:
         """Databases made before f14 lack `status` and `model`: add them once, keeping every row (ADR-002)."""
+        attempt_columns = {row[1] for row in conn.execute("PRAGMA table_info(write_attempts)")}
+        if "right_answer" not in attempt_columns:
+            conn.execute("ALTER TABLE write_attempts ADD COLUMN right_answer TEXT")
         columns = {row[1] for row in conn.execute("PRAGMA table_info(write_sentences)")}
         if "model" not in columns:
             conn.execute("ALTER TABLE write_sentences ADD COLUMN model TEXT")
@@ -96,14 +100,19 @@ class SqlitePracticeRepository:
             ).fetchall()
         return [SentenceSummary(*row) for row in rows]
 
-    def add_attempt(self, sentence_id: int, answer: Answer, score: Score, feedback: Feedback) -> Attempt:
+    def add_attempt(
+        self, sentence_id: int, answer: Answer, score: Score, feedback: Feedback, right_answer: RightAnswer | None = None
+    ) -> Attempt:
         created = _now()
         with closing(self._connect()) as conn, conn:
             cursor = conn.execute(
-                "INSERT INTO write_attempts (sentence_id, answer, score, feedback, created_at) VALUES (?, ?, ?, ?, ?)",
-                (sentence_id, answer.value, score.value, feedback.value, created),
+                "INSERT INTO write_attempts (sentence_id, answer, score, feedback, created_at, right_answer) VALUES (?, ?, ?, ?, ?, ?)",
+                (sentence_id, answer.value, score.value, feedback.value, created, right_answer.value if right_answer else None),
             )
-            return Attempt(cursor.lastrowid, sentence_id, answer.value, score.value, feedback.value, created)
+            return Attempt(
+                cursor.lastrowid, sentence_id, answer.value, score.value, feedback.value, created,
+                right_answer.value if right_answer else None,
+            )
 
     def get_session(self, session_id: int) -> PracticeSession | None:
         with closing(self._connect()) as conn:
@@ -126,7 +135,7 @@ class SqlitePracticeRepository:
                 "SELECT id, session_id, text, created_at, status, model FROM write_sentences WHERE session_id = ? ORDER BY id", (session_id,)
             ).fetchall()
             attempt_rows = conn.execute(
-                "SELECT a.id, a.sentence_id, a.answer, a.score, a.feedback, a.created_at FROM write_attempts a "
+                "SELECT a.id, a.sentence_id, a.answer, a.score, a.feedback, a.created_at, a.right_answer FROM write_attempts a "
                 "JOIN write_sentences s ON s.id = a.sentence_id WHERE s.session_id = ? ORDER BY a.id",
                 (session_id,),
             ).fetchall()

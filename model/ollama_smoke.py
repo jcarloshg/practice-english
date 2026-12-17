@@ -77,6 +77,8 @@ def run(name: str) -> None:
         seconds = time.monotonic() - started
         total_seconds += seconds
         print(f"{mark:<22} {str(score):>4} [{low:>3}-{high:<3}] {seconds:5.1f}s  {answer}")
+        if not mark.startswith("ERR"):
+            print(f"{'':<22} right answer: {evaluation.right_answer}")
     n = len(ANSWERS)
     print(f"valid replies {valid}/{n} | scores in expected range {inside}/{n} | mean {total_seconds / n:.1f}s per answer")
 

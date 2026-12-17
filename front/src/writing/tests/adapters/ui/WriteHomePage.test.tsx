@@ -12,7 +12,7 @@ import { createFakeWriting } from '../../fake-writing-gateway'
 expect.extend(matchers)
 afterEach(cleanup)
 
-const attempt = (score: number) => ({ id: score, answer: 'a', score, feedback: 'f', passed: score >= 90 })
+const attempt = (score: number) => ({ id: score, answer: 'a', score, feedback: 'f', rightAnswer: null, passed: score >= 90 })
 const sessions: Conversation[] = [
   { id: 1, grammar: 'past simple', sentences: [{ id: 10, text: 'Ayer comí pasta.', passed: false, attempts: [] }] },
   { id: 2, grammar: 'present perfect', sentences: [{ id: 20, text: 'He vivido aquí.', passed: true, attempts: [attempt(62), attempt(93)] }] },

@@ -15,7 +15,7 @@ import type { WritingUseCases } from '../../../ports/inbound/use-cases'
 
 const conversation: Conversation = { id: 7, grammar: 'future', sentences: [] }
 const summary: SentenceSummary = { id: 1, sessionId: 7, text: 'Hola', grammar: 'future', status: 'pending', bestScore: null, attemptsCount: 0, model: null, createdAt: 't' }
-const attempt = { id: 1, answer: 'a', score: 50, feedback: 'f', passed: false }
+const attempt = { id: 1, answer: 'a', score: 50, feedback: 'f', rightAnswer: null, passed: false }
 
 function useCases(over: Partial<WritingUseCases> = {}): WritingUseCases {
   return {

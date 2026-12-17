@@ -127,3 +127,44 @@ def test_list_sentences_returns_grammar_best_score_count_and_respects_the_limit(
     assert (rows[1].grammar, rows[1].best_score, rows[1].attempts_count, rows[1].model) == ("future", 70, 2, "m")
     assert rows[0].best_score is None and rows[0].attempts_count == 0
     assert len(repo.list_sentences(1)) == 1
+
+
+def test_an_attempt_keeps_its_right_answer_and_one_without_it_reads_as_none(db):
+    from src.writing.domain.values import RightAnswer
+
+    repo = SqlitePracticeRepository(db)
+    session = repo.add_session(Grammar("past"))
+    sentence = repo.add_sentence(session.id, SentenceText("Fui"))
+    repo.add_attempt(sentence.id, Answer("I went"), Score(95), Feedback("f"), RightAnswer("I went."))
+    repo.add_attempt(sentence.id, Answer("I go"), Score(10), Feedback("f"))
+
+    attempts = SqlitePracticeRepository(db).conversation(session.id).sentences[0].attempts
+
+    assert [a.right_answer for a in attempts] == ["I went.", None]
+
+
+def test_an_f14_database_gets_the_right_answer_column_and_keeps_its_attempts(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "f14.db"
+    conn = sqlite3.connect(path)
+    conn.executescript(
+        """
+        CREATE TABLE write_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT, grammar TEXT NOT NULL, created_at TEXT NOT NULL);
+        CREATE TABLE write_sentences (id INTEGER PRIMARY KEY AUTOINCREMENT, session_id INTEGER NOT NULL, text TEXT NOT NULL,
+            created_at TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', model TEXT);
+        CREATE TABLE write_attempts (id INTEGER PRIMARY KEY AUTOINCREMENT, sentence_id INTEGER NOT NULL, answer TEXT NOT NULL,
+            score INTEGER NOT NULL, feedback TEXT NOT NULL, created_at TEXT NOT NULL);
+        INSERT INTO write_sessions VALUES (1, 'past', 't');
+        INSERT INTO write_sentences VALUES (1, 1, 'A', 't', 'pending', NULL);
+        INSERT INTO write_attempts VALUES (1, 1, 'x', 40, 'f', 't');
+        """
+    )
+    conn.commit()
+    conn.close()
+
+    repo = SqlitePracticeRepository(path)
+    SqlitePracticeRepository(path)  # starting twice must not fail
+
+    attempt = repo.conversation(1).sentences[0].attempts[0]
+    assert (attempt.answer, attempt.score, attempt.right_answer) == ("x", 40, None)

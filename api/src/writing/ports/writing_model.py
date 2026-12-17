@@ -4,10 +4,11 @@ from typing import Protocol
 
 @dataclass(frozen=True)
 class Evaluation:
-    """What the model says about an answer. Not yet validated: the use case builds Score and Feedback from it."""
+    """What the model says about an answer. Not yet validated: the use case builds Score, Feedback and RightAnswer from it."""
 
     score: object
     feedback: object
+    right_answer: object = None
 
 
 class WritingModel(Protocol):

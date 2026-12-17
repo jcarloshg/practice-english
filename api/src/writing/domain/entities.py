@@ -22,6 +22,7 @@ class Attempt:
     score: int
     feedback: str
     created_at: str
+    right_answer: str | None = None
 
     @property
     def passed(self) -> bool:

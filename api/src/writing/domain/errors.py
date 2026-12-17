@@ -14,6 +14,10 @@ class InvalidFeedback(ValueError):
     pass
 
 
+class InvalidRightAnswer(ValueError):
+    pass
+
+
 class InvalidSentence(ValueError):
     pass
 

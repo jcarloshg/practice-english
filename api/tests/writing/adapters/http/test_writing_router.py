@@ -156,3 +156,25 @@ def test_conversation_payload_includes_status_and_model():
     sentence = client.post("/write/sessions", json={"grammar": "past"}).json()["sentences"][0]
 
     assert sentence["status"] == "pending" and sentence["model"] == "qwen" and sentence["passed"] is False
+
+
+def test_attempt_payloads_include_the_right_answer_and_the_sentence_does_not():
+    client = make_client(FakeWritingModel(evaluations=[Evaluation(62, "Almost.", "I have lived here.")]))
+    started = client.post("/write/sessions", json={"grammar": "present perfect"}).json()
+
+    attempt = client.post("/write/sentences/1/attempts", json={"answer": "I live here"}).json()
+    conversation = client.get(f"/write/sessions/{started['id']}").json()
+
+    assert attempt["right_answer"] == "I have lived here."
+    assert conversation["sentences"][0]["attempts"][0]["right_answer"] == "I have lived here."
+    assert "right_answer" not in started["sentences"][0] and "right_answer" not in conversation["sentences"][0]
+
+
+def test_a_reply_without_a_usable_right_answer_returns_502_and_saves_nothing():
+    client = make_client(FakeWritingModel(evaluations=[Evaluation(62, "Almost.", "")]))
+    client.post("/write/sessions", json={"grammar": "present perfect"})
+
+    response = client.post("/write/sentences/1/attempts", json={"answer": "I live here"})
+
+    assert response.status_code == 502 and response.json()["code"] == "invalid_model_reply"
+    assert client.get("/write/sessions/1").json()["sentences"][0]["attempts"] == []

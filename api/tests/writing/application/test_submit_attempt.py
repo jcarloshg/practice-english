@@ -98,3 +98,30 @@ def test_a_passed_sentence_stays_passed_after_a_lower_attempt():
     submit.execute(1, "second")
 
     assert repo.get_sentence(1).status == "passed"
+
+
+def test_submit_saves_the_right_answer_with_the_attempt():
+    repo, model = started([Evaluation(62, "Almost.", " I have lived here since 2020. ")])
+
+    attempt = SubmitAttempt(repo, model).execute(1, "I live here since 2020")
+
+    assert attempt.right_answer == "I have lived here since 2020."
+    assert repo.attempts[0].right_answer == "I have lived here since 2020."
+
+
+@pytest.mark.parametrize("bad", ["", "   ", "x" * 501, 7])
+def test_a_bad_right_answer_is_retried_once_then_nothing_is_saved(bad):
+    repo, model = started([Evaluation(80, "ok", bad)])
+
+    with pytest.raises(InvalidModelReply):
+        SubmitAttempt(repo, model).execute(1, "answer")
+
+    assert repo.attempts == [] and len(model.evaluate_calls) == 2
+
+
+def test_a_bad_right_answer_followed_by_a_good_one_saves_the_second():
+    repo, model = started([Evaluation(80, "ok", ""), Evaluation(85, "better", "Right.")])
+
+    attempt = SubmitAttempt(repo, model).execute(1, "answer")
+
+    assert (attempt.score, attempt.right_answer) == (85, "Right.")

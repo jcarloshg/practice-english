@@ -1,7 +1,7 @@
 import pytest
 
-from src.writing.domain.errors import InvalidAnswer, InvalidFeedback, InvalidGrammar, InvalidScore, InvalidSentence
-from src.writing.domain.values import Answer, Feedback, Grammar, Score, SentenceText
+from src.writing.domain.errors import InvalidAnswer, InvalidFeedback, InvalidGrammar, InvalidRightAnswer, InvalidScore, InvalidSentence
+from src.writing.domain.values import Answer, Feedback, Grammar, RightAnswer, Score, SentenceText
 
 
 def test_grammar_is_trimmed_and_accepted():
@@ -44,3 +44,14 @@ def test_score_accepts_integers_from_0_to_100(value):
 def test_score_rejects_out_of_range_and_non_integers(value):
     with pytest.raises(InvalidScore):
         Score(value)
+
+
+def test_right_answer_is_trimmed_and_accepts_1_and_500_chars():
+    assert RightAnswer("  I have lived here.  ").value == "I have lived here."
+    assert RightAnswer("x").value == "x" and len(RightAnswer("x" * 500).value) == 500
+
+
+@pytest.mark.parametrize("value", ["", "   ", "x" * 501, None, 7, ["a"]])
+def test_right_answer_rejects_empty_too_long_and_non_text(value):
+    with pytest.raises(InvalidRightAnswer):
+        RightAnswer(value)

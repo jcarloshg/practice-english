@@ -49,7 +49,7 @@ export function createFakeWriting(options: { saved?: Conversation[]; scores?: nu
       await enter('submitAttempt')
       const sentence = sessions.flatMap((s) => s.sentences).find((s) => s.id === sentenceId)!
       const score = scores.length > 1 ? scores.shift()! : scores[0]
-      const attempt: Attempt = { id: nextId++, answer, score, feedback: `Feedback for "${answer}"`, passed: score >= 90 }
+      const attempt: Attempt = { id: nextId++, answer, score, feedback: `Feedback for "${answer}"`, rightAnswer: `Right: ${answer}`, passed: score >= 90 }
       sentence.attempts.push(attempt)
       sentence.passed = sentence.attempts.some((a) => a.passed)
       return { ...attempt }

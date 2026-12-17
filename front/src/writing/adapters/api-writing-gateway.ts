@@ -9,6 +9,7 @@ interface ApiAttempt {
   answer: string
   score: number
   feedback: string
+  right_answer?: string | null
   passed: boolean
 }
 interface ApiConversation {
@@ -35,7 +36,14 @@ const KINDS: Record<string, Exclude<WritingErrorKind, 'validation' | 'network'>>
   not_found: 'not-found',
 }
 
-const toAttempt = ({ id, answer, score, feedback, passed }: ApiAttempt): Attempt => ({ id, answer, score, feedback, passed })
+const toAttempt = ({ id, answer, score, feedback, right_answer, passed }: ApiAttempt): Attempt => ({
+  id,
+  answer,
+  score,
+  feedback,
+  rightAnswer: right_answer ?? null,
+  passed,
+})
 const toConversation = (c: ApiConversation): Conversation => ({
   id: c.id,
   grammar: c.grammar,

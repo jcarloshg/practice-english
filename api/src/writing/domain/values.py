@@ -1,12 +1,13 @@
 from dataclasses import dataclass
 
-from .errors import InvalidAnswer, InvalidFeedback, InvalidGrammar, InvalidScore, InvalidSentence
+from .errors import InvalidAnswer, InvalidFeedback, InvalidGrammar, InvalidRightAnswer, InvalidScore, InvalidSentence
 
 PASS_SCORE = 90
 MAX_GRAMMAR = 200
 MAX_ANSWER = 500
 MAX_SENTENCE = 500
 MAX_FEEDBACK = 2000
+MAX_RIGHT_ANSWER = 500
 
 
 def _clean(text: object, maximum: int, error: type[ValueError], label: str) -> str:
@@ -50,6 +51,16 @@ class Feedback:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "value", _clean(self.value, MAX_FEEDBACK, InvalidFeedback, "Feedback"))
+
+
+@dataclass(frozen=True)
+class RightAnswer:
+    """The correct English translation the model suggests for the Spanish sentence."""
+
+    value: str
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "value", _clean(self.value, MAX_RIGHT_ANSWER, InvalidRightAnswer, "Right answer"))
 
 
 @dataclass(frozen=True)

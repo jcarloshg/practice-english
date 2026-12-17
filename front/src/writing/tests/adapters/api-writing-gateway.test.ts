@@ -10,7 +10,7 @@ const apiConversation = {
       id: 12,
       text: 'Iré mañana.',
       passed: false,
-      attempts: [{ id: 3, answer: 'I go', score: 50, feedback: 'Use will.', passed: false, created_at: 't' }],
+      attempts: [{ id: 3, answer: 'I go', score: 50, feedback: 'Use will.', right_answer: 'I will go.', passed: false, created_at: 't' }],
     },
   ],
 }
@@ -56,7 +56,7 @@ test('maps the API conversation to the domain shape', async () => {
         passed: false,
         status: 'pending',
         model: null,
-        attempts: [{ id: 3, answer: 'I go', score: 50, feedback: 'Use will.', passed: false }],
+        attempts: [{ id: 3, answer: 'I go', score: 50, feedback: 'Use will.', rightAnswer: 'I will go.', passed: false }],
       },
     ],
   })
@@ -122,4 +122,13 @@ test('listing sentences rejects with a plain error when the API fails', async ()
   const { gateway } = gatewayReplying(500, {})
   // Act / Assert
   await expect(gateway.listSentences()).rejects.toMatchObject({ kind: 'network' })
+})
+
+test('an attempt without a right answer maps to null', async () => {
+  // Arrange
+  const { gateway } = gatewayReplying(201, { id: 5, answer: 'a', score: 10, feedback: 'f', passed: false, created_at: 't' })
+  // Act
+  const attempt = await gateway.submitAttempt(1, 'a')
+  // Assert
+  expect(attempt.rightAnswer).toBeNull()
 })

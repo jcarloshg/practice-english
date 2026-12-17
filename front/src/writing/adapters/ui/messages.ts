@@ -25,6 +25,7 @@ export const messages = {
   spanishSentence: 'Spanish sentence',
   yourAnswer: 'Your answer',
   feedback: 'Feedback',
+  rightAnswer: 'Right answer',
   scoreText: (score: number) => `${score} / 100`,
   passedText: 'Passed',
   notYetText: (points: number) => `Not yet: ${points} ${points === 1 ? 'point' : 'points'} to go`,

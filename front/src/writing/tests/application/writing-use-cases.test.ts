@@ -10,7 +10,7 @@ import type { Attempt, Conversation } from '../../domain/writing'
 import type { WritingGateway } from '../../ports/outbound/writing-gateway'
 
 const conversation: Conversation = { id: 1, grammar: 'g', sentences: [] }
-const attempt: Attempt = { id: 1, answer: 'a', score: 80, feedback: 'f', passed: false }
+const attempt: Attempt = { id: 1, answer: 'a', score: 80, feedback: 'f', rightAnswer: null, passed: false }
 
 function fakeGateway(overrides: Partial<WritingGateway> = {}): WritingGateway {
   return {

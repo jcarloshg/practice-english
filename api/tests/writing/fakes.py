@@ -4,6 +4,7 @@ from src.writing.domain.entities import Attempt, Conversation, PracticeSentence,
 from src.writing.ports.writing_model import Evaluation
 
 NOW = "2026-12-17T10:00:00Z"
+DEFAULT_RIGHT_ANSWER = "I have lived here."
 
 
 class FakeWritingModel:
@@ -31,7 +32,9 @@ class FakeWritingModel:
 
     def evaluate(self, grammar, sentence, answer):
         self.evaluate_calls.append((grammar, sentence, answer))
-        return self._next(self._evaluations)
+        evaluation = self._next(self._evaluations)
+        # Most tests do not care about the right answer: give a valid one unless the test sets its own value.
+        return replace(evaluation, right_answer=DEFAULT_RIGHT_ANSWER) if evaluation.right_answer is None else evaluation
 
 
 class InMemoryPracticeRepository:
@@ -63,8 +66,10 @@ class InMemoryPracticeRepository:
             )
         return rows[:limit]
 
-    def add_attempt(self, sentence_id, answer, score, feedback):
-        attempt = Attempt(len(self.attempts) + 1, sentence_id, answer.value, score.value, feedback.value, NOW)
+    def add_attempt(self, sentence_id, answer, score, feedback, right_answer=None):
+        attempt = Attempt(
+            len(self.attempts) + 1, sentence_id, answer.value, score.value, feedback.value, NOW, right_answer.value if right_answer else None
+        )
         self.attempts.append(attempt)
         return attempt
 

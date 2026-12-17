@@ -16,6 +16,7 @@ class AttemptOut(BaseModel):
     answer: str
     score: int
     feedback: str
+    right_answer: str | None
     passed: bool
     created_at: str
 
@@ -26,6 +27,7 @@ class AttemptOut(BaseModel):
             answer=attempt.answer,
             score=attempt.score,
             feedback=attempt.feedback,
+            right_answer=attempt.right_answer,
             passed=attempt.passed,
             created_at=attempt.created_at,
         )

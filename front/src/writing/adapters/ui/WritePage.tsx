@@ -9,6 +9,7 @@ import { useStartPractice } from '../query/use-start-practice'
 import { useSubmitAttempt } from '../query/use-submit-attempt'
 import { Composer, primaryButton, secondaryButton } from './Composer'
 import { Conversation } from './Conversation'
+import { PinnedSentence } from './PinnedSentence'
 import { isPlainClick } from './is-plain-click'
 import { messages } from './messages'
 import { WriteEmptyState } from './WriteEmptyState'
@@ -44,6 +45,8 @@ export function WritePage({
   const [answer, setAnswer] = useState('')
   const [changing, setChanging] = useState(false)
 
+  // The newest sentence stays pinned under the header while the learner reads and answers (ADR-002).
+  const pinned = conversation.data && !changing ? currentSentence(conversation.data) : undefined
   const working = start.isPending || newSentence.isPending || submit.isPending
 
   function open(opened: ConversationData) {
@@ -62,7 +65,7 @@ export function WritePage({
 
   return (
     <section className="flex max-w-2xl flex-col gap-6">
-      <header className="flex flex-col gap-2">
+      <header className="sticky top-0 z-10 flex max-h-[40vh] flex-col gap-2 overflow-y-auto border-b border-border bg-bg py-4">
         <a
           href="/write"
           onClick={(event) => {
@@ -75,8 +78,9 @@ export function WritePage({
           {messages.backToSentences}
         </a>
         <h1 className="text-[28px] leading-tight font-bold text-heading">{messages.title}</h1>
-        <p className="text-muted">{messages.subtitle}</p>
+        {pinned && <PinnedSentence text={pinned.text} />}
       </header>
+      <p className="text-muted">{messages.subtitle}</p>
       {working && <Message tone="info" text={messages.waiting} />}
       {renderBody()}
     </section>
@@ -147,7 +151,7 @@ export function WritePage({
       const best = sentence?.attempts.at(-1)
       return (
         <>
-          <Conversation conversation={data} />
+          <Conversation conversation={data} pinnedSentenceId={pinned?.id} />
           {sentence?.passed && best && (
             <p role="status" className="flex items-start gap-2 rounded-xl border border-success bg-success-bg px-4 py-3 text-success-text">
               <Check size={20} aria-hidden="true" className="mt-0.5 shrink-0" />
@@ -170,7 +174,7 @@ export function WritePage({
 
     return (
       <>
-        <Conversation conversation={data} />
+        <Conversation conversation={data} pinnedSentenceId={pinned?.id} />
         {failure && <Message text={failure} />}
         <Composer
           label={messages.answerLabel}

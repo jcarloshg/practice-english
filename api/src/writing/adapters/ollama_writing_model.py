@@ -32,9 +32,9 @@ class OllamaWritingModel:
 
     def evaluate(self, grammar: str, sentence: str, answer: str) -> Evaluation:
         reply = self._chat(prompts.EVALUATE_SYSTEM, prompts.evaluate_user(grammar, sentence, answer))
-        if "score" not in reply or "feedback" not in reply:
-            raise InvalidModelReply("missing score or feedback")
-        return Evaluation(score=reply["score"], feedback=reply["feedback"])
+        if "score" not in reply or "feedback" not in reply or "right_answer" not in reply:
+            raise InvalidModelReply("missing score, feedback or right answer")
+        return Evaluation(score=reply["score"], feedback=reply["feedback"], right_answer=reply["right_answer"])
 
     def _chat(self, system: str, user: str) -> dict:
         body = {
