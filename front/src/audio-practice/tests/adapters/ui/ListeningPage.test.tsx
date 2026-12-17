@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { fail, ok } from '../../../domain/result'
 import type { AudioPracticeUseCases } from '../../../ports/inbound/use-cases'
@@ -11,6 +11,7 @@ function fakeUseCases(overrides: Partial<AudioPracticeUseCases>): AudioPracticeU
   return {
     listAudios: { execute: async () => ok([]) },
     selectAudio: { execute: async (audio) => ok({ ...audio, duration: 30 }) },
+    loadWaveform: { execute: async () => ok([0.5, 1, 0.5]) },
     configurePractice: { execute: vi.fn() },
     startPractice: { execute: vi.fn() },
     pausePractice: { execute: vi.fn() },
@@ -68,4 +69,87 @@ test('announces invalid settings as an alert', async () => {
 
   // Assert
   await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('TWS must be a non-negative number'))
+})
+
+const audio = { id: '1', name: 'Once 02', src: '/once.m4a' }
+
+test('fills the range fields while the waveform is dragged', async () => {
+  // Arrange
+  const useCases = fakeUseCases({ listAudios: { execute: async () => ok([audio]) } })
+  render(<ListeningPage useCases={useCases} />)
+  ;(await screen.findByRole('button', { name: 'Once 02' })).click()
+  const area = await screen.findByTestId('waveform-area')
+  area.getBoundingClientRect = () => ({ left: 0, width: 300 }) as DOMRect
+
+  // Act (30 s over 300 px: 10 px per second)
+  fireEvent.pointerDown(area, { clientX: 20 })
+  fireEvent.pointerMove(area, { clientX: 50 })
+
+  // Assert
+  expect((screen.getByLabelText(/Range start \(seconds/) as HTMLInputElement).value).toBe('2')
+  expect((screen.getByLabelText(/Range end \(seconds/) as HTMLInputElement).value).toBe('5')
+})
+
+test('shows the typed range on the waveform', async () => {
+  // Arrange
+  const useCases = fakeUseCases({ listAudios: { execute: async () => ok([audio]) } })
+  render(<ListeningPage useCases={useCases} />)
+  ;(await screen.findByRole('button', { name: 'Once 02' })).click()
+  await screen.findByTestId('waveform-area')
+
+  // Act
+  fireEvent.change(screen.getByLabelText(/Range start \(seconds/), { target: { value: '1' } })
+  fireEvent.change(screen.getByLabelText(/Range end \(seconds/), { target: { value: '3' } })
+
+  // Assert
+  expect(screen.getByText('Selected: 1.0 s – 3.0 s')).toBeTruthy()
+})
+
+test('shows an error and keeps the form usable when the waveform fails', async () => {
+  // Arrange
+  const useCases = fakeUseCases({
+    listAudios: { execute: async () => ok([audio]) },
+    loadWaveform: { execute: async () => fail({ kind: 'WaveformFailed', message: 'Could not draw the waveform' }) },
+  })
+  render(<ListeningPage useCases={useCases} />)
+
+  // Act
+  ;(await screen.findByRole('button', { name: 'Once 02' })).click()
+
+  // Assert
+  await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Could not draw the waveform'))
+  expect((screen.getByLabelText(/Range start \(seconds/) as HTMLInputElement).disabled).toBe(false)
+})
+
+test('starts again instead of resuming when the range changes after a pause', async () => {
+  // Arrange
+  const resume = vi.fn()
+  const start = vi.fn()
+  let notify: (state: 'paused') => void = () => {}
+  const useCases = fakeUseCases({
+    listAudios: { execute: async () => ok([audio]) },
+    configurePractice: { execute: () => ok({ settings: { tws: 1, tra: 1 }, range: { start: 2, end: 5 } }) },
+    startPractice: { execute: start },
+    resumePractice: { execute: resume },
+    onSessionChange: (listener) => {
+      notify = listener as typeof notify
+      return () => {}
+    },
+  })
+  render(<ListeningPage useCases={useCases} />)
+  ;(await screen.findByRole('button', { name: 'Once 02' })).click()
+  const area = await screen.findByTestId('waveform-area')
+  area.getBoundingClientRect = () => ({ left: 0, width: 300 }) as DOMRect
+  const play = screen.getByRole('button', { name: 'Play' })
+  await waitFor(() => expect((play as HTMLButtonElement).disabled).toBe(false))
+  act(() => notify('paused'))
+
+  // Act
+  fireEvent.pointerDown(area, { clientX: 20 })
+  fireEvent.pointerMove(area, { clientX: 50 })
+  play.click()
+
+  // Assert
+  await waitFor(() => expect(start).toHaveBeenCalled())
+  expect(resume).not.toHaveBeenCalled()
 })

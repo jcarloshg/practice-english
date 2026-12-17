@@ -14,3 +14,13 @@ export const loadFailed = (name: string): LoadFailed => ({
   kind: 'LoadFailed',
   message: `Could not load "${name}"`,
 })
+
+export interface WaveformFailed {
+  kind: 'WaveformFailed'
+  message: string
+}
+
+export const waveformFailed = (name: string): WaveformFailed => ({
+  kind: 'WaveformFailed',
+  message: `Could not draw the waveform of "${name}". You can still type the range.`,
+})

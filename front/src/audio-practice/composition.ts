@@ -1,5 +1,6 @@
 import { ConfigurePractice } from './application/configure-practice'
 import { ListAudios } from './application/list-audios'
+import { LoadWaveform } from './application/load-waveform'
 import { PausePractice } from './application/pause-practice'
 import { PracticeRuntime } from './application/practice-runtime'
 import { ResumePractice } from './application/resume-practice'
@@ -8,6 +9,7 @@ import { StartPractice } from './application/start-practice'
 import { BrowserTimer } from './adapters/browser-timer'
 import { HtmlAudioPlayer } from './adapters/html-audio-player'
 import { ViteAudioCatalog } from './adapters/vite-audio-catalog'
+import { WebAudioWaveformSource } from './adapters/web-audio-waveform-source'
 import type { AudioPracticeUseCases } from './ports/inbound/use-cases'
 
 // The only place where adapters are wired into use cases.
@@ -25,6 +27,7 @@ export function createAudioPractice(): AudioPracticeUseCases {
   return {
     listAudios: new ListAudios(catalog),
     selectAudio: new SelectAudio(player),
+    loadWaveform: new LoadWaveform(new WebAudioWaveformSource()),
     configurePractice: new ConfigurePractice(),
     startPractice: new StartPractice(player, timer, runtime),
     pausePractice: new PausePractice(player, runtime),

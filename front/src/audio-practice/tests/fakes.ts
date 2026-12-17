@@ -3,6 +3,7 @@ import type { Range } from '../domain/range'
 import type { AudioCatalog } from '../ports/outbound/audio-catalog'
 import type { AudioPlayer } from '../ports/outbound/audio-player'
 import type { Timer } from '../ports/outbound/timer'
+import type { WaveformSource } from '../ports/outbound/waveform-source'
 
 const untilAborted = (signal: AbortSignal) =>
   new Promise<'aborted'>((resolve) => {
@@ -74,5 +75,18 @@ export class FakeTimer implements Timer {
     if (this.waits.length > this.elapsingWaits) return untilAborted(signal)
     await Promise.resolve()
     return 'elapsed' as const
+  }
+}
+
+export class FakeWaveformSource implements WaveformSource {
+  private readonly samples: Float32Array | undefined
+
+  /** Pass no samples to make the source fail. */
+  constructor(samples?: Float32Array) {
+    this.samples = samples
+  }
+  async channelData() {
+    if (!this.samples) throw new Error('cannot decode')
+    return this.samples
   }
 }

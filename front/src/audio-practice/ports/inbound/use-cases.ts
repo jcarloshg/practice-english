@@ -1,5 +1,5 @@
 import type { SessionState } from '../../domain/practice-session'
-import type { LoadFailed, NoAudios } from '../../application/errors'
+import type { LoadFailed, NoAudios, WaveformFailed } from '../../application/errors'
 import type { Audio } from '../../domain/audio'
 import type { InvalidInput } from '../../domain/invalid-input'
 import type { PracticeSettings } from '../../domain/practice-settings'
@@ -13,6 +13,11 @@ export interface ListAudiosUseCase {
 export interface SelectAudioUseCase {
   /** Returns the audio with its duration filled in. */
   execute(audio: Audio): Promise<Result<Audio, LoadFailed>>
+}
+
+export interface LoadWaveformUseCase {
+  /** Peaks between 0 and 1, one per bar of the waveform. */
+  execute(audio: Audio): Promise<Result<number[], WaveformFailed>>
 }
 
 export interface ConfigurePracticeInput {
@@ -51,6 +56,7 @@ export interface ResumePracticeUseCase {
 export interface AudioPracticeUseCases {
   listAudios: ListAudiosUseCase
   selectAudio: SelectAudioUseCase
+  loadWaveform: LoadWaveformUseCase
   configurePractice: ConfigurePracticeUseCase
   startPractice: StartPracticeUseCase
   pausePractice: PausePracticeUseCase
