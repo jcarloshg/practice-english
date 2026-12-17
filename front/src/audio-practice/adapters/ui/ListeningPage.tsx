@@ -98,40 +98,32 @@ export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases })
             Pick an audio, read its script and replay it. Click the words you could not understand.
           </p>
         </div>
-        <PlayerControls
-          state={state}
-          disabled={!selected}
-          onPlay={play}
-          onPause={() => useCases.pausePractice.execute()}
-        />
-        {!selected && loaded && audios.length > 0 && <p className="text-sm text-muted">Select an audio below to enable Play.</p>}
       </header>
       {message && <Message tone={message === emptyMessage ? 'info' : 'error'} text={message} />}
-      <AudioList audios={audios} loading={!loaded} selectedId={selected?.id} onSelect={select} />
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[2fr_minmax(280px,1fr)]">
       {selected ? (
         <ScriptView
           audioId={selected.id}
           script={selected.script ?? ''}
           registerWordClick={useCases.registerWordClick}
-        />
+        >
+          {selected.duration !== undefined && (
+            <Waveform
+              status={waveform.status}
+              peaks={waveform.peaks}
+              duration={selected.duration}
+              start={values.start}
+              end={values.end}
+              onRangeChange={changeRange}
+            />
+          )}
+        </ScriptView>
       ) : (
-        <Card id="script" title="Script">
-          <p className="text-muted">The script appears here after you select an audio.</p>
+        <Card id="script" title="Read along" emphasis>
+          <p className="text-muted">The waveform and the script appear here after you select an audio.</p>
         </Card>
       )}
-      <Card id="practice" title="Practice range and settings">
-        {selected?.duration !== undefined ? (
-          <Waveform
-            status={waveform.status}
-            peaks={waveform.peaks}
-            duration={selected.duration}
-            start={values.start}
-            end={values.end}
-            onRangeChange={changeRange}
-          />
-        ) : (
-          <p className="text-muted">The waveform appears here after you select an audio.</p>
-        )}
+      <Card id="practice" title="Practice settings">
         <PracticeSettingsForm
           values={values}
           onChange={(next) => {
@@ -139,7 +131,15 @@ export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases })
             setChanged(true)
           }}
         />
+        <PlayerControls
+          state={state}
+          disabled={!selected}
+          onPlay={play}
+          onPause={() => useCases.pausePractice.execute()}
+        />
       </Card>
+      </div>
+      <AudioList audios={audios} loading={!loaded} selectedId={selected?.id} onSelect={select} />
     </section>
   )
 }

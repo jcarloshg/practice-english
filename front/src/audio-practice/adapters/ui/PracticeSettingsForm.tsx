@@ -21,8 +21,8 @@ export function PracticeSettingsForm({
 }) {
   return (
     <fieldset className="flex flex-col gap-4">
-      <legend className="mb-4 text-xl leading-snug font-bold text-heading">Practice settings</legend>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <legend className="sr-only">Practice settings</legend>
+      <div className="grid grid-cols-1 gap-4">
         {fields.map(({ key, label, hint }) => (
           <label key={key} className="flex flex-col gap-2 text-sm font-medium text-heading">
             {label}

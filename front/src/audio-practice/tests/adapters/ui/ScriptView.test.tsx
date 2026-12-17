@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { fail, ok } from '../../../domain/result'
 import { ScriptView } from '../../../adapters/ui/ScriptView'
@@ -11,7 +11,7 @@ test('renders one button per word and keeps punctuation as text', () => {
 
   render(<ScriptView audioId="1" script="Hello, world!" registerWordClick={useCase} />)
 
-  expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Hello', 'world'])
+  expect(within(screen.getByTestId('script-text')).getAllByRole('button').map((b) => b.textContent)).toEqual(['Hello', 'world'])
   expect(screen.getByTestId('script-text').textContent).toBe('Hello, world!')
 })
 
@@ -57,7 +57,7 @@ test('renders 2000 words within 500 ms', () => {
   render(<ScriptView audioId="1" script={script} registerWordClick={{ execute: vi.fn() }} />)
 
   expect(performance.now() - started).toBeLessThan(500)
-  expect(screen.getAllByRole('button')).toHaveLength(2000)
+  expect(within(screen.getByTestId('script-text')).getAllByRole('button')).toHaveLength(2000)
 })
 
 test('announces the saved word and its new count', async () => {
@@ -67,4 +67,35 @@ test('announces the saved word and its new count', async () => {
   screen.getByRole('button', { name: 'Hello' }).click()
   // Assert
   expect((await screen.findByRole('status')).textContent).toContain('Saved "Hello" as a hard word (3 clicks).')
+})
+
+test('blurs and clears the script text with the switch', () => {
+  // Arrange
+  render(<ScriptView audioId="1" script="Hello world" registerWordClick={{ execute: vi.fn() }} />)
+  const toggle = screen.getByRole('switch', { name: 'Blur script' })
+  const text = screen.getByTestId('script-text')
+  // Assert
+  expect(toggle.getAttribute('aria-checked')).toBe('false')
+  expect(text.className).not.toContain('blur-sm')
+  // Act
+  fireEvent.click(toggle)
+  // Assert
+  expect(toggle.getAttribute('aria-checked')).toBe('true')
+  expect(text.className).toContain('blur-sm')
+  // Act
+  fireEvent.click(toggle)
+  // Assert
+  expect(text.className).not.toContain('blur-sm')
+})
+
+test('does not let the user click words while the script is blurred', () => {
+  // Arrange
+  const execute = vi.fn(async () => ok(1))
+  render(<ScriptView audioId="1" script="Hello world" registerWordClick={{ execute }} />)
+  fireEvent.click(screen.getByRole('switch', { name: 'Blur script' }))
+  // Act
+  fireEvent.click(screen.getByRole('button', { name: 'Hello' }))
+  // Assert
+  expect((screen.getByRole('button', { name: 'Hello' }) as HTMLButtonElement).disabled).toBe(true)
+  expect(execute).not.toHaveBeenCalled()
 })

@@ -170,18 +170,18 @@ test('shows the script of the selected audio as word buttons', async () => {
   expect(await screen.findByRole('button', { name: 'words' })).toBeTruthy()
 })
 
-test('puts the primary Play action in the page header, before the content', () => {
+test('puts the primary Play action in the practice settings card', () => {
   // Arrange / Act
   render(<ListeningPage useCases={fakeUseCases({})} />)
   // Assert
-  const header = screen.getByRole('banner')
-  expect(header.contains(screen.getByRole('heading', { name: 'Listening', level: 1 }))).toBe(true)
-  expect(header.contains(screen.getByRole('button', { name: 'Play' }))).toBe(true)
+  const card = screen.getByRole('region', { name: 'Practice settings' })
+  expect(card.contains(screen.getByRole('button', { name: 'Play' }))).toBe(true)
+  expect(screen.getByRole('banner').contains(screen.getByRole('button', { name: 'Play' }))).toBe(false)
 })
 
 test('shows a placeholder for the script until an audio is selected', () => {
   // Arrange / Act
   render(<ListeningPage useCases={fakeUseCases({})} />)
   // Assert
-  expect(screen.getByText('The script appears here after you select an audio.')).toBeTruthy()
+  expect(screen.getByText('The waveform and the script appear here after you select an audio.')).toBeTruthy()
 })
