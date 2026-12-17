@@ -9,7 +9,8 @@ import type { HomeAudio, TopWord } from '../../domain/home'
 import { useAudiosByWord } from '../query/use-audios-by-word'
 import { useTopWords } from '../query/use-top-words'
 import { SkillCard } from './SkillCard'
-import { retryButton, TopWordsCard, type Load } from './TopWordsCard'
+import { Button } from '@/components/ui/button'
+import { TopWordsCard, type Load } from './TopWordsCard'
 import { WordHero } from './WordHero'
 
 /** Maps a query to the page's Load states: pending -> loading, error -> message, data -> ready. */
@@ -91,9 +92,9 @@ function AudiosWithWord({ word, audios, onRetry }: { word?: string; audios?: Loa
     return (
       <>
         <Message text={audios.message} />
-        <button type="button" onClick={onRetry} className={retryButton}>
+        <Button type="button" variant="outline" onClick={onRetry} className="self-start">
           Try again
-        </button>
+        </Button>
       </>
     )
   if (audios.items.length === 0) return <p className="text-sm text-muted">No audio contains "{word}" in its script yet.</p>

@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { Check, Play } from 'lucide-react'
 import type { TopWord } from '../../domain/home'
 
@@ -39,21 +40,21 @@ export function WordHero({
           aria-valuenow={hero.clicks}
           className="h-2 rounded-full bg-onprimary/30"
         >
-          <div className="h-2 rounded-full bg-accent" style={{ width: `${(hero.clicks / maxClicks) * 100}%` }} />
+          <div className="h-2 rounded-full bg-reward" style={{ width: `${(hero.clicks / maxClicks) * 100}%` }} />
         </div>
         <span className="text-sm">
           {hero.clicks} {hero.clicks === 1 ? 'click' : 'clicks'} · number {rank} of {total}
         </span>
       </div>
-      <button
+      <Button
         type="button"
         disabled={practicing}
         onClick={onPractice}
-        className="flex min-h-11 items-center gap-2 self-start rounded-xl bg-surface px-6 font-bold text-primary-text hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed disabled:opacity-70"
+        className="self-start bg-surface font-bold text-primary-text disabled:cursor-not-allowed disabled:opacity-70"
       >
         {practicing ? <Check size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
         {practicing ? 'Practicing this word' : 'Practice this word'}
-      </button>
+      </Button>
     </section>
   )
 }

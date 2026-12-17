@@ -1,8 +1,7 @@
+import { Button } from '@/components/ui/button'
 import { Link, type ErrorComponentProps } from '@tanstack/react-router'
 import { Message } from '../audio-practice/adapters/ui/Message'
 import { errorMessage } from '../query/error-message'
-
-const secondary = 'inline-flex min-h-11 items-center rounded-xl border border-border px-6 font-semibold text-text hover:bg-bg active:bg-tint-info'
 
 /** Route-level error boundary: a plain message, never the raw error (TS-033). */
 export function RouteError({ error, reset }: ErrorComponentProps) {
@@ -12,12 +11,12 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
       <div className="flex flex-col items-start gap-4">
         <Message text={errorMessage(error)} />
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={reset} className={secondary}>
+          <Button type="button" variant="outline" onClick={reset}>
             Try again
-          </button>
-          <Link to="/home" className={secondary}>
-            Back to Home
-          </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/home">Back to Home</Link>
+          </Button>
         </div>
       </div>
     </section>

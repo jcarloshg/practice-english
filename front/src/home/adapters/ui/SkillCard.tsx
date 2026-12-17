@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { Clock } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
@@ -34,9 +35,9 @@ export function SkillCard({ skill, kind, description, word, href, children }: Pr
       <p className="text-base text-text">{description}</p>
       {children}
       {href ? (
-        <Link to={href} className="inline-flex min-h-11 items-center self-start rounded-xl border border-border px-6 font-semibold text-text hover:bg-bg active:bg-tint-info">
-          Open Listening
-        </Link>
+        <Button asChild variant="outline" className="self-start">
+          <Link to={href}>Open Listening</Link>
+        </Button>
       ) : (
         <p className="inline-flex items-center gap-2 self-start rounded-full bg-tint-warn px-3 py-1 text-sm font-semibold text-warn-text">
           <Clock size={16} aria-hidden="true" className="shrink-0" />

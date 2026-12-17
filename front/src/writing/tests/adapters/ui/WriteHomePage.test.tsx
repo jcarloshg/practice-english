@@ -36,20 +36,31 @@ test('shows the header, one primary action and the rows newest first', async () 
   // Assert
   expect(screen.getByRole('heading', { name: 'Write', level: 1 })).toBeTruthy()
   expect(screen.getByRole('link', { name: 'New practice' })).toBeTruthy()
-  const rows = await screen.findAllByRole('listitem')
+  const rows = (await screen.findAllByRole('row')).slice(1)
   expect(rows.map((row) => within(row).getByText(/Ayer|He vivido/).textContent)).toEqual(['He vivido aquí.', 'Ayer comí pasta.'])
+})
+
+test('the table has named columns and the sentence is the row header', async () => {
+  // Arrange / Act
+  renderHome()
+  // Assert
+  const table = await screen.findByRole('table', { name: 'Practiced sentences, 2' })
+  expect(within(table).getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Sentence', 'Status', 'Best score', 'Attempts', 'Model', 'Date'])
+  expect(within(table).getByRole('rowheader', { name: /He vivido aquí\./ })).toBeTruthy()
 })
 
 test('a row shows state text, best score, attempts and the model in words', async () => {
   // Arrange / Act
   renderHome()
   // Assert
-  const passed = within((await screen.findByText('He vivido aquí.')).closest('li')!)
+  const passed = within((await screen.findByText('He vivido aquí.')).closest('tr')!)
   expect(passed.getByText('Passed')).toBeTruthy()
-  expect(passed.getByText(/Best 93 \/ 100 · 2 attempts · Unknown model/)).toBeTruthy()
-  const pending = within(screen.getByText('Ayer comí pasta.').closest('li')!)
+  expect(passed.getByText('93 / 100')).toBeTruthy()
+  expect(passed.getByText('2')).toBeTruthy()
+  expect(passed.getByText('Unknown model')).toBeTruthy()
+  const pending = within(screen.getByText('Ayer comí pasta.').closest('tr')!)
   expect(pending.getByText('Pending')).toBeTruthy()
-  expect(pending.getByText(/No score yet · 0 attempts/)).toBeTruthy()
+  expect(pending.getByText('No score yet')).toBeTruthy()
 })
 
 test('a plain click on a row opens its practice and keeps a real link address', async () => {
@@ -119,4 +130,40 @@ test('has no accessibility violations with rows and when empty', async () => {
   const empty = renderHome(createFakeWriting())
   await screen.findByRole('heading', { name: 'No sentences yet' })
   expect(await axe(empty.container)).toHaveNoViolations()
+})
+
+test('typing in the search keeps only the matching sentences and says how many', async () => {
+  // Arrange
+  renderHome()
+  await screen.findByText('He vivido aquí.')
+  // Act
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Search sentences' }), { target: { value: 'ayer' } })
+  // Assert
+  expect(screen.queryByText('He vivido aquí.')).toBeNull()
+  expect(screen.getByText('Ayer comí pasta.')).toBeTruthy()
+  expect(screen.getByText('Showing 1 of 2 sentences')).toBeTruthy()
+})
+
+test('the status filter shows only passed or pending sentences', async () => {
+  // Arrange
+  renderHome()
+  await screen.findByText('He vivido aquí.')
+  // Act
+  fireEvent.change(screen.getByRole('combobox', { name: 'Status' }), { target: { value: 'passed' } })
+  // Assert
+  expect(screen.getByText('He vivido aquí.')).toBeTruthy()
+  expect(screen.queryByText('Ayer comí pasta.')).toBeNull()
+})
+
+test('no match explains it and Clear filters brings every sentence back', async () => {
+  // Arrange
+  renderHome()
+  await screen.findByText('He vivido aquí.')
+  fireEvent.change(screen.getByRole('searchbox', { name: 'Search sentences' }), { target: { value: 'zzz' } })
+  expect(screen.getByText('No sentence matches these filters')).toBeTruthy()
+  // Act
+  fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+  // Assert
+  expect(screen.getByText('Showing 2 of 2 sentences')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull()
 })

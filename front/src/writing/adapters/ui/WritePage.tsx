@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { Check } from 'lucide-react'
 import { Message } from '../../../audio-practice/adapters/ui/Message'
 import { errorKind, errorMessage } from '../../../query/error-message'
@@ -7,7 +8,7 @@ import { useConversation } from '../query/use-conversation'
 import { useNewSentence } from '../query/use-new-sentence'
 import { useStartPractice } from '../query/use-start-practice'
 import { useSubmitAttempt } from '../query/use-submit-attempt'
-import { Composer, primaryButton, secondaryButton } from './Composer'
+import { Composer } from './Composer'
 import { Conversation } from './Conversation'
 import { PinnedSentence } from './PinnedSentence'
 import { isPlainClick } from './is-plain-click'
@@ -95,17 +96,17 @@ export function WritePage({
           <div className="flex flex-col items-start gap-4 rounded-2xl border border-border bg-surface p-6">
             <h2 className="text-xl leading-snug font-bold text-heading">{messages.notFoundTitle}</h2>
             <p className="text-text">{messages.notFoundBody}</p>
-            <button type="button" onClick={onClearSession} className={primaryButton}>
+            <Button type="button" onClick={onClearSession}>
               {messages.startNew}
-            </button>
+            </Button>
           </div>
         )
       return (
         <div className="flex flex-col items-start gap-4">
           <Message text={errorMessage(conversation.error)} />
-          <button type="button" onClick={() => conversation.refetch()} className={primaryButton}>
+          <Button type="button" onClick={() => conversation.refetch()}>
             {messages.tryAgain}
-          </button>
+          </Button>
         </div>
       )
     }
@@ -129,9 +130,9 @@ export function WritePage({
             onSubmit={startOrRetry}
             secondary={
               data !== null && (
-                <button type="button" onClick={() => setChanging(false)} className={secondaryButton}>
+                <Button variant="outline" type="button" onClick={() => setChanging(false)}>
                   {messages.backToPractice}
-                </button>
+                </Button>
               )
             }
           />
@@ -141,9 +142,9 @@ export function WritePage({
 
     const sentence = currentSentence(data)
     const changeGrammar = (
-      <button type="button" onClick={() => setChanging(true)} disabled={working} className={secondaryButton}>
+      <Button variant="outline" type="button" onClick={() => setChanging(true)} disabled={working}>
         {messages.changeGrammar}
-      </button>
+      </Button>
     )
     const failure = failureOf(newSentence.error) ?? failureOf(submit.error)
 

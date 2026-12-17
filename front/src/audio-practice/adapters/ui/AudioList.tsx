@@ -1,10 +1,11 @@
 import { Check, Search } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { useState } from 'react'
 import { PlayAudioButton } from '../../../audio-management/adapters/ui/PlayAudioButton'
 import type { Audio } from '../../domain/audio'
 import { Card, Skeleton } from './Card'
-
-const secondary = 'inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 font-semibold text-text hover:bg-bg active:bg-tint-info'
 
 /** True when the query (case-insensitive) is the id, part of the title, or part of the script. */
 function matches(audio: Audio, query: string): boolean {
@@ -29,19 +30,19 @@ export function AudioList({
 
   return (
     <Card id="audios" title="Audios">
-      <label className="flex flex-col gap-2 font-medium text-heading">
+      <Label className="flex-col items-stretch">
         Search audios
-        <span className="relative">
+        <span className="relative font-normal">
           <Search size={20} aria-hidden="true" className="absolute top-3 left-4 text-muted" />
-          <input
+          <Input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Title, id or a word in the script"
-            className="min-h-11 w-full rounded-xl border border-border bg-bg py-2 pr-4 pl-12 font-normal text-text"
+            className="pl-12"
           />
         </span>
-      </label>
+      </Label>
 
       {loading && (
         <div role="status" aria-label="Loading audios" className="flex flex-col gap-2">
@@ -56,9 +57,9 @@ export function AudioList({
       {!loading && audios.length > 0 && visible.length === 0 && (
         <div className="flex flex-col items-start gap-3">
           <p className="text-muted">No audio matches “{query}”.</p>
-          <button type="button" onClick={() => setQuery('')} className={secondary}>
+          <Button type="button" variant="outline" size="sm" onClick={() => setQuery('')}>
             Clear search
-          </button>
+          </Button>
         </div>
       )}
       {visible.length > 0 && (
@@ -68,14 +69,13 @@ export function AudioList({
             return (
               <li key={audio.id} className="flex flex-wrap items-center gap-3 py-3">
                 {audio.src && <PlayAudioButton name={audio.name} src={audio.src} />}
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   aria-pressed={selected}
                   onClick={() => onSelect(audio)}
-                  className={`flex min-h-11 min-w-0 flex-1 basis-64 items-center justify-between gap-3 rounded-xl border px-4 py-2 text-left ${
-                    selected
-                      ? 'border-primary bg-tint-primary text-primary-text'
-                      : 'border-transparent text-text hover:bg-bg active:bg-tint-info'
+                  className={`h-auto min-w-0 flex-1 basis-64 justify-between gap-3 px-4 text-left font-normal whitespace-normal ${
+                    selected ? 'border-primary bg-tint-primary text-primary-text hover:bg-tint-primary' : 'border-transparent text-text'
                   }`}
                 >
                   <span className="min-w-0">
@@ -89,7 +89,7 @@ export function AudioList({
                       <Check size={16} aria-hidden="true" /> Selected
                     </span>
                   )}
-                </button>
+                </Button>
               </li>
             )
           })}

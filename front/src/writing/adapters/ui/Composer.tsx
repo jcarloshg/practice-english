@@ -1,9 +1,10 @@
 import { CircleAlert } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from 'react'
 
-export const primaryButton = 'min-h-11 rounded-xl bg-primary px-6 font-semibold text-onprimary hover:opacity-90 active:opacity-80 disabled:opacity-60'
-export const secondaryButton = 'min-h-11 rounded-xl border border-border px-6 font-semibold text-text hover:bg-bg active:bg-tint-info disabled:opacity-60'
-const field = 'min-h-11 w-full rounded-xl border bg-bg px-4 py-2 text-text'
 
 /**
  * One labelled field and the one primary action of the view (CP-023, CP-055). With no `label` it is only a button row
@@ -61,7 +62,6 @@ export function Composer({
     disabled: pending,
     'aria-invalid': fieldError ? true : undefined,
     'aria-describedby': described,
-    className: `${field} ${fieldError ? 'border-error' : 'border-border'}`,
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
   }
 
@@ -69,10 +69,8 @@ export function Composer({
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       {label && (
         <div className="flex flex-col gap-2">
-          <label htmlFor={id} className="font-medium text-heading">
-            {label}
-          </label>
-          {multiline ? <textarea ref={ref} rows={3} {...common} className={`${common.className} leading-normal`} /> : <input ref={ref} type="text" autoComplete="off" {...common} />}
+          <Label htmlFor={id}>{label}</Label>
+          {multiline ? <Textarea ref={ref} rows={3} {...common} className="leading-normal" /> : <Input ref={ref} type="text" autoComplete="off" {...common} />}
           {hint && (
             <p id={`${id}-hint`} className="text-sm text-muted">
               {hint}
@@ -87,9 +85,9 @@ export function Composer({
         </div>
       )}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pending} aria-busy={pending} className={primaryButton}>
+        <Button type="submit" disabled={pending} aria-busy={pending}>
           {pending ? pendingLabel : primaryLabel}
-        </button>
+        </Button>
         {secondary}
       </div>
     </form>

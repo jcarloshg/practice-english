@@ -1,3 +1,6 @@
+import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
+import { Button } from '@/components/ui/button'
 import { useMemo, useState, type ReactNode } from 'react'
 import { splitScript } from '../../domain/script'
 import type { RegisterWordClickUseCase } from '../../ports/inbound/use-cases'
@@ -51,15 +54,16 @@ export function ScriptView({ audioId, script, registerWordClick, children }: Pro
       <p id="script-text" data-testid="script-text" className={`max-w-2xl text-2xl leading-[3rem] text-heading ${blurred ? 'blur-sm select-none' : ''}`}>
         {tokens.map((token, index) =>
           token.kind === 'word' ? (
-            <button
+            <Button
               key={index}
               type="button"
+              variant="ghost"
               disabled={blurred}
               onClick={() => void click(token.text)}
-              className="min-h-10 min-w-10 cursor-pointer rounded-lg px-1 underline decoration-border decoration-2 underline-offset-4 enabled:hover:bg-tint-info enabled:hover:decoration-muted enabled:active:bg-tint-primary disabled:cursor-not-allowed"
+              className="h-auto min-h-10 min-w-10 cursor-pointer rounded-lg px-1 py-0 align-baseline text-2xl leading-[3rem] font-normal text-heading underline decoration-border decoration-2 underline-offset-4 enabled:hover:bg-tint-info enabled:hover:text-heading enabled:hover:decoration-muted enabled:active:bg-tint-primary disabled:cursor-not-allowed disabled:opacity-100"
             >
               {token.text}
-            </button>
+            </Button>
           ) : (
             <span key={index}>{token.text}</span>
           ),
@@ -71,23 +75,10 @@ export function ScriptView({ audioId, script, registerWordClick, children }: Pro
       {error && <Message text={error} />}
       </div>
       <div className="flex flex-col gap-4">
-        <label className="flex min-h-11 cursor-pointer items-center gap-3 self-start font-semibold text-heading">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={blurred}
-            aria-controls="script-text"
-            aria-label="Blur script"
-            onClick={() => setBlurred((current) => !current)}
-            className={`relative h-8 w-14 shrink-0 rounded-full border border-border transition-colors ${blurred ? 'bg-primary' : 'bg-bg'}`}
-          >
-            <span
-              aria-hidden="true"
-              className={`absolute top-1/2 left-1 h-6 w-6 -translate-y-1/2 rounded-full border border-border bg-surface transition-transform ${blurred ? 'translate-x-6' : ''}`}
-            />
-          </button>
+        <Label className="min-h-11 cursor-pointer gap-3 self-start font-semibold">
+          <Switch checked={blurred} onCheckedChange={setBlurred} aria-controls="script-text" aria-label="Blur script" />
           <span aria-hidden="true">{blurred ? 'Script blurred' : 'Script clear'}</span>
-        </label>
+        </Label>
       </div>
     </Card>
   )

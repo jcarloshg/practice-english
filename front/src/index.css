@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -85,7 +86,37 @@
   --color-onprimary: var(--onprimary);
   --color-primary-text: var(--primary-text);
   --color-primary-btn-text: var(--primary-btn-text);
-  --color-accent: var(--accent);
+  /* shadcn/ui names resolve to the Learnly variables (f16 ADR-001); the Learnly amber is exposed as "reward". */
+  --color-reward: var(--accent);
+  --color-accent: var(--tint-info);
+  --color-accent-foreground: var(--heading);
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-primary-foreground: var(--onprimary);
+  --color-secondary: var(--surface);
+  --color-secondary-foreground: var(--text);
+  --color-muted-foreground: var(--muted);
+  --color-destructive: var(--error);
+  --color-destructive-foreground: var(--error-text);
+  --color-input: var(--border);
+  --color-ring: var(--primary);
+  --color-chart-1: var(--write-bar);
+  --color-chart-2: var(--read-bar);
+  --color-chart-3: var(--listening-bar);
+  --color-chart-4: var(--speak-bar);
+  --color-sidebar: var(--surface);
+  --color-sidebar-foreground: var(--text);
+  --color-sidebar-primary: var(--primary);
+  --color-sidebar-primary-foreground: var(--onprimary);
+  --color-sidebar-accent: var(--tint-info);
+  --color-sidebar-accent-foreground: var(--heading);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-ring: var(--primary);
+  --radius: 0.75rem;
   --color-tint-primary: var(--tint-primary);
   --color-tint-info: var(--tint-info);
   --color-tint-warn: var(--tint-warn);
@@ -109,6 +140,12 @@
   --color-speak-fg: var(--speak-fg);
   --color-speak-bar: var(--speak-bar);
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 }
 
 body {

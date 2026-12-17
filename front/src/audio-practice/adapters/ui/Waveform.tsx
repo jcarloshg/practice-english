@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import type { Range } from '../../domain/range'
 import { dragRange, formatTime, moveHandle, nudgeHandle, selectionFromValues, type Handle } from '../../domain/range-selection'
@@ -119,13 +120,9 @@ export function Waveform({ status, peaks, duration, start, end, onRangeChange }:
             : 'Drag on the waveform to select a range. No range plays the whole audio.'}
         </p>
         {selection && (
-          <button
-            type="button"
-            onClick={() => onRangeChange(undefined)}
-            className="min-h-11 rounded-xl border border-border px-3 font-medium hover:bg-bg active:bg-tint-info"
-          >
+          <Button type="button" variant="outline" size="sm" onClick={() => onRangeChange(undefined)}>
             Clear range
-          </button>
+          </Button>
         )}
       </div>
     </div>

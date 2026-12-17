@@ -55,7 +55,7 @@ export default function App() {
       >
         Skip to content
       </a>
-      <aside className="flex flex-col gap-6 border-b border-border bg-surface p-4 md:w-60 md:shrink-0 md:border-r md:border-b-0 md:p-6">
+      <aside className="flex flex-col gap-6 border-b border-border bg-surface p-4 md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:self-start md:overflow-y-auto md:border-r md:border-b-0 md:p-6">
         <div className="flex items-center justify-between gap-3">
           <span className="flex items-center gap-2 text-lg font-bold text-heading">
             <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-onprimary">

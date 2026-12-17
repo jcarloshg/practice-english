@@ -68,3 +68,29 @@ export interface SentenceSummary {
 
 /** The model that generated a sentence; old sentences were saved without one. */
 export const modelLabel = (model: string | null | undefined): string => model || 'Unknown model'
+
+/** What the Write home filters by. `status` and `model` use `'all'` for "no filter". */
+export interface SentenceFilters {
+  query: string
+  status: SentenceStatus | 'all'
+  model: string
+}
+
+export const noFilters: SentenceFilters = { query: '', status: 'all', model: 'all' }
+
+export const hasFilters = (filters: SentenceFilters): boolean =>
+  filters.query.trim() !== '' || filters.status !== 'all' || filters.model !== 'all'
+
+/** Keeps the sentences that match every filter; the text matches the sentence or its grammar, ignoring case. */
+export function filterSentences(sentences: SentenceSummary[], filters: SentenceFilters): SentenceSummary[] {
+  const query = filters.query.trim().toLowerCase()
+  return sentences.filter(
+    (sentence) =>
+      (query === '' || sentence.text.toLowerCase().includes(query) || sentence.grammar.toLowerCase().includes(query)) &&
+      (filters.status === 'all' || sentence.status === filters.status) &&
+      (filters.model === 'all' || modelLabel(sentence.model) === filters.model),
+  )
+}
+
+/** The models present in the list, for the model filter. */
+export const modelsOf = (sentences: SentenceSummary[]): string[] => [...new Set(sentences.map((s) => modelLabel(s.model)))].sort()

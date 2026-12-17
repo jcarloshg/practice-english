@@ -1,10 +1,13 @@
+import { useState } from 'react'
 import { Message } from '../../../audio-practice/adapters/ui/Message'
-import { Skeleton } from '../../../audio-practice/adapters/ui/Card'
+import { Card, Skeleton } from '../../../audio-practice/adapters/ui/Card'
 import { errorMessage } from '../../../query/error-message'
+import { filterSentences, modelsOf, noFilters, type SentenceFilters } from '../../domain/writing'
 import { useSentences } from '../query/use-sentences'
-import { primaryButton } from './Composer'
+import { Button } from '@/components/ui/button'
 import { isPlainClick } from './is-plain-click'
 import { messages } from './messages'
+import { SentenceFilters as SentenceFiltersForm } from './SentenceFilters'
 import { SentenceList } from './SentenceList'
 import { WriteHomeEmpty } from './WriteHomeEmpty'
 
@@ -14,25 +17,27 @@ import { WriteHomeEmpty } from './WriteHomeEmpty'
  */
 export function WriteHomePage({ onNewPractice, onOpenSession }: { onNewPractice: () => void; onOpenSession: (sessionId: number) => void }) {
   const sentences = useSentences()
+  const [filters, setFilters] = useState<SentenceFilters>(noFilters)
 
   return (
-    <section className="flex max-w-2xl flex-col gap-6">
+    <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-2">
           <h1 className="text-[28px] leading-tight font-bold text-heading">{messages.title}</h1>
           <p className="text-muted">{messages.homeSubtitle}</p>
         </div>
-        <a
-          href="/write/practice"
-          onClick={(event) => {
-            if (!isPlainClick(event)) return
-            event.preventDefault()
-            onNewPractice()
-          }}
-          className={`${primaryButton} inline-flex shrink-0 items-center justify-center`}
-        >
-          {messages.newPractice}
-        </a>
+        <Button asChild className="shrink-0">
+          <a
+            href="/write/practice"
+            onClick={(event) => {
+              if (!isPlainClick(event)) return
+              event.preventDefault()
+              onNewPractice()
+            }}
+          >
+            {messages.newPractice}
+          </a>
+        </Button>
       </header>
       {renderBody()}
     </section>
@@ -41,22 +46,35 @@ export function WriteHomePage({ onNewPractice, onOpenSession }: { onNewPractice:
   function renderBody() {
     if (sentences.isPending)
       return (
-        <div role="status" aria-label={messages.loadingList} className="flex flex-col gap-4">
-          <Skeleton className="h-28" />
-          <Skeleton className="h-28" />
-          <Skeleton className="h-28" />
+        <div role="status" aria-label={messages.loadingList} className="flex flex-col gap-2">
+          <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
         </div>
       )
     if (sentences.isError)
       return (
         <div className="flex flex-col items-start gap-4">
           <Message text={errorMessage(sentences.error)} />
-          <button type="button" onClick={() => sentences.refetch()} className={primaryButton}>
+          <Button type="button" onClick={() => sentences.refetch()}>
             {messages.tryAgain}
-          </button>
+          </Button>
         </div>
       )
     if (sentences.data.length === 0) return <WriteHomeEmpty />
-    return <SentenceList sentences={sentences.data} onOpen={onOpenSession} />
+    const visible = filterSentences(sentences.data, filters)
+    return (
+      <Card id="sentences" title={messages.listTitle}>
+        <SentenceFiltersForm filters={filters} models={modelsOf(sentences.data)} shown={visible.length} total={sentences.data.length} onChange={setFilters} />
+        {visible.length === 0 ? (
+          <div className="flex flex-col gap-2 rounded-xl border border-border p-6">
+            <h3 className="text-lg font-semibold text-heading">{messages.noMatchTitle}</h3>
+            <p className="text-text">{messages.noMatchBody}</p>
+          </div>
+        ) : (
+          <SentenceList sentences={visible} onOpen={onOpenSession} />
+        )}
+      </Card>
+    )
   }
 }

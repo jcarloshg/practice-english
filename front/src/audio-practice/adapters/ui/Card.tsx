@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
+import { Card as UiCard, CardAction, CardHeader, CardTitle } from '@/components/ui/card'
 
-/** Bordered surface with an optional section title. No shadow: elevation is only for floating things. */
+export { Skeleton } from '@/components/ui/skeleton'
+
+/** A page section on the shadcn card: bordered surface, optional titled header, no shadow. */
 export function Card({
   id,
   title,
@@ -17,21 +20,18 @@ export function Card({
   children: ReactNode
 }) {
   return (
-    <section aria-labelledby={title ? `${id}-heading` : undefined} className={`flex h-full flex-col gap-4 rounded-2xl border border-border bg-surface ${emphasis ? 'p-8' : 'p-6'}`}>
-      {title && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id={`${id}-heading`} className={`${emphasis ? 'text-2xl' : 'text-xl'} leading-snug font-bold text-heading`}>
-            {title}
-          </h2>
-          {action}
-        </div>
-      )}
-      {children}
-    </section>
+    <UiCard asChild className={`h-full ${emphasis ? 'p-8' : ''}`}>
+      <section aria-labelledby={title ? `${id}-heading` : undefined}>
+        {title && (
+          <CardHeader>
+            <CardTitle id={`${id}-heading`} className={emphasis ? 'text-2xl' : undefined}>
+              {title}
+            </CardTitle>
+            {action && <CardAction>{action}</CardAction>}
+          </CardHeader>
+        )}
+        {children}
+      </section>
+    </UiCard>
   )
-}
-
-/** Pulsing placeholder that keeps the final layout while data loads. */
-export function Skeleton({ className = '' }: { className?: string }) {
-  return <div aria-hidden="true" className={`animate-pulse rounded-xl bg-border ${className}`} />
 }

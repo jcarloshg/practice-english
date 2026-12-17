@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { Check } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { Card, Skeleton } from '../../../audio-practice/adapters/ui/Card'
@@ -5,9 +6,6 @@ import { Message } from '../../../audio-practice/adapters/ui/Message'
 import type { TopWord } from '../../domain/home'
 
 export type Load<T> = { status: 'loading' } | { status: 'ready'; items: T[] } | { status: 'error'; message: string }
-
-export const retryButton =
-  'min-h-11 self-start rounded-xl border border-border px-6 font-semibold text-text hover:bg-bg active:bg-tint-info'
 
 /** The ranked list of hard words, with its loading, empty and error states. */
 export function TopWordsCard({
@@ -34,20 +32,17 @@ export function TopWordsCard({
         {words.status === 'error' && (
           <>
             <Message text={words.message} />
-            <button type="button" onClick={onRetry} className={retryButton}>
+            <Button type="button" variant="outline" onClick={onRetry} className="self-start">
               Try again
-            </button>
+            </Button>
           </>
         )}
         {words.status === 'ready' && words.items.length === 0 && (
           <>
             <p className="text-muted">No hard words yet. Click the words you could not understand while you listen.</p>
-            <Link
-              to="/listening"
-              className="inline-flex min-h-11 items-center self-start rounded-xl bg-primary px-6 font-semibold text-onprimary hover:opacity-90 active:opacity-80"
-            >
-              Go to Listening
-            </Link>
+            <Button asChild className="self-start">
+              <Link to="/listening">Go to Listening</Link>
+            </Button>
           </>
         )}
         {words.status === 'ready' && words.items.length > 0 && (
@@ -56,14 +51,13 @@ export function TopWordsCard({
               const current = word === selected
               return (
                 <li key={word}>
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
                     aria-pressed={current}
                     onClick={() => onSelect(word)}
-                    className={`flex min-h-12 w-full items-center gap-3 rounded-xl border px-4 py-2 text-left ${
-                      current
-                        ? 'border-primary bg-tint-primary text-primary-text'
-                        : 'border-border bg-surface text-text hover:bg-bg active:bg-tint-info'
+                    className={`min-h-12 w-full justify-start gap-3 px-4 text-left font-normal whitespace-normal ${
+                      current ? 'border-primary bg-tint-primary text-primary-text hover:bg-tint-primary' : 'bg-surface text-text'
                     }`}
                   >
                     <span className="w-6 text-sm text-muted">{index + 1}.</span>
@@ -72,7 +66,7 @@ export function TopWordsCard({
                       {clicks} {clicks === 1 ? 'click' : 'clicks'}
                     </span>
                     {current && <Check size={20} aria-hidden="true" />}
-                  </button>
+                  </Button>
                 </li>
               )
             })}

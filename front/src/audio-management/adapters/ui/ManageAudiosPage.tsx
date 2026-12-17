@@ -1,5 +1,8 @@
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { Card, Skeleton } from '../../../audio-practice/adapters/ui/Card'
 import { Message } from '../../../audio-practice/adapters/ui/Message'
 import type { ManagedAudio } from '../../domain/managed-audio'
@@ -15,11 +18,6 @@ import { PlayAudioButton } from './PlayAudioButton'
 
 type Editor = { mode: 'create' } | { mode: 'edit'; audio: ManagedAudio }
 
-const secondary = 'inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 font-semibold text-text hover:bg-bg active:bg-tint-info'
-const destructive = 'inline-flex min-h-11 items-center gap-2 rounded-xl border border-error px-4 font-semibold text-error-text hover:bg-error-bg'
-
-/** Bare icon: no border or background, a 44px target; only the icon color changes on hover. */
-const iconOnly = (color: string) => `inline-flex h-11 w-11 items-center justify-center bg-transparent ${color}`
 
 export function ManageAudiosPage() {
   const [query, setQuery] = useState('')
@@ -73,17 +71,16 @@ export function ManageAudiosPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-[28px] leading-tight font-bold text-heading">Manage audios</h1>
-        <button
+        <Button
           type="button"
           onClick={() => {
             setNotice(undefined)
             setFormError(undefined)
             setEditor({ mode: 'create' })
           }}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-6 font-semibold text-onprimary"
         >
           <Plus size={20} aria-hidden="true" /> Add audio
-        </button>
+        </Button>
       </div>
 
       <div aria-live="polite">{notice && <Message text={notice.text} tone={notice.tone} />}</div>
@@ -105,19 +102,19 @@ export function ManageAudiosPage() {
       )}
 
       <Card id="audios" title="Audios">
-        <label className="flex flex-col gap-2 font-medium text-heading">
+        <Label className="flex-col items-stretch">
           Search audios
-          <span className="relative">
+          <span className="relative font-normal">
             <Search size={20} aria-hidden="true" className="absolute top-3 left-4 text-muted" />
-            <input
+            <Input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Title, id or a word in the script"
-              className="min-h-11 w-full rounded-xl border border-border bg-bg py-2 pr-4 pl-12 font-normal text-text"
+              className="pl-12"
             />
           </span>
-        </label>
+        </Label>
 
         {status === 'loading' && (
           <div role="status" aria-label="Loading audios" className="flex flex-col gap-2">
@@ -129,9 +126,9 @@ export function ManageAudiosPage() {
         {status === 'error' && (
           <div className="flex flex-col items-start gap-3">
             <Message text={loadError ?? ''} />
-            <button type="button" onClick={retry} className={secondary}>
+            <Button type="button" variant="outline" size="sm" onClick={retry}>
               Try again
-            </button>
+            </Button>
           </div>
         )}
         {status === 'ready' && audios.length === 0 && (
@@ -140,9 +137,9 @@ export function ManageAudiosPage() {
         {status === 'ready' && audios.length > 0 && visible.length === 0 && (
           <div className="flex flex-col items-start gap-3">
             <p className="text-muted">No audio matches “{query}”.</p>
-            <button type="button" onClick={() => setQuery('')} className={secondary}>
+            <Button type="button" variant="outline" size="sm" onClick={() => setQuery('')}>
               Clear search
-            </button>
+            </Button>
           </div>
         )}
         {status === 'ready' && visible.length > 0 && (
@@ -159,17 +156,19 @@ export function ManageAudiosPage() {
                 {confirming === audio.id ? (
                   <div className="flex flex-wrap items-center gap-2" role="group" aria-label={`Confirm deleting ${audio.name}`}>
                     <span className="text-sm text-text">Delete the audio and its script?</span>
-                    <button type="button" onClick={() => void removeAudio(audio)} disabled={remove.isPending} className={destructive}>
+                    <Button type="button" variant="destructive" size="sm" onClick={() => void removeAudio(audio)} disabled={remove.isPending}>
                       <Trash2 size={20} aria-hidden="true" /> Confirm delete
-                    </button>
-                    <button type="button" onClick={() => setConfirming(undefined)} className={secondary}>
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" onClick={() => setConfirming(undefined)}>
                       Keep
-                    </button>
+                    </Button>
                   </div>
                 ) : (
                   <div className="flex gap-2">
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon"
                       aria-label={`Edit ${audio.name}`}
                       onClick={() => {
                         setNotice(undefined)
@@ -177,13 +176,12 @@ export function ManageAudiosPage() {
                         setEditor({ mode: 'edit', audio })
                       }}
                       title="Edit"
-                      className={iconOnly('text-muted hover:text-heading')}
                     >
                       <Pencil size={20} aria-hidden="true" />
-                    </button>
-                    <button type="button" aria-label={`Delete ${audio.name}`} onClick={() => setConfirming(audio.id)} title="Delete" className={iconOnly('text-error-text hover:text-error')}>
+                    </Button>
+                    <Button type="button" variant="ghost" size="icon" aria-label={`Delete ${audio.name}`} onClick={() => setConfirming(audio.id)} title="Delete" className="text-error-text hover:text-error">
                       <Trash2 size={20} aria-hidden="true" />
-                    </button>
+                    </Button>
                   </div>
                 )}
               </li>

@@ -228,17 +228,17 @@ test('shows an error when the requested audio does not exist', async () => {
   expect((await screen.findByRole('alert')).textContent).toContain('does not exist')
 })
 
-test('sets the speed from the slider', async () => {
+test('sets the speed from the slider with the keyboard', async () => {
   // Arrange
   const setPlaybackRate = vi.fn((rate: unknown) => ok(rate as number))
   renderPage(fakeUseCases({ setPlaybackRate: { execute: setPlaybackRate } }))
 
   // Act
-  fireEvent.change(screen.getByLabelText(/^Speed/), { target: { value: '1.5' } })
+  fireEvent.keyDown(screen.getByRole('slider', { name: /^Speed/ }), { key: 'ArrowRight' })
 
   // Assert
-  expect(setPlaybackRate).toHaveBeenCalledWith(1.5)
-  expect(screen.getByText('1.5x')).toBeTruthy()
+  expect(setPlaybackRate).toHaveBeenCalledWith(1.1)
+  expect(screen.getByText('1.1x')).toBeTruthy()
 })
 
 test('stops the audio when the user leaves the page', () => {

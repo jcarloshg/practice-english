@@ -1,3 +1,6 @@
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+
 export interface SettingsValues {
   tws: string
   tra: string
@@ -24,19 +27,18 @@ export function PracticeSettingsForm({
       <legend className="sr-only">Practice settings</legend>
       <div className="grid grid-cols-1 gap-4">
         {fields.map(({ key, label, hint }) => (
-          <label key={key} className="flex flex-col gap-2 text-sm font-medium text-heading">
+          <Label key={key} className="flex-col items-stretch text-sm">
             {label}
-            <input
+            <Input
               inputMode="decimal"
               value={values[key]}
               onChange={(e) => onChange({ ...values, [key]: e.target.value })}
               aria-describedby={`${key}-hint`}
-              className="min-h-11 rounded-xl border border-border bg-bg px-3 py-2 text-base text-text"
             />
             <span id={`${key}-hint`} className="text-xs font-normal text-muted">
               {hint}
             </span>
-          </label>
+          </Label>
         ))}
       </div>
     </fieldset>

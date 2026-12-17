@@ -1,7 +1,10 @@
+import { Alert } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { useState, type FormEvent } from 'react'
 import type { ManagedAudio } from '../../domain/managed-audio'
-
-const field = 'min-h-11 w-full rounded-xl border border-border bg-bg px-4 py-2 text-text'
 
 /** Create (no `audio`) or edit form. Labels sit above the fields (CP-055). */
 export function AudioForm({
@@ -30,46 +33,34 @@ export function AudioForm({
   return (
     <form onSubmit={submit} aria-label={creating ? 'Add audio' : `Edit ${audio.name}`} className="flex flex-col gap-4">
       {creating && (
-        <label className="flex flex-col gap-2 font-medium text-heading">
+        <Label className="flex-col items-stretch">
           Title
-          <input required value={title} onChange={(e) => setTitle(e.target.value)} className={field} />
-        </label>
+          <Input required value={title} onChange={(e) => setTitle(e.target.value)} />
+        </Label>
       )}
-      <label className="flex flex-col gap-2 font-medium text-heading">
+      <Label className="flex-col items-stretch">
         {creating ? 'Audio file' : 'Replace audio file (optional)'}
-        <input
+        <Input
           type="file"
           accept=".mp3,.wav,.ogg,.m4a,audio/*"
           required={creating}
           onChange={(e) => setFile(e.target.files?.[0])}
-          className={`${field} py-2`}
         />
-      </label>
-      <label className="flex flex-col gap-2 font-medium text-heading">
+      </Label>
+      <Label className="flex-col items-stretch">
         Script
-        <textarea value={script} onChange={(e) => setScript(e.target.value)} rows={8} className={`${field} leading-normal`} />
-      </label>
+        <Textarea value={script} onChange={(e) => setScript(e.target.value)} rows={8} className="leading-normal" />
+      </Label>
       {error && (
-        <p role="alert" className="rounded-xl border border-error bg-error-bg px-4 py-3 text-error-text">
-          {error}
-        </p>
+        <Alert variant="destructive">{error}</Alert>
       )}
       <div className="flex flex-wrap gap-2">
-        <button
-          type="submit"
-          disabled={saving}
-          className="min-h-11 rounded-xl bg-primary px-6 font-semibold text-onprimary disabled:opacity-60"
-        >
+        <Button type="submit" disabled={saving}>
           {saving ? 'Saving…' : creating ? 'Add audio' : 'Save changes'}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={saving}
-          className="min-h-11 rounded-xl border border-border px-6 font-semibold text-text hover:bg-bg active:bg-tint-info"
-        >
+        </Button>
+        <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>
           Cancel
-        </button>
+        </Button>
       </div>
     </form>
   )

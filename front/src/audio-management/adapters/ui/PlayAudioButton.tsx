@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { Pause, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -34,15 +35,16 @@ export function PlayAudioButton({ name, src }: { name: string; src: string }) {
 
   return (
     <>
-      <button
+      <Button
         type="button"
+        size="icon"
         aria-label={`${playing ? 'Pause' : 'Play'} ${name}`}
         aria-pressed={playing}
         onClick={() => void toggle()}
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-tint-primary text-primary-text hover:opacity-90 active:opacity-80"
+        className="rounded-full bg-tint-primary text-primary-text"
       >
         {playing ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
-      </button>
+      </Button>
       {failed && (
         <span role="alert" className="text-sm text-error-text">
           Could not play this audio.

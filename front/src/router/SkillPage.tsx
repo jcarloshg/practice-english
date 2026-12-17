@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { Link } from '@tanstack/react-router'
 
 export function SkillPage({ title }: { title: string }) {
@@ -9,12 +10,9 @@ export function SkillPage({ title }: { title: string }) {
         <p className="mt-2 max-w-2xl text-text">
           This skill is coming soon. Open Listening to practice with your audios now.
         </p>
-        <Link
-          to="/listening"
-          className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-border px-6 font-semibold text-text hover:bg-bg active:bg-tint-info"
-        >
-          Go to Listening
-        </Link>
+        <Button asChild variant="outline" className="mt-4">
+          <Link to="/listening">Go to Listening</Link>
+        </Button>
       </div>
     </section>
   )
