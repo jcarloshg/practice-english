@@ -1,0 +1,177 @@
+import { useState } from 'react'
+import { Check } from 'lucide-react'
+import { Message } from '../../../audio-practice/adapters/ui/Message'
+import { errorKind, errorMessage } from '../../../query/error-message'
+import { currentSentence, type Conversation as ConversationData } from '../../domain/writing'
+import { useConversation } from '../query/use-conversation'
+import { useNewSentence } from '../query/use-new-sentence'
+import { useStartPractice } from '../query/use-start-practice'
+import { useSubmitAttempt } from '../query/use-submit-attempt'
+import { Composer, primaryButton, secondaryButton } from './Composer'
+import { Conversation } from './Conversation'
+import { messages } from './messages'
+import { WriteEmptyState } from './WriteEmptyState'
+import { WriteSkeleton } from './WriteSkeleton'
+
+/** A validation error belongs next to its field; anything else is a message above the buttons. */
+const fieldErrorOf = (error: unknown) => (errorKind(error) === 'validation' ? errorMessage(error) : undefined)
+const failureOf = (error: unknown) => (error && errorKind(error) !== 'validation' ? errorMessage(error) : undefined)
+const savedSessionOf = (error: unknown) =>
+  typeof error === 'object' && error !== null && 'sessionId' in error && typeof error.sessionId === 'number' ? error.sessionId : undefined
+
+/**
+ * The Write chat. Task: the learner wants to practice one grammar topic by translating a sentence and see how
+ * close they are to 90 points. Regions: header, conversation (focal point), composer (the one primary action).
+ */
+export function WritePage({
+  sessionId,
+  onOpenSession,
+  onClearSession,
+}: {
+  sessionId?: number
+  onOpenSession: (id: number) => void
+  onClearSession: () => void
+}) {
+  const conversation = useConversation(sessionId)
+  const start = useStartPractice()
+  const newSentence = useNewSentence()
+  const submit = useSubmitAttempt()
+  const [grammar, setGrammar] = useState('')
+  const [answer, setAnswer] = useState('')
+  const [changing, setChanging] = useState(false)
+
+  const working = start.isPending || newSentence.isPending || submit.isPending
+
+  function open(opened: ConversationData) {
+    setChanging(false)
+    setGrammar('')
+    start.reset()
+    onOpenSession(opened.id)
+  }
+
+  function startOrRetry() {
+    // The API saved the grammar before the model failed: ask for the sentence again, do not save the grammar twice.
+    const saved = savedSessionOf(start.error)
+    if (saved !== undefined) newSentence.mutate(saved, { onSuccess: open })
+    else start.mutate(grammar, { onSuccess: open })
+  }
+
+  return (
+    <section className="flex max-w-2xl flex-col gap-6">
+      <header className="flex flex-col gap-2">
+        <h1 className="text-[28px] leading-tight font-bold text-heading">{messages.title}</h1>
+        <p className="text-muted">{messages.subtitle}</p>
+      </header>
+      {working && <Message tone="info" text={messages.waiting} />}
+      {renderBody()}
+    </section>
+  )
+
+  function renderBody() {
+    if (conversation.isPending) return <WriteSkeleton />
+
+    if (conversation.isError) {
+      if (errorKind(conversation.error) === 'not-found' && sessionId !== undefined)
+        return (
+          <div className="flex flex-col items-start gap-4 rounded-2xl border border-border bg-surface p-6">
+            <h2 className="text-xl leading-snug font-bold text-heading">{messages.notFoundTitle}</h2>
+            <p className="text-text">{messages.notFoundBody}</p>
+            <button type="button" onClick={onClearSession} className={primaryButton}>
+              {messages.startNew}
+            </button>
+          </div>
+        )
+      return (
+        <div className="flex flex-col items-start gap-4">
+          <Message text={errorMessage(conversation.error)} />
+          <button type="button" onClick={() => conversation.refetch()} className={primaryButton}>
+            {messages.tryAgain}
+          </button>
+        </div>
+      )
+    }
+
+    const data = conversation.data
+    if (data === null || changing) {
+      const failure = failureOf(start.error) ?? failureOf(newSentence.error)
+      return (
+        <>
+          {data === null && <WriteEmptyState />}
+          {failure && <Message text={failure} />}
+          <Composer
+            label={messages.grammarLabel}
+            hint={messages.grammarHint}
+            value={grammar}
+            onChange={setGrammar}
+            fieldError={fieldErrorOf(start.error)}
+            primaryLabel={failure ? messages.tryAgain : messages.start}
+            pending={working}
+            pendingLabel={messages.working}
+            onSubmit={startOrRetry}
+            secondary={
+              data !== null && (
+                <button type="button" onClick={() => setChanging(false)} className={secondaryButton}>
+                  {messages.backToPractice}
+                </button>
+              )
+            }
+          />
+        </>
+      )
+    }
+
+    const sentence = currentSentence(data)
+    const changeGrammar = (
+      <button type="button" onClick={() => setChanging(true)} disabled={working} className={secondaryButton}>
+        {messages.changeGrammar}
+      </button>
+    )
+    const failure = failureOf(newSentence.error) ?? failureOf(submit.error)
+
+    if (!sentence || sentence.passed) {
+      const best = sentence?.attempts.at(-1)
+      return (
+        <>
+          <Conversation conversation={data} />
+          {sentence?.passed && best && (
+            <p role="status" className="flex items-start gap-2 rounded-xl border border-success bg-success-bg px-4 py-3 text-success-text">
+              <Check size={20} aria-hidden="true" className="mt-0.5 shrink-0" />
+              <span>{messages.passedMessage(best.score)}</span>
+            </p>
+          )}
+          {failure && <Message text={failure} />}
+          <Composer
+            value=""
+            onChange={() => {}}
+            primaryLabel={failure ? messages.tryAgain : sentence ? messages.another : messages.getSentence}
+            pending={working}
+            pendingLabel={messages.working}
+            onSubmit={() => newSentence.mutate(data.id)}
+            secondary={changeGrammar}
+          />
+        </>
+      )
+    }
+
+    return (
+      <>
+        <Conversation conversation={data} />
+        {failure && <Message text={failure} />}
+        <Composer
+          label={messages.answerLabel}
+          hint={messages.answerHint}
+          multiline
+          value={answer}
+          onChange={setAnswer}
+          fieldError={fieldErrorOf(submit.error)}
+          primaryLabel={failure ? messages.tryAgain : messages.check}
+          pending={working}
+          pendingLabel={messages.working}
+          onSubmit={() => submit.mutate({ sentenceId: sentence.id, answer }, { onSuccess: () => setAnswer('') })}
+          secondary={changeGrammar}
+          focusKey={sentence.attempts.length}
+        />
+      </>
+    )
+  }
+}

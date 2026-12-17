@@ -1,0 +1,48 @@
+import { fail, ok, type Result } from './result'
+import { validationError, type WritingError } from './errors'
+
+export const PASS_SCORE = 90
+export const MAX_GRAMMAR = 200
+export const MAX_ANSWER = 500
+
+export interface Attempt {
+  id: number
+  answer: string
+  score: number
+  feedback: string
+  passed: boolean
+}
+
+export interface Sentence {
+  id: number
+  text: string
+  passed: boolean
+  attempts: Attempt[]
+}
+
+export interface Conversation {
+  id: number
+  grammar: string
+  sentences: Sentence[]
+}
+
+export const isPassed = (attempt: Pick<Attempt, 'score'>): boolean => attempt.score >= PASS_SCORE
+
+/** Points still missing to pass; 0 once the pass mark is reached. */
+export const pointsToPass = (score: number): number => Math.max(0, PASS_SCORE - score)
+
+/** The sentence the learner is working on: the newest one. */
+export const currentSentence = (conversation: Conversation): Sentence | undefined => conversation.sentences.at(-1)
+
+function validateText(text: string, max: number, empty: string, long: string): Result<string, WritingError> {
+  const value = text.trim()
+  if (value === '') return fail(validationError(empty))
+  if (value.length > max) return fail(validationError(long))
+  return ok(value)
+}
+
+export const validateGrammar = (text: string) =>
+  validateText(text, MAX_GRAMMAR, 'Write the grammar you want to practice.', `Use at most ${MAX_GRAMMAR} characters.`)
+
+export const validateAnswer = (text: string) =>
+  validateText(text, MAX_ANSWER, 'Write your English translation.', `Use at most ${MAX_ANSWER} characters.`)

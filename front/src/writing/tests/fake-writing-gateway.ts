@@ -1,0 +1,86 @@
+import { vi } from 'vitest'
+import { GetConversation } from '../application/get-conversation'
+import { GetLatestConversation } from '../application/get-latest-conversation'
+import { NewSentence } from '../application/new-sentence'
+import { StartPractice } from '../application/start-practice'
+import { SubmitAttempt } from '../application/submit-attempt'
+import { writingError } from '../domain/errors'
+import type { Attempt, Conversation } from '../domain/writing'
+import type { WritingUseCases } from '../ports/inbound/use-cases'
+import type { WritingGateway } from '../ports/outbound/writing-gateway'
+
+/** An in-memory server: the real use cases run against it, so the UI tests cover validation and flow. */
+export function createFakeWriting(options: { saved?: Conversation[]; scores?: number[] } = {}) {
+  const sessions: Conversation[] = structuredClone(options.saved ?? [])
+  const scores = [...(options.scores ?? [62])]
+  let nextId = 100
+  const failures: Record<string, unknown[]> = {}
+  const gates: Record<string, Promise<void>> = {}
+
+  async function enter(method: string) {
+    await gates[method]
+    const failure = failures[method]?.shift()
+    if (failure) throw failure
+  }
+  const find = (id: number) => {
+    const found = sessions.find((s) => s.id === id)
+    if (!found) throw writingError('not-found')
+    return found
+  }
+  const copy = (c: Conversation) => structuredClone(c)
+  const sentenceFor = (session: Conversation) => ({ id: nextId++, text: `Frase ${session.sentences.length + 1}`, passed: false, attempts: [] as Attempt[] })
+
+  const gateway: WritingGateway = {
+    startPractice: vi.fn(async (grammar: string) => {
+      const session: Conversation = { id: nextId++, grammar, sentences: [] }
+      sessions.push(session)
+      await enter('startPractice')
+      session.sentences.push(sentenceFor(session))
+      return copy(session)
+    }),
+    newSentence: vi.fn(async (id: number) => {
+      await enter('newSentence')
+      const session = find(id)
+      session.sentences.push(sentenceFor(session))
+      return copy(session)
+    }),
+    submitAttempt: vi.fn(async (sentenceId: number, answer: string) => {
+      await enter('submitAttempt')
+      const sentence = sessions.flatMap((s) => s.sentences).find((s) => s.id === sentenceId)!
+      const score = scores.length > 1 ? scores.shift()! : scores[0]
+      const attempt: Attempt = { id: nextId++, answer, score, feedback: `Feedback for "${answer}"`, passed: score >= 90 }
+      sentence.attempts.push(attempt)
+      sentence.passed = sentence.attempts.some((a) => a.passed)
+      return { ...attempt }
+    }),
+    getConversation: vi.fn(async (id: number) => {
+      await enter('getConversation')
+      return copy(find(id))
+    }),
+    getLatestConversation: vi.fn(async () => {
+      await enter('getLatestConversation')
+      return sessions.length ? copy(sessions.at(-1)!) : null
+    }),
+  }
+  const useCases: WritingUseCases = {
+    startPractice: new StartPractice(gateway),
+    newSentence: new NewSentence(gateway),
+    submitAttempt: new SubmitAttempt(gateway),
+    getConversation: new GetConversation(gateway),
+    getLatestConversation: new GetLatestConversation(gateway),
+  }
+  return {
+    gateway,
+    useCases,
+    /** The next call of `method` rejects with `error`. */
+    failNext(method: keyof WritingGateway, error: unknown) {
+      ;(failures[method] ??= []).push(error)
+    },
+    /** Calls of `method` wait until the returned function is called. */
+    hold(method: keyof WritingGateway) {
+      let release = () => {}
+      gates[method] = new Promise<void>((resolve) => (release = resolve))
+      return release
+    },
+  }
+}

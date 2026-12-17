@@ -7,3 +7,16 @@ export function validateListeningSearch(search: Record<string, unknown>): Listen
   const audio = typeof search.audio === 'number' ? String(search.audio) : search.audio
   return typeof audio === 'string' && audio !== '' ? { audio } : {}
 }
+
+export interface WriteSearch {
+  session?: number
+}
+
+/**
+ * Typed search params of /write: only a positive whole number is kept. An invalid value is set to `undefined`
+ * (not left out), because the router merges the raw parent search into the validated one.
+ */
+export function validateWriteSearch(search: Record<string, unknown>): WriteSearch {
+  const session = typeof search.session === 'string' ? Number(search.session) : search.session
+  return { session: typeof session === 'number' && Number.isInteger(session) && session > 0 ? session : undefined }
+}

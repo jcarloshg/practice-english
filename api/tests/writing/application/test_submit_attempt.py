@@ -1,0 +1,81 @@
+import pytest
+
+from src.writing.application.start_practice import StartPractice
+from src.writing.application.submit_attempt import SubmitAttempt
+from src.writing.domain.errors import InvalidAnswer, InvalidModelReply, ModelTimeout, ModelUnavailable, SentenceNotFound
+from src.writing.ports.writing_model import Evaluation
+from tests.writing.fakes import FakeWritingModel, InMemoryPracticeRepository
+
+
+def started(evaluations):
+    repo = InMemoryPracticeRepository()
+    model = FakeWritingModel(evaluations=evaluations)
+    StartPractice(repo, model).execute("present perfect")
+    return repo, model
+
+
+def test_submit_saves_answer_score_and_feedback_and_returns_not_passed():
+    repo, model = started([Evaluation(72, "Almost.")])
+
+    attempt = SubmitAttempt(repo, model).execute(1, " I have lived here ")
+
+    assert (attempt.answer, attempt.score, attempt.feedback, attempt.passed) == ("I have lived here", 72, "Almost.", False)
+    assert repo.attempts == [attempt]
+    assert model.evaluate_calls == [("present perfect", "Yo he vivido aquí.", "I have lived here")]
+
+
+def test_submit_with_score_95_is_passed():
+    repo, model = started([Evaluation(95, "Great.")])
+
+    assert SubmitAttempt(repo, model).execute(1, "I have lived here").passed is True
+
+
+def test_submit_retries_once_on_an_invalid_reply_then_succeeds():
+    repo, model = started([InvalidModelReply(), Evaluation(80, "ok")])
+
+    attempt = SubmitAttempt(repo, model).execute(1, "answer")
+
+    assert attempt.score == 80 and len(model.evaluate_calls) == 2
+
+
+def test_two_invalid_replies_save_nothing():
+    repo, model = started([InvalidModelReply(), InvalidModelReply()])
+
+    with pytest.raises(InvalidModelReply):
+        SubmitAttempt(repo, model).execute(1, "answer")
+
+    assert repo.attempts == []
+
+
+@pytest.mark.parametrize("error", [ModelTimeout(), ModelUnavailable()])
+def test_submit_does_not_retry_on_timeout_or_unavailable(error):
+    repo, model = started([error])
+
+    with pytest.raises(type(error)):
+        SubmitAttempt(repo, model).execute(1, "answer")
+
+    assert len(model.evaluate_calls) == 1 and repo.attempts == []
+
+
+@pytest.mark.parametrize("bad", [Evaluation(150, "x"), Evaluation(None, "x"), Evaluation(50, ""), Evaluation(7.5, "x")])
+def test_submit_treats_an_out_of_range_or_incomplete_evaluation_as_an_invalid_reply(bad):
+    repo, model = started([bad])
+
+    with pytest.raises(InvalidModelReply):
+        SubmitAttempt(repo, model).execute(1, "answer")
+
+    assert len(model.evaluate_calls) == 2 and repo.attempts == []
+
+
+def test_submit_for_an_unknown_sentence_raises():
+    with pytest.raises(SentenceNotFound):
+        SubmitAttempt(InMemoryPracticeRepository(), FakeWritingModel()).execute(5, "answer")
+
+
+def test_submit_rejects_an_invalid_answer_before_any_model_call():
+    repo, model = started([Evaluation(50, "x")])
+
+    with pytest.raises(InvalidAnswer):
+        SubmitAttempt(repo, model).execute(1, "")
+
+    assert model.evaluate_calls == []

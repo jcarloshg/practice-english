@@ -3,10 +3,11 @@ import App from '../App'
 import { ManageAudiosPage } from '../audio-management/adapters/ui/ManageAudiosPage'
 import { ListeningPage } from '../audio-practice/adapters/ui/ListeningPage'
 import { HomePage } from '../home/adapters/ui/HomePage'
+import { WritePage } from '../writing/adapters/ui/WritePage'
 import { skills } from '../skills'
 import { NotFound } from './NotFound'
 import { RouteError } from './RouteError'
-import { validateListeningSearch } from './search-schemas'
+import { validateListeningSearch, validateWriteSearch } from './search-schemas'
 import { SkillPage } from './SkillPage'
 
 const rootRoute = createRootRoute({ component: App })
@@ -37,7 +38,24 @@ const listeningRoute = createRoute({
 })
 const manageAudiosRoute = createRoute({ getParentRoute: () => rootRoute, path: '/manage-audios', component: ManageAudiosPage })
 
-const placeholderPaths = ['/write', '/read', '/speak'] as const
+const writeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/write',
+  validateSearch: validateWriteSearch,
+  component: function WriteRoute() {
+    const { session } = writeRoute.useSearch()
+    const navigate = writeRoute.useNavigate()
+    return (
+      <WritePage
+        sessionId={session}
+        onOpenSession={(id) => navigate({ search: { session: id } })}
+        onClearSession={() => navigate({ search: {} })}
+      />
+    )
+  },
+})
+
+const placeholderPaths = ['/read', '/speak'] as const
 const placeholderRoutes = placeholderPaths.map((path) =>
   createRoute({
     getParentRoute: () => rootRoute,
@@ -46,7 +64,7 @@ const placeholderRoutes = placeholderPaths.map((path) =>
   }),
 )
 
-const routeTree = rootRoute.addChildren([indexRoute, talkRoute, homeRoute, listeningRoute, manageAudiosRoute, ...placeholderRoutes])
+const routeTree = rootRoute.addChildren([indexRoute, talkRoute, homeRoute, listeningRoute, manageAudiosRoute, writeRoute, ...placeholderRoutes])
 
 /** Builds the router. Only the composition root (and tests) call it; pass a memory history to test. */
 export function createAppRouter(history?: RouterHistory) {

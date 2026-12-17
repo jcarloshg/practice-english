@@ -48,7 +48,7 @@ test('query keys come from the key factories, never inline (TS-020)', () => {
 test('no page fetches inside useEffect (TS-001)', () => {
   const pages = all.filter(({ path }) => /adapters\/ui\/.*\.tsx$/.test(path))
   const offenders = pages
-    .filter(({ text }) => /\.(list|getTopWords|listAudiosByWord|listAudios|getAudio|loadWaveform)\.execute\(/.test(text))
+    .filter(({ text }) => /\.(list|getTopWords|listAudiosByWord|listAudios|getAudio|loadWaveform|getConversation|getLatestConversation)\.execute\(/.test(text))
     .map(({ path }) => path)
   expect(offenders).toEqual([])
 })

@@ -11,9 +11,15 @@ import { createAppRouter } from './router/routes'
 import { ThemeProvider } from './theme/adapters/ui/ThemeProvider'
 import { createTheme } from './theme/composition'
 import { UseCasesProvider } from './use-cases-context'
+import { createWriting } from './writing/composition'
 
 // Composition root: the only place that creates the use cases, the query client and the router.
-const useCases = { home: createHome(), audioPractice: createAudioPractice(), audioManagement: createAudioManagement() }
+const useCases = {
+  home: createHome(),
+  audioPractice: createAudioPractice(),
+  audioManagement: createAudioManagement(),
+  writing: createWriting(),
+}
 const theme = createTheme()
 const queryClient = createQueryClient()
 const router = createAppRouter()

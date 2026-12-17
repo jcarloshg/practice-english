@@ -1,0 +1,37 @@
+from collections.abc import Callable
+from typing import TypeVar
+
+from ..domain.errors import InvalidFeedback, InvalidModelReply, InvalidScore, InvalidSentence
+from ..domain.values import Feedback, Score, SentenceText
+from ..ports.writing_model import Evaluation, WritingModel
+
+T = TypeVar("T")
+
+
+def with_one_retry(call: Callable[[], T]) -> T:
+    """Small models sometimes answer badly: ask once more. Unavailable and timeout are not retried."""
+    try:
+        return call()
+    except InvalidModelReply:
+        return call()
+
+
+def ask_for_sentence(model: WritingModel, grammar: str) -> SentenceText:
+    def call() -> SentenceText:
+        try:
+            return SentenceText(model.generate_sentence(grammar))  # type: ignore[arg-type]
+        except InvalidSentence as error:
+            raise InvalidModelReply(str(error)) from error
+
+    return with_one_retry(call)
+
+
+def ask_for_evaluation(model: WritingModel, grammar: str, sentence: str, answer: str) -> tuple[Score, Feedback]:
+    def call() -> tuple[Score, Feedback]:
+        evaluation: Evaluation = model.evaluate(grammar, sentence, answer)
+        try:
+            return Score(evaluation.score), Feedback(evaluation.feedback)  # type: ignore[arg-type]
+        except (InvalidScore, InvalidFeedback) as error:
+            raise InvalidModelReply(str(error)) from error
+
+    return with_one_retry(call)

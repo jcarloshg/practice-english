@@ -1,0 +1,16 @@
+from dataclasses import dataclass
+from typing import Protocol
+
+
+@dataclass(frozen=True)
+class Evaluation:
+    """What the model says about an answer. Not yet validated: the use case builds Score and Feedback from it."""
+
+    score: object
+    feedback: object
+
+
+class WritingModel(Protocol):
+    def generate_sentence(self, grammar: str) -> object: ...
+
+    def evaluate(self, grammar: str, sentence: str, answer: str) -> Evaluation: ...

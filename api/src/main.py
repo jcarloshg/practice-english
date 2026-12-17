@@ -21,12 +21,21 @@ from .audios.application.register_word_click import RegisterWordClick
 from .audios.application.sync_audios import SyncAudios
 from .audios.application.update_audio import UpdateAudio
 from .config import Config, load_config
+from .writing.adapters.http.writing_router import create_writing_router
+from .writing.adapters.ollama_writing_model import OllamaWritingModel
+from .writing.adapters.sqlite_practice_repository import SqlitePracticeRepository
+from .writing.application.get_conversation import GetConversation
+from .writing.application.get_latest_conversation import GetLatestConversation
+from .writing.application.new_sentence import NewSentence
+from .writing.application.start_practice import StartPractice
+from .writing.application.submit_attempt import SubmitAttempt
+from .writing.ports.writing_model import WritingModel
 
 logger = logging.getLogger(__name__)
 FRONTEND_ORIGIN = "http://localhost:5173"
 
 
-def create_app(config: Config | None = None) -> FastAPI:
+def create_app(config: Config | None = None, writing_model: WritingModel | None = None) -> FastAPI:
     config = config or load_config()
     repository = SqliteAudioRepository(config.db_path)
     folder = FileSystemAudioFolder(config.audios_dir)
@@ -49,5 +58,16 @@ def create_app(config: Config | None = None) -> FastAPI:
         create_words_router(RegisterWordClick(repository, word_clicks), ListWordClicks(repository, word_clicks))
     )
     app.include_router(create_top_words_router(GetTopWords(word_clicks), ListAudiosByWord(repository)))
+    practice = SqlitePracticeRepository(config.db_path)
+    model = writing_model or OllamaWritingModel(config.ollama_url, config.ollama_model, config.ollama_timeout_seconds)
+    app.include_router(
+        create_writing_router(
+            StartPractice(practice, model),
+            NewSentence(practice, model),
+            SubmitAttempt(practice, model),
+            GetConversation(practice),
+            GetLatestConversation(practice),
+        )
+    )
     return app
 

@@ -90,9 +90,9 @@ test('puts the skip link first and points it at the main region', async () => {
 
 test('explains that a placeholder skill is not available and offers a next step', async () => {
   // Arrange / Act
-  await renderAt('/write')
+  await renderAt('/read')
   // Assert
-  expect(screen.getByRole('heading', { name: 'Write', level: 1 })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Read', level: 1 })).toBeTruthy()
   expect(screen.getByText(/not available yet/)).toBeTruthy()
   expect(screen.getByRole('link', { name: 'Go to Listening' })).toBeTruthy()
 })
