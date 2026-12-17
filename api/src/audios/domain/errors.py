@@ -4,3 +4,11 @@ class InvalidRelativePath(ValueError):
 
 class AudioNotFound(Exception):
     pass
+
+
+class InvalidWord(ValueError):
+    pass
+
+
+class WordNotInScript(Exception):
+    pass

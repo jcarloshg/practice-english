@@ -5,9 +5,13 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .audios.adapters.file_system_audio_folder import FileSystemAudioFolder
 from .audios.adapters.http.router import create_router
+from .audios.adapters.http.words_router import create_words_router
 from .audios.adapters.sqlite_audio_repository import SqliteAudioRepository
+from .audios.adapters.sqlite_word_click_repository import SqliteWordClickRepository
 from .audios.application.get_audio import GetAudio
 from .audios.application.list_audios import ListAudios
+from .audios.application.list_word_clicks import ListWordClicks
+from .audios.application.register_word_click import RegisterWordClick
 from .audios.application.sync_audios import SyncAudios
 from .config import Config, load_config
 
@@ -25,8 +29,12 @@ def create_app(config: Config | None = None) -> FastAPI:
 
     app = FastAPI(title="Practice English API")
     app.add_middleware(
-        CORSMiddleware, allow_origins=[FRONTEND_ORIGIN], allow_methods=["GET"], allow_headers=["*"]
+        CORSMiddleware, allow_origins=[FRONTEND_ORIGIN], allow_methods=["GET", "POST"], allow_headers=["*"]
     )
     app.include_router(create_router(ListAudios(repository), GetAudio(repository), config.audios_dir))
+    word_clicks = SqliteWordClickRepository(config.db_path)
+    app.include_router(
+        create_words_router(RegisterWordClick(repository, word_clicks), ListWordClicks(repository, word_clicks))
+    )
     return app
 
