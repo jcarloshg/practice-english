@@ -6,11 +6,11 @@ import { expect, test } from 'vitest'
 const css = readFileSync('src/index.css', 'utf8')
 
 function tokens(block: string): Record<string, string> {
-  return Object.fromEntries([...block.matchAll(/--color-([\w-]+):\s*(#[0-9a-f]{6});/gi)].map((m) => [m[1], m[2]]))
+  return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/gi)].map((m) => [m[1], m[2]]))
 }
 
-const light = tokens(css.slice(css.indexOf('@theme'), css.indexOf('.dark {')))
-const dark = { ...light, ...tokens(css.slice(css.indexOf('.dark {'), css.indexOf('body {')))}
+const light = tokens(css.slice(css.indexOf(':root {'), css.indexOf('.dark {')))
+const dark = { ...light, ...tokens(css.slice(css.indexOf('.dark {'), css.indexOf('@theme')))}
 
 function luminance(hex: string) {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -26,20 +26,22 @@ function ratio(a: string, b: string) {
 }
 
 const textPairs = [
-  ['ink', 'page'],
-  ['ink', 'surface'],
-  ['ink', 'muted'],
-  ['ink-muted', 'page'],
-  ['ink-muted', 'surface'],
-  ['on-accent', 'accent'],
-  ['danger-ink', 'danger-bg'],
-  ['info-ink', 'info-bg'],
-  ['accent', 'surface'],
+  ['text', 'bg'],
+  ['text', 'surface'],
+  ['heading', 'bg'],
+  ['heading', 'surface'],
+  ['muted', 'bg'],
+  ['muted', 'surface'],
+  ['onprimary', 'primary'],
+  ['primary-text', 'tint-primary'],
+  ['text', 'tint-info'],
+  ['warn-text', 'tint-warn'],
+  ['success-text', 'success-bg'],
+  ['error-text', 'error-bg'],
 ]
 const componentPairs = [
-  ['edge', 'page'],
-  ['edge', 'surface'],
-  ['accent', 'page'],
+  ['primary', 'bg'],
+  ['primary', 'surface'],
 ]
 
 for (const [name, theme] of [['light', light], ['dark', dark]] as const) {

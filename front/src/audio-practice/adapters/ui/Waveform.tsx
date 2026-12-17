@@ -22,7 +22,7 @@ export function Waveform({ status, peaks, duration, start, end, onRangeChange }:
   const drag = useRef<Drag>(undefined)
   const selection = selectionFromValues(start, end, duration)
 
-  if (status === 'loading') return <p className="text-ink-muted">Loading waveform…</p>
+  if (status === 'loading') return <p className="text-muted">Loading waveform…</p>
   if (status === 'error') return null // the page shows the error message
 
   const timeAt = (clientX: number) => {
@@ -65,13 +65,13 @@ export function Waveform({ status, peaks, duration, start, end, onRangeChange }:
       <div
         ref={area}
         data-testid="waveform-area"
-        className="relative h-24 touch-none rounded-lg border border-edge bg-surface select-none"
+        className="relative h-24 touch-none rounded-2xl border border-border bg-surface select-none"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={() => (drag.current = undefined)}
         onPointerCancel={() => (drag.current = undefined)}
       >
-        <svg aria-hidden="true" viewBox={`0 0 1 ${BAR_AREA}`} preserveAspectRatio="none" className="h-full w-full text-ink-muted">
+        <svg aria-hidden="true" viewBox={`0 0 1 ${BAR_AREA}`} preserveAspectRatio="none" className="h-full w-full text-muted">
           {peaks.map((peak, i) => {
             const height = Math.max(2, peak * BAR_AREA)
             return <rect key={i} x={i * barWidth} y={(BAR_AREA - height) / 2} width={barWidth * 0.7} height={height} fill="currentColor" />
@@ -81,7 +81,7 @@ export function Waveform({ status, peaks, duration, start, end, onRangeChange }:
           <>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 bg-accent/25"
+              className="pointer-events-none absolute inset-y-0 bg-primary/25"
               style={{ left: percent(selection.start, duration), width: percent(selection.end - selection.start, duration) }}
             />
             {(['start', 'end'] as const).map((handle) => (
@@ -100,15 +100,15 @@ export function Waveform({ status, peaks, duration, start, end, onRangeChange }:
                 className="absolute inset-y-0 flex w-5 -translate-x-1/2 cursor-ew-resize justify-center"
                 style={{ left: percent(selection[handle], duration) }}
               >
-                <span className="h-full w-1 rounded bg-accent" />
-                <span className="absolute top-1/2 h-6 w-3 -translate-y-1/2 rounded border-2 border-surface bg-accent" />
+                <span className="h-full w-1 rounded bg-primary" />
+                <span className="absolute top-1/2 h-6 w-3 -translate-y-1/2 rounded border-2 border-surface bg-primary" />
               </div>
             ))}
           </>
         )}
       </div>
       <div className="flex items-center justify-between gap-2 text-sm">
-        <p className="text-ink-muted">
+        <p className="text-muted">
           {selection
             ? `Selected: ${formatTime(selection.start)} – ${formatTime(selection.end)}`
             : 'Drag on the waveform to select a range. No range plays the whole audio.'}
@@ -117,7 +117,7 @@ export function Waveform({ status, peaks, duration, start, end, onRangeChange }:
           <button
             type="button"
             onClick={() => onRangeChange(undefined)}
-            className="min-h-11 rounded-lg border border-edge px-3 font-medium hover:bg-muted"
+            className="min-h-11 rounded-xl border border-border px-3 font-medium hover:bg-bg"
           >
             Clear range
           </button>

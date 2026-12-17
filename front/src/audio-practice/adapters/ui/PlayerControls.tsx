@@ -25,7 +25,7 @@ export function PlayerControls({
         type="button"
         onClick={onPlay}
         disabled={disabled || running}
-        className="min-h-11 rounded-lg bg-accent px-6 font-semibold text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+        className="min-h-11 rounded-xl bg-primary px-6 font-semibold text-onprimary disabled:cursor-not-allowed disabled:opacity-50"
       >
         Play
       </button>
@@ -33,12 +33,12 @@ export function PlayerControls({
         type="button"
         onClick={onPause}
         disabled={!running}
-        className="min-h-11 rounded-lg border border-edge bg-surface px-6 font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-50"
+        className="min-h-11 rounded-xl border border-border bg-surface px-6 font-semibold text-text disabled:cursor-not-allowed disabled:opacity-50"
       >
         Pause
       </button>
-      <p role="status" className="text-sm text-ink-muted">
-        Status: <span className="font-semibold text-ink">{labels[state] ?? state}</span>
+      <p role="status" className="text-sm text-muted">
+        Status: <span className="font-semibold text-text">{labels[state] ?? state}</span>
       </p>
     </div>
   )

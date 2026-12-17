@@ -11,46 +11,48 @@ const skills = [
 ]
 
 function SkillPage({ title }: { title: string }) {
-  return <h1 className="text-3xl font-bold text-ink">{title}</h1>
+  return <h1 className="text-[28px] font-bold text-heading">{title}</h1>
 }
 
 export default function App({ audioPractice }: { audioPractice: AudioPracticeUseCases }) {
   return (
-    <div className="min-h-screen bg-page text-ink">
-      <header className="border-b border-edge bg-surface">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 p-4">
-          <span className="text-lg font-bold">Practice English</span>
+    <div className="flex min-h-screen flex-col bg-bg text-text md:flex-row">
+      <aside className="flex flex-col gap-6 border-b border-border bg-surface p-4 md:w-60 md:shrink-0 md:border-r md:border-b-0 md:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-lg font-bold text-primary-text">Practice English</span>
           <ThemeToggle />
-          <nav aria-label="Skills" className="w-full sm:order-none sm:w-auto sm:flex-1 sm:px-6">
-            <ul className="flex flex-wrap gap-2">
-              {skills.map(({ path, label }) => (
-                <li key={path}>
-                  <NavLink
-                    to={path}
-                    className={({ isActive }) =>
-                      `inline-flex min-h-11 items-center rounded-lg px-4 font-medium ${
-                        isActive ? 'bg-accent text-on-accent' : 'text-ink-muted hover:bg-muted'
-                      }`
-                    }
-                  >
-                    {label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
         </div>
-      </header>
-      <main className="mx-auto max-w-3xl p-4 sm:p-6">
-        <Routes>
-          <Route path="/" element={<Navigate to="/listening" replace />} />
-          <Route path="/listening" element={<ListeningPage useCases={audioPractice} />} />
-          {skills
-            .filter(({ path }) => path !== '/listening')
-            .map(({ path, label }) => (
-              <Route key={path} path={path} element={<SkillPage title={label} />} />
+        <nav aria-label="Skills">
+          <ul className="flex flex-wrap gap-2 md:flex-col">
+            {skills.map(({ path, label }) => (
+              <li key={path}>
+                <NavLink
+                  to={path}
+                  className={({ isActive }) =>
+                    `inline-flex min-h-11 w-full items-center rounded-xl px-4 font-medium ${
+                      isActive ? 'bg-tint-primary font-semibold text-primary-text' : 'text-text hover:bg-bg'
+                    }`
+                  }
+                >
+                  {label}
+                </NavLink>
+              </li>
             ))}
-        </Routes>
+          </ul>
+        </nav>
+      </aside>
+      <main className="min-w-0 flex-1 p-4 md:p-8">
+        <div className="mx-auto max-w-3xl">
+          <Routes>
+            <Route path="/" element={<Navigate to="/listening" replace />} />
+            <Route path="/listening" element={<ListeningPage useCases={audioPractice} />} />
+            {skills
+              .filter(({ path }) => path !== '/listening')
+              .map(({ path, label }) => (
+                <Route key={path} path={path} element={<SkillPage title={label} />} />
+              ))}
+          </Routes>
+        </div>
       </main>
     </div>
   )

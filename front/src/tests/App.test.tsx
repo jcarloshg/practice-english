@@ -30,11 +30,11 @@ function renderAt(path: string) {
   )
 }
 
-test('has header, navigation, main and the theme toggle', () => {
+test('has sidebar, navigation, main and the theme toggle', () => {
   // Arrange / Act
   renderAt('/listening')
   // Assert
-  expect(screen.getByRole('banner')).toBeTruthy()
+  expect(screen.getByRole('complementary')).toBeTruthy()
   expect(screen.getByRole('navigation', { name: 'Skills' })).toBeTruthy()
   expect(screen.getByRole('main')).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Dark theme' })).toBeTruthy()
@@ -47,4 +47,15 @@ test('keeps the toggle on other pages', () => {
   // Assert
   expect(screen.getByRole('button', { name: 'Dark theme' })).toBeTruthy()
   expect(screen.getByRole('link', { name: 'Talk' }).getAttribute('aria-current')).toBe('page')
+})
+
+test('keeps the navigation and the toggle inside the sidebar', () => {
+  // Arrange
+  renderAt('/listening')
+  // Act
+  const sidebar = screen.getByRole('complementary')
+  // Assert
+  expect(sidebar.contains(screen.getByRole('navigation', { name: 'Skills' }))).toBe(true)
+  expect(sidebar.contains(screen.getByRole('button', { name: 'Dark theme' }))).toBe(true)
+  expect(screen.getAllByRole('link')).toHaveLength(4)
 })

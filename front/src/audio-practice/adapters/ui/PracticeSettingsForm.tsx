@@ -20,20 +20,20 @@ export function PracticeSettingsForm({
   onChange: (values: SettingsValues) => void
 }) {
   return (
-    <fieldset className="rounded-lg border border-edge bg-surface p-4">
-      <legend className="px-2 text-lg font-semibold">Practice settings</legend>
+    <fieldset className="rounded-2xl border border-border bg-surface p-6">
+      <legend className="px-2 text-xl font-bold text-heading">Practice settings</legend>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {fields.map(({ key, label, hint }) => (
-          <label key={key} className="flex flex-col gap-1 text-sm font-medium">
+          <label key={key} className="flex flex-col gap-1 text-sm font-medium text-heading">
             {label}
             <input
               inputMode="decimal"
               value={values[key]}
               onChange={(e) => onChange({ ...values, [key]: e.target.value })}
               aria-describedby={`${key}-hint`}
-              className="min-h-11 rounded-lg border border-edge bg-page px-3 py-2 text-base text-ink"
+              className="min-h-11 rounded-xl border border-border bg-bg px-3 py-2 text-base text-text"
             />
-            <span id={`${key}-hint`} className="text-xs font-normal text-ink-muted">
+            <span id={`${key}-hint`} className="text-xs font-normal text-muted">
               {hint}
             </span>
           </label>

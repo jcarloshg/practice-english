@@ -2,44 +2,87 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Semantic colour tokens. Components use these names (bg-surface, text-ink, ...) so each theme is tuned here only. */
-@theme {
-  --color-page: #f8fafc;
-  --color-surface: #ffffff;
-  --color-muted: #f1f5f9;
-  --color-edge: #64748b;
-  --color-ink: #0f172a;
-  --color-ink-muted: #475569;
-  --color-accent: #4338ca;
-  --color-on-accent: #ffffff;
-  --color-danger-bg: #fef2f2;
-  --color-danger-ink: #b91c1c;
-  --color-info-bg: #e2e8f0;
-  --color-info-ink: #1e293b;
+/* Learnly schema. Light values here, dark values under .dark (the theme feature toggles that class). */
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --text: #334155;
+  --muted: #64748b;
+  --heading: #0f172a;
+  --primary: #166534;
+  --onprimary: #ffffff;
+  --primary-text: #14532d;
+  --primary-btn-text: #14532d;
+  --accent: #f59e0b;
+  --tint-primary: #dcfce7;
+  --tint-info: #e0f2fe;
+  --tint-warn: #ffedd5;
+  --warn-text: #9a3412;
+  --success: #22c55e;
+  --success-bg: #dcfce7;
+  --success-text: #14532d;
+  --error: #ef4444;
+  --error-bg: #fee2e2;
+  --error-text: #7f1d1d;
 }
 
 .dark {
-  --color-page: #0b1120;
-  --color-surface: #111827;
-  --color-muted: #1f2937;
-  --color-edge: #94a3b8;
-  --color-ink: #f1f5f9;
-  --color-ink-muted: #cbd5e1;
-  --color-accent: #818cf8;
-  --color-on-accent: #0f172a;
-  --color-danger-bg: #450a0a;
-  --color-danger-ink: #fecaca;
-  --color-info-bg: #1f2937;
-  --color-info-ink: #e2e8f0;
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --border: #334155;
+  --text: #cbd5e1;
+  --muted: #94a3b8;
+  --heading: #f8fafc;
+  --primary: #4ade80;
+  --onprimary: #052e16;
+  --primary-text: #bbf7d0;
+  --primary-btn-text: #f8fafc;
+  --accent: #fbbf24;
+  --tint-primary: #14532d;
+  --tint-info: #0c4a6e;
+  --tint-warn: #431407;
+  --warn-text: #fdba74;
+  --success-bg: #052e16;
+  --success-text: #bbf7d0;
+  --error-bg: #450a0a;
+  --error-text: #fecaca;
+}
+
+/* Utilities (bg-bg, text-heading, bg-primary, ...) read the variables above, so a theme change needs no rebuild. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-heading: var(--heading);
+  --color-primary: var(--primary);
+  --color-onprimary: var(--onprimary);
+  --color-primary-text: var(--primary-text);
+  --color-primary-btn-text: var(--primary-btn-text);
+  --color-accent: var(--accent);
+  --color-tint-primary: var(--tint-primary);
+  --color-tint-info: var(--tint-info);
+  --color-tint-warn: var(--tint-warn);
+  --color-warn-text: var(--warn-text);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-success-text: var(--success-text);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-error-text: var(--error-text);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 body {
-  background-color: var(--color-page);
-  color: var(--color-ink);
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 3px solid var(--primary);
   outline-offset: 2px;
 }
 
