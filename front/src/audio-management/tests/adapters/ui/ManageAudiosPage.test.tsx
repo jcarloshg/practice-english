@@ -5,6 +5,7 @@ import { fail, ok } from '../../../domain/result'
 import type { AudioManagementUseCases } from '../../../ports/inbound/use-cases'
 import { ManageAudiosPage } from '../../../adapters/ui/ManageAudiosPage'
 import { unavailable } from '../../../domain/errors'
+import { createWrapper } from '../../../../tests/query-test-utils'
 
 afterEach(cleanup)
 
@@ -21,7 +22,12 @@ function setup(overrides: Partial<AudioManagementUseCases> = {}) {
     remove: { execute: vi.fn(async () => ok(undefined)) },
     ...overrides,
   }
-  render(<ManageAudiosPage useCases={useCases} />)
+  const Wrapper = createWrapper({ audioManagement: useCases })
+  render(
+    <Wrapper>
+      <ManageAudiosPage />
+    </Wrapper>,
+  )
   return useCases
 }
 
@@ -35,7 +41,12 @@ test('lists all audios with title and id', async () => {
 test('shows a loading placeholder, then the error with retry', async () => {
   // Arrange
   const execute = vi.fn().mockResolvedValueOnce(fail(unavailable())).mockResolvedValueOnce(ok(audios))
-  render(<ManageAudiosPage useCases={{ list: { execute } } as unknown as AudioManagementUseCases} />)
+  const Wrapper = createWrapper({ audioManagement: { list: { execute } } as unknown as AudioManagementUseCases })
+  render(
+    <Wrapper>
+      <ManageAudiosPage />
+    </Wrapper>,
+  )
   expect(screen.getByRole('status', { name: 'Loading audios' })).toBeTruthy()
   // Act
   fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
@@ -174,4 +185,47 @@ test('closes the modal with Escape and with the close button', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Close' }))
   // Assert
   expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+test('a failed save keeps the form input and shows the error', async () => {
+  // Arrange
+  setup({ update: { execute: vi.fn(async () => fail(unavailable())) } })
+  await screen.findByText('Once 02')
+  fireEvent.click(screen.getByRole('button', { name: 'Edit Once 02' }))
+  fireEvent.change(screen.getByLabelText('Script'), { target: { value: 'Keep me' } })
+  // Act
+  fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+  // Assert
+  expect((await screen.findByRole('alert')).textContent).toContain('Could not reach the audio service')
+  expect((screen.getByLabelText('Script') as HTMLTextAreaElement).value).toBe('Keep me')
+  expect((screen.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement).disabled).toBe(false)
+})
+
+test('the save button is disabled while saving', async () => {
+  // Arrange
+  setup({ update: { execute: vi.fn(() => new Promise<never>(() => {})) } })
+  await screen.findByText('Once 02')
+  fireEvent.click(screen.getByRole('button', { name: 'Edit Once 02' }))
+  // Act
+  fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+  // Assert
+  await waitFor(() => expect((screen.getByRole('button', { name: 'Saving…' }) as HTMLButtonElement).disabled).toBe(true))
+})
+
+test('a failed delete is announced as an error', async () => {
+  // Arrange
+  setup({ remove: { execute: vi.fn(async () => fail(unavailable())) } })
+  await screen.findByText('Once 02')
+  // Act
+  fireEvent.click(screen.getByRole('button', { name: 'Delete Once 02' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
+  // Assert
+  expect((await screen.findByRole('alert')).textContent).toContain('Could not reach')
+})
+
+test('shows an empty state when there are no audios', async () => {
+  // Arrange / Act
+  setup({ list: { execute: vi.fn(async () => ok([])) } })
+  // Assert
+  expect(await screen.findByText(/There are no audios yet/)).toBeTruthy()
 })

@@ -1,18 +1,19 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, test, vi } from 'vitest'
 import { fail, ok } from '../../../domain/result'
 import type { AudioPracticeUseCases } from '../../../ports/inbound/use-cases'
 import { ListeningPage } from '../../../adapters/ui/ListeningPage'
+import { createWrapper } from '../../../../tests/query-test-utils'
 
 afterEach(cleanup)
 
-function renderPage(useCases: AudioPracticeUseCases, path = '/listening') {
+function renderPage(useCases: AudioPracticeUseCases, requestedId?: string) {
+  const Wrapper = createWrapper({ audioPractice: useCases })
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <ListeningPage useCases={useCases} />
-    </MemoryRouter>,
+    <Wrapper>
+      <ListeningPage requestedId={requestedId} />
+    </Wrapper>,
   )
 }
 
@@ -213,7 +214,7 @@ test('requests the audio from the link through its id and selects it', async () 
   const getAudio = { execute: vi.fn(async () => ok(audio)) }
   const selectAudio = { execute: vi.fn(async (a) => ok({ ...a, duration: 30 })) }
   // Act
-  renderPage(fakeUseCases({ getAudio, selectAudio }), '/listening?audio=7')
+  renderPage(fakeUseCases({ getAudio, selectAudio }), '7')
   // Assert
   await waitFor(() => expect(selectAudio.execute).toHaveBeenCalledWith(audio))
   expect(getAudio.execute).toHaveBeenCalledWith('7')
@@ -222,7 +223,7 @@ test('requests the audio from the link through its id and selects it', async () 
 
 test('shows an error when the requested audio does not exist', async () => {
   // Arrange / Act
-  renderPage(fakeUseCases({}), '/listening?audio=99')
+  renderPage(fakeUseCases({}), '99')
   // Assert
   expect((await screen.findByRole('alert')).textContent).toContain('does not exist')
 })

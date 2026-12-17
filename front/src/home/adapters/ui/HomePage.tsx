@@ -1,44 +1,30 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { PlayCircle } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
+import type { UseQueryResult } from '@tanstack/react-query'
 import { Skeleton } from '../../../audio-practice/adapters/ui/Card'
 import { Message } from '../../../audio-practice/adapters/ui/Message'
+import { errorMessage } from '../../../query/error-message'
 import type { HomeAudio, TopWord } from '../../domain/home'
-import type { HomeUseCases } from '../../ports/inbound/use-cases'
+import { useAudiosByWord } from '../query/use-audios-by-word'
+import { useTopWords } from '../query/use-top-words'
 import { SkillCard } from './SkillCard'
 import { retryButton, TopWordsCard, type Load } from './TopWordsCard'
 import { WordHero } from './WordHero'
 
-export function HomePage({ useCases }: { useCases: HomeUseCases }) {
-  const [words, setWords] = useState<Load<TopWord>>({ status: 'loading' })
+/** Maps a query to the page's Load states: pending -> loading, error -> message, data -> ready. */
+function toLoad<T>(query: UseQueryResult<T[]>): Load<T> {
+  if (query.isError) return { status: 'error', message: errorMessage(query.error) }
+  if (query.isPending) return { status: 'loading' }
+  return { status: 'ready', items: query.data }
+}
+
+export function HomePage() {
   const [selected, setSelected] = useState<string>()
-  const [audios, setAudios] = useState<Load<HomeAudio> | undefined>()
-  const latest = useRef<string>(undefined)
-
-  const fetchWords = useCallback(() => {
-    void useCases.getTopWords.execute().then((result) =>
-      setWords(result.ok ? { status: 'ready', items: result.value } : { status: 'error', message: result.error.message }),
-    )
-  }, [useCases])
-
-  function retryWords() {
-    setWords({ status: 'loading' })
-    fetchWords()
-  }
-
-  useEffect(fetchWords, [fetchWords])
-
-  const loadAudios = useCallback(
-    (word: string) => {
-      latest.current = word
-      setAudios({ status: 'loading' })
-      void useCases.listAudiosByWord.execute(word).then((result) => {
-        if (latest.current !== word) return // a later selection won
-        setAudios(result.ok ? { status: 'ready', items: result.value } : { status: 'error', message: result.error.message })
-      })
-    },
-    [useCases],
-  )
+  const wordsQuery = useTopWords()
+  const audiosQuery = useAudiosByWord(selected)
+  const words = toLoad<TopWord>(wordsQuery)
+  const audios = selected ? toLoad<HomeAudio>(audiosQuery) : undefined
 
   const ranked = words.status === 'ready' ? words.items : []
   const hero = ranked.find((item) => item.word === selected) ?? ranked[0]
@@ -46,7 +32,6 @@ export function HomePage({ useCases }: { useCases: HomeUseCases }) {
 
   function select(word: string) {
     setSelected(word)
-    loadAudios(word)
   }
 
   return (
@@ -54,6 +39,9 @@ export function HomePage({ useCases }: { useCases: HomeUseCases }) {
       <header className="flex flex-col gap-2">
         <h1 className="text-[28px] leading-tight font-bold text-heading">Home</h1>
         <p className="max-w-2xl text-text">Pick a word you struggle with, then practice it.</p>
+        <p role="status" className="min-h-6 text-sm text-muted">
+          {wordsQuery.isFetching && !wordsQuery.isPending ? 'Refreshing your words…' : ''}
+        </p>
       </header>
 
       <section aria-label="Your words" className="flex flex-wrap items-start gap-6">
@@ -67,7 +55,7 @@ export function HomePage({ useCases }: { useCases: HomeUseCases }) {
             onPractice={() => select(hero.word)}
           />
         )}
-        <TopWordsCard words={words} selected={selected} onSelect={select} onRetry={retryWords} />
+        <TopWordsCard words={words} selected={selected} onSelect={select} onRetry={() => void wordsQuery.refetch()} />
       </section>
 
       <section aria-labelledby="skills-heading" className="flex flex-col gap-4">
@@ -79,7 +67,7 @@ export function HomePage({ useCases }: { useCases: HomeUseCases }) {
         </div>
         <ul className="grid grid-cols-2 gap-4">
           <SkillCard kind="listening" skill="Listen" description="Hear it in your audios." word={selected} href="/listening">
-            <AudiosWithWord word={selected} audios={audios} onRetry={() => selected && loadAudios(selected)} />
+            <AudiosWithWord word={selected} audios={audios} onRetry={() => void audiosQuery.refetch()} />
           </SkillCard>
           <SkillCard kind="write" skill="Write" description="Write sentences with it." word={selected} />
           <SkillCard kind="read" skill="Read" description="Read short texts with it." word={selected} />
@@ -114,7 +102,8 @@ function AudiosWithWord({ word, audios, onRetry }: { word?: string; audios?: Loa
       {audios.items.map((audio) => (
         <li key={audio.id}>
           <Link
-            to={`/listening?audio=${encodeURIComponent(audio.id)}`}
+            to="/listening"
+            search={{ audio: audio.id }}
             className="flex min-h-12 items-center gap-3 rounded-xl border border-border bg-surface px-4 py-2 font-medium text-text hover:bg-bg active:bg-tint-info"
           >
             <PlayCircle size={24} aria-hidden="true" className="shrink-0 text-primary-text" />

@@ -1,6 +1,6 @@
 import { Clock } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
 import { skills } from '../../../skills'
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
   /** The selected word; without one the card names only the skill. */
   word?: string
   /** A skill that already exists links to its page; without it the card is "coming soon". */
-  href?: string
+  href?: '/listening'
   /** Extra content under the description (the Listen card lists audios). */
   children?: ReactNode
 }

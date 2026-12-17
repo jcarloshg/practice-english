@@ -1,10 +1,14 @@
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Card, Skeleton } from '../../../audio-practice/adapters/ui/Card'
 import { Message } from '../../../audio-practice/adapters/ui/Message'
 import type { ManagedAudio } from '../../domain/managed-audio'
 import { matchesQuery } from '../../domain/managed-audio'
-import type { AudioManagementUseCases } from '../../ports/inbound/use-cases'
+import { errorMessage } from '../../../query/error-message'
+import { useCreateAudio } from '../query/use-create-audio'
+import { useDeleteAudio } from '../query/use-delete-audio'
+import { useManagedAudios } from '../query/use-managed-audios'
+import { useUpdateAudio } from '../query/use-update-audio'
 import { AudioForm } from './AudioForm'
 import { Modal } from './Modal'
 import { PlayAudioButton } from './PlayAudioButton'
@@ -17,62 +21,50 @@ const destructive = 'inline-flex min-h-11 items-center gap-2 rounded-xl border b
 /** Bare icon: no border or background, a 44px target; only the icon color changes on hover. */
 const iconOnly = (color: string) => `inline-flex h-11 w-11 items-center justify-center bg-transparent ${color}`
 
-export function ManageAudiosPage({ useCases }: { useCases: AudioManagementUseCases }) {
-  const [audios, setAudios] = useState<ManagedAudio[]>([])
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
-  const [loadError, setLoadError] = useState<string>()
+export function ManageAudiosPage() {
   const [query, setQuery] = useState('')
   const [editor, setEditor] = useState<Editor>()
-  const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string>()
   const [confirming, setConfirming] = useState<string>()
-  const [notice, setNotice] = useState<string>()
-
-  type Loaded = Awaited<ReturnType<AudioManagementUseCases['list']['execute']>>
-  const show = useCallback((result: Loaded) => {
-    if (result.ok) {
-      setAudios(result.value)
-      setStatus('ready')
-    } else {
-      setLoadError(result.error.message)
-      setStatus('error')
-    }
-  }, [])
-  const load = useCallback(async () => show(await useCases.list.execute()), [show, useCases])
-
-  useEffect(() => {
-    void useCases.list.execute().then(show)
-  }, [show, useCases])
+  const [notice, setNotice] = useState<{ text: string; tone: 'info' | 'error' }>()
+  const list = useManagedAudios()
+  const create = useCreateAudio()
+  const update = useUpdateAudio()
+  const remove = useDeleteAudio()
+  const saving = create.isPending || update.isPending
+  const audios = list.data ?? []
+  const status = list.isError ? 'error' : list.isPending ? 'loading' : 'ready'
+  const loadError = list.isError ? errorMessage(list.error) : undefined
 
   function retry() {
-    setStatus('loading')
-    void load()
+    void list.refetch()
   }
 
   async function save(values: { title: string; script: string; file?: File }) {
     if (!editor) return
-    setSaving(true)
     setFormError(undefined)
-    const result =
-      editor.mode === 'create' && values.file
-        ? await useCases.create.execute({ title: values.title, file: values.file, script: values.script })
-        : editor.mode === 'edit'
-          ? await useCases.update.execute(editor.audio.id, { script: values.script, file: values.file })
-          : undefined
-    setSaving(false)
-    if (!result) return
-    if (!result.ok) return setFormError(result.error.message)
-    setEditor(undefined)
-    setNotice(editor.mode === 'create' ? `Added "${result.value.name}".` : `Saved "${result.value.name}".`)
-    await load()
+    try {
+      if (editor.mode === 'create' && values.file) {
+        const added = await create.mutateAsync({ title: values.title, file: values.file, script: values.script })
+        setNotice({ text: `Added "${added.name}".`, tone: 'info' })
+      } else if (editor.mode === 'edit') {
+        const saved = await update.mutateAsync({ id: editor.audio.id, script: values.script, file: values.file })
+        setNotice({ text: `Saved "${saved.name}".`, tone: 'info' })
+      } else return
+      setEditor(undefined)
+    } catch (error) {
+      setFormError(errorMessage(error))
+    }
   }
 
-  async function remove(audio: ManagedAudio) {
-    const result = await useCases.remove.execute(audio.id)
+  async function removeAudio(audio: ManagedAudio) {
+    try {
+      await remove.mutateAsync(audio.id)
+      setNotice({ text: `Deleted "${audio.name}".`, tone: 'info' })
+    } catch (error) {
+      setNotice({ text: errorMessage(error), tone: 'error' })
+    }
     setConfirming(undefined)
-    if (!result.ok) return setNotice(result.error.message)
-    setNotice(`Deleted "${audio.name}".`)
-    await load()
   }
 
   const visible = audios.filter((audio) => matchesQuery(audio, query))
@@ -94,7 +86,7 @@ export function ManageAudiosPage({ useCases }: { useCases: AudioManagementUseCas
         </button>
       </div>
 
-      <div aria-live="polite">{notice && <Message text={notice} tone="info" />}</div>
+      <div aria-live="polite">{notice && <Message text={notice.text} tone={notice.tone} />}</div>
 
       {editor && (
         <Modal
@@ -167,7 +159,7 @@ export function ManageAudiosPage({ useCases }: { useCases: AudioManagementUseCas
                 {confirming === audio.id ? (
                   <div className="flex flex-wrap items-center gap-2" role="group" aria-label={`Confirm deleting ${audio.name}`}>
                     <span className="text-sm text-text">Delete the audio and its script?</span>
-                    <button type="button" onClick={() => void remove(audio)} className={destructive}>
+                    <button type="button" onClick={() => void removeAudio(audio)} disabled={remove.isPending} className={destructive}>
                       <Trash2 size={20} aria-hidden="true" /> Confirm delete
                     </button>
                     <button type="button" onClick={() => setConfirming(undefined)} className={secondary}>

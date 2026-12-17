@@ -1,25 +1,37 @@
-import { StrictMode } from 'react'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { RouterProvider } from '@tanstack/react-router'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
 import './index.css'
-import App from './App.tsx'
 import { createAudioManagement } from './audio-management/composition'
 import { createAudioPractice } from './audio-practice/composition'
 import { createHome } from './home/composition'
+import { createQueryClient } from './query/create-query-client'
+import { createAppRouter } from './router/routes'
 import { ThemeProvider } from './theme/adapters/ui/ThemeProvider'
 import { createTheme } from './theme/composition'
+import { UseCasesProvider } from './use-cases-context'
 
-const audioPractice = createAudioPractice()
+// Composition root: the only place that creates the use cases, the query client and the router.
+const useCases = { home: createHome(), audioPractice: createAudioPractice(), audioManagement: createAudioManagement() }
 const theme = createTheme()
-const home = createHome()
-const audioManagement = createAudioManagement()
+const queryClient = createQueryClient()
+const router = createAppRouter()
+const Devtools = import.meta.env.DEV ? lazy(() => import('./devtools')) : undefined
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider useCases={theme}>
-      <BrowserRouter>
-        <App audioPractice={audioPractice} home={home} audioManagement={audioManagement} />
-      </BrowserRouter>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <UseCasesProvider useCases={useCases}>
+        <ThemeProvider useCases={theme}>
+          <RouterProvider router={router} />
+        </ThemeProvider>
+      </UseCasesProvider>
+      {Devtools && (
+        <Suspense fallback={null}>
+          <Devtools router={router} />
+        </Suspense>
+      )}
+    </QueryClientProvider>
   </StrictMode>,
 )

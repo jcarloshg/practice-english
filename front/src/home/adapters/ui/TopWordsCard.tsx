@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
 import { Card, Skeleton } from '../../../audio-practice/adapters/ui/Card'
 import { Message } from '../../../audio-practice/adapters/ui/Message'
 import type { TopWord } from '../../domain/home'

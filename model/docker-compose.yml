@@ -1,0 +1,30 @@
+# Local AI model for the Write page. Only Ollama runs here; the API and the front run on the host.
+# Start:  docker compose -f model/docker-compose.yml up -d   (or `docker compose up -d` inside model/)
+name: practice-english-model
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      # Bound to localhost only: the model is not exposed to the network.
+      - "127.0.0.1:11434:11434"
+    volumes:
+      # Downloaded models live in model/data/ (a bind mount, not a Docker volume). It is git-ignored.
+      - ./data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # One-shot job: downloads the model once (model/data/ keeps it), then exits.
+  ollama-pull:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-llama3.2:3b}"]
+    restart: "no"

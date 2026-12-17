@@ -1,9 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import type { Audio } from '../../domain/audio'
 import type { Range } from '../../domain/range'
 import type { SessionState } from '../../domain/practice-session'
-import type { AudioPracticeUseCases } from '../../ports/inbound/use-cases'
+import { errorMessage } from '../../../query/error-message'
+import { useUseCases } from '../../../use-cases-context'
+import { useAudio } from '../query/use-audio'
+import { useAudioList } from '../query/use-audio-list'
+import { useRegisterWordClick } from '../query/use-register-word-click'
+import { useWaveform } from '../query/use-waveform'
 import { Card } from './Card'
 import { AudioList } from './AudioList'
 import { Message } from './Message'
@@ -19,11 +23,8 @@ const emptyMessage = 'Not audios available'
 // TWS and TRA start at 3; the range is empty (whole audio).
 const defaultSettings: SettingsValues = { tws: '3', tra: '3', start: '', end: '' }
 
-export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases }) {
-  const [params] = useSearchParams()
-  const requestedId = params.get('audio')
-  const [audios, setAudios] = useState<Audio[]>([])
-  const [loaded, setLoaded] = useState(false)
+export function ListeningPage({ requestedId }: { requestedId?: string }) {
+  const { audioPractice: useCases } = useUseCases()
   const [selected, setSelected] = useState<Audio>()
   const [values, setValues] = useState(defaultSettings)
   const [state, setState] = useState<SessionState>('idle')
@@ -31,63 +32,45 @@ export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases })
   const [rate, setRate] = useState(DEFAULT_PLAYBACK_RATE)
   // A paused session may only be resumed while audio and settings are unchanged.
   const [changed, setChanged] = useState(false)
-  const [waveform, setWaveform] = useState<{ status: 'loading' | 'ready' | 'error'; peaks: number[] }>({
-    status: 'loading',
-    peaks: [],
-  })
+  const catalog = useAudioList()
+  const requested = useAudio(requestedId)
+  const waveformQuery = useWaveform(selected)
+  const registerWordClick = useRegisterWordClick()
+  const audios = catalog.data ?? []
+  const waveform = {
+    status: waveformQuery.isError ? ('error' as const) : waveformQuery.data ? ('ready' as const) : ('loading' as const),
+    peaks: waveformQuery.data ?? [],
+  }
+  const queryMessage = catalog.isError
+    ? errorMessage(catalog.error)
+    : requested.isError
+      ? errorMessage(requested.error)
+      : waveformQuery.isError
+        ? errorMessage(waveformQuery.error)
+        : undefined
+  const shownMessage = message ?? queryMessage
 
-  useEffect(() => {
-    void useCases.listAudios.execute().then((result) => {
-      if (result.ok) setAudios(result.value)
-      else setMessage(result.error.message)
-      setLoaded(true)
-    })
-    return useCases.onSessionChange(setState)
-  }, [useCases])
+  useEffect(() => useCases.onSessionChange(setState), [useCases])
 
   // Leaving the page turns the audio off.
   useEffect(() => () => useCases.stopPractice.execute(), [useCases])
 
-  // A link such as /listening?audio=3 requests that audio by its id and selects it.
+  // A link such as /listening?audio=3 selects that audio once it arrives.
+  const linked = requested.data
   useEffect(() => {
-    if (!requestedId) return
-    let current = true
-    void useCases.getAudio.execute(requestedId).then((result) => {
-      if (!current) return
-      if (result.ok) void select(result.value)
-      else setMessage(result.error.message)
-    })
-    return () => {
-      current = false
-    }
+    if (linked) void select(linked)
     // select only uses stable use cases and state setters
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [requestedId, useCases])
+  }, [linked])
 
   async function select(audio: Audio) {
     useCases.pausePractice.execute()
     setMessage(undefined)
     setChanged(true)
     const result = await useCases.selectAudio.execute(audio)
-    if (result.ok) {
-      setSelected(result.value)
-      void showWaveform(result.value)
-    } else {
-      setSelected(undefined)
-      setMessage(result.error.message)
-    }
-  }
-
-  // Ignores a late answer when another audio was selected meanwhile.
-  const latest = useRef<string>(undefined)
-  async function showWaveform(audio: Audio) {
-    latest.current = audio.id
-    setWaveform({ status: 'loading', peaks: [] })
-    const result = await useCases.loadWaveform.execute(audio)
-    if (latest.current !== audio.id) return
-    if (result.ok) setWaveform({ status: 'ready', peaks: result.value })
+    if (result.ok) setSelected(result.value)
     else {
-      setWaveform({ status: 'error', peaks: [] })
+      setSelected(undefined)
       setMessage(result.error.message)
     }
   }
@@ -141,13 +124,13 @@ export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases })
           </p>
         </div>
       </header>
-      {message && <Message tone={message === emptyMessage ? 'info' : 'error'} text={message} />}
+      {shownMessage && <Message tone={shownMessage === emptyMessage ? 'info' : 'error'} text={shownMessage} />}
       <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[2fr_minmax(280px,1fr)]">
       {selected ? (
         <ScriptView
           audioId={selected.id}
           script={selected.script ?? ''}
-          registerWordClick={useCases.registerWordClick}
+          registerWordClick={registerWordClick}
         >
           {selected.duration !== undefined && (
             <Waveform
@@ -176,7 +159,7 @@ export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases })
         />
       </Card>
       </div>
-      <AudioList audios={audios} loading={!loaded} selectedId={selected?.id} onSelect={select} />
+      <AudioList audios={audios} loading={catalog.isPending} selectedId={selected?.id} onSelect={select} />
     </section>
   )
 }
