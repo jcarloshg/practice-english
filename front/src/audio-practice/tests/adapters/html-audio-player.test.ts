@@ -79,3 +79,40 @@ test('playRange resolves aborted when the signal fires', async () => {
   // Assert
   await expect(playing).resolves.toBe('aborted')
 })
+
+test('setPlaybackRate sets the element speed and keeps the pitch', () => {
+  // Arrange
+  const el = Object.assign(new FakeElement(), { playbackRate: 1, preservesPitch: false })
+  const player = new HtmlAudioPlayer(el as never)
+
+  // Act
+  player.setPlaybackRate(1.5)
+
+  // Assert
+  expect(el.playbackRate).toBe(1.5)
+  expect(el.preservesPitch).toBe(true)
+})
+
+test('playRange follows a range end that changes while playing', async () => {
+  // Arrange
+  const el = new FakeElement()
+  const player = new HtmlAudioPlayer(el as never)
+  let end = 10
+  let finished = false
+
+  // Act
+  const playing = player.playRange(() => ({ start: 2, end }), new AbortController().signal).then(() => {
+    finished = true
+  })
+  el.currentTime = 5
+  await vi.advanceTimersByTimeAsync(50)
+  const stillPlaying = !finished
+  end = 4
+  await vi.advanceTimersByTimeAsync(50)
+  await playing
+
+  // Assert
+  expect(stillPlaying).toBe(true)
+  expect(finished).toBe(true)
+  expect(el.pause).toHaveBeenCalled()
+})

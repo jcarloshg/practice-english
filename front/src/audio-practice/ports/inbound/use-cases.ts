@@ -57,6 +57,21 @@ export interface ResumePracticeUseCase {
   execute(): Promise<void>
 }
 
+export interface SetPlaybackRateUseCase {
+  /** Sets the speed (1 = normal) now, also while playing, and keeps it for the next audios. */
+  execute(rate: unknown): Result<number, InvalidInput>
+}
+
+export interface UpdatePracticeUseCase {
+  /** Applies new TWS, TRA or range to a running cycle without stopping the audio; no-op when not running. */
+  execute(input: ConfigurePracticeInput): Result<void, InvalidInput>
+}
+
+export interface StopPracticeUseCase {
+  /** Silences the audio and drops the session (used when the user leaves the page). */
+  execute(): void
+}
+
 export interface RegisterWordClickUseCase {
   /** Counts a click on a script word; resolves with the word's new total. */
   execute(audioId: string, rawWord: string): Promise<Result<number, ClickFailed>>
@@ -73,6 +88,9 @@ export interface AudioPracticeUseCases {
   pausePractice: PausePracticeUseCase
   resumePractice: ResumePracticeUseCase
   registerWordClick: RegisterWordClickUseCase
+  setPlaybackRate: SetPlaybackRateUseCase
+  updatePractice: UpdatePracticeUseCase
+  stopPractice: StopPracticeUseCase
   /** Calls the listener on every session change; returns an unsubscribe function. */
   onSessionChange(listener: (state: SessionState) => void): () => void
 }

@@ -49,9 +49,17 @@ export class FakeAudioPlayer implements AudioPlayer {
     if (this.options.loadFails) throw new Error('cannot load')
     return { duration: this.options.duration ?? 30 }
   }
-  async playRange(range: Range, signal: AbortSignal) {
+  readonly rates: number[] = []
+  /** Reads the live range of the last play, like the real player does on each frame. */
+  currentRange: (() => Range) | undefined
+
+  setPlaybackRate(rate: number) {
+    this.rates.push(rate)
+  }
+  async playRange(range: Range | (() => Range), signal: AbortSignal) {
     if (signal.aborted) return 'aborted' as const
-    this.played.push(range)
+    this.currentRange = typeof range === 'function' ? range : () => range
+    this.played.push(this.currentRange())
     if (this.played.length > (this.options.instantPlays ?? Infinity)) return untilAborted(signal)
     await Promise.resolve()
     return 'ended' as const

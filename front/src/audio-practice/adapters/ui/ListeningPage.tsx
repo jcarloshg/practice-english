@@ -7,6 +7,8 @@ import type { AudioPracticeUseCases } from '../../ports/inbound/use-cases'
 import { Card } from './Card'
 import { AudioList } from './AudioList'
 import { Message } from './Message'
+import { PlaybackRateSlider } from './PlaybackRateSlider'
+import { DEFAULT_PLAYBACK_RATE } from '../../domain/playback-rate'
 import { PlayerControls } from './PlayerControls'
 import { Waveform } from './Waveform'
 import { ScriptView } from './ScriptView'
@@ -26,6 +28,7 @@ export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases })
   const [values, setValues] = useState(defaultSettings)
   const [state, setState] = useState<SessionState>('idle')
   const [message, setMessage] = useState<string>()
+  const [rate, setRate] = useState(DEFAULT_PLAYBACK_RATE)
   // A paused session may only be resumed while audio and settings are unchanged.
   const [changed, setChanged] = useState(false)
   const [waveform, setWaveform] = useState<{ status: 'loading' | 'ready' | 'error'; peaks: number[] }>({
@@ -41,6 +44,9 @@ export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases })
     })
     return useCases.onSessionChange(setState)
   }, [useCases])
+
+  // Leaving the page turns the audio off.
+  useEffect(() => () => useCases.stopPractice.execute(), [useCases])
 
   // A link such as /listening?audio=3 requests that audio by its id and selects it.
   useEffect(() => {
@@ -86,9 +92,25 @@ export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases })
     }
   }
 
-  function changeRange(range: Range | undefined) {
-    setValues((current) => ({ ...current, start: range ? String(range.start) : '', end: range ? String(range.end) : '' }))
+  const running = state === 'playing' || state === 'waiting'
+
+  // While the cycle runs, new TWS, TRA or range apply at once without stopping the audio.
+  function applyValues(next: SettingsValues) {
+    setValues(next)
     setChanged(true)
+    if (!running || !selected) return
+    const result = useCases.updatePractice.execute({ audio: selected, ...next })
+    setMessage(result.ok ? undefined : result.error.message)
+  }
+
+  function changeRate(next: number) {
+    const result = useCases.setPlaybackRate.execute(next)
+    if (result.ok) setRate(result.value)
+    else setMessage(result.error.message)
+  }
+
+  function changeRange(range: Range | undefined) {
+    applyValues({ ...values, start: range ? String(range.start) : '', end: range ? String(range.end) : '' })
   }
 
   async function play() {
@@ -144,13 +166,8 @@ export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases })
         </Card>
       )}
       <Card id="practice" title="Practice settings">
-        <PracticeSettingsForm
-          values={values}
-          onChange={(next) => {
-            setValues(next)
-            setChanged(true)
-          }}
-        />
+        <PlaybackRateSlider value={rate} onChange={changeRate} />
+        <PracticeSettingsForm values={values} onChange={applyValues} />
         <PlayerControls
           state={state}
           disabled={!selected}

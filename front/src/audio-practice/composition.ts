@@ -7,7 +7,10 @@ import { PracticeRuntime } from './application/practice-runtime'
 import { RegisterWordClick } from './application/register-word-click'
 import { ResumePractice } from './application/resume-practice'
 import { SelectAudio } from './application/select-audio'
+import { SetPlaybackRate } from './application/set-playback-rate'
 import { StartPractice } from './application/start-practice'
+import { StopPractice } from './application/stop-practice'
+import { UpdatePractice } from './application/update-practice'
 import { BrowserTimer } from './adapters/browser-timer'
 import { HtmlAudioPlayer } from './adapters/html-audio-player'
 import { ApiAudioCatalog } from './adapters/api-audio-catalog'
@@ -26,13 +29,16 @@ export function createAudioPractice(): AudioPracticeUseCases {
   return {
     listAudios: new ListAudios(catalog),
     getAudio: new GetAudio(catalog),
-    selectAudio: new SelectAudio(player),
+    selectAudio: new SelectAudio(player, runtime),
     loadWaveform: new LoadWaveform(new WebAudioWaveformSource()),
     configurePractice: new ConfigurePractice(),
     startPractice: new StartPractice(player, timer, runtime),
     pausePractice: new PausePractice(player, runtime),
     resumePractice: new ResumePractice(player, timer, runtime),
     registerWordClick: new RegisterWordClick(new ApiWordClickGateway(apiUrl)),
+    setPlaybackRate: new SetPlaybackRate(player, runtime),
+    updatePractice: new UpdatePractice(runtime),
+    stopPractice: new StopPractice(player, runtime),
     onSessionChange: (listener) => runtime.subscribe((session) => listener(session.state)),
   }
 }

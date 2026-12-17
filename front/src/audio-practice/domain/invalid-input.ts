@@ -1,4 +1,4 @@
-export type InvalidInputField = 'tws' | 'tra' | 'start' | 'end' | 'range'
+export type InvalidInputField = 'tws' | 'tra' | 'start' | 'end' | 'range' | 'rate'
 
 export interface InvalidInput {
   kind: 'InvalidInput'

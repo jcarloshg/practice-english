@@ -15,7 +15,12 @@ export async function runPracticeLoop(
 
     if (session.state === 'playing') {
       // After a resume, position is mid-range; otherwise it is the range start.
-      const outcome = await player.playRange({ start: session.position, end: session.range.end }, signal)
+      // The end is read live, so a range changed during playback applies at once.
+      const start = session.position
+      const outcome = await player.playRange(
+        () => ({ start, end: runtime.session?.range.end ?? session.range.end }),
+        signal,
+      )
       if (outcome === 'aborted' || signal.aborted) return
       const next = repetitionFinished(session)
       if (!next.ok) return

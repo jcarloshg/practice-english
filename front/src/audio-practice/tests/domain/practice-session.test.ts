@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   createSession,
   pause,
+  reconfigure,
   repetitionFinished,
   resume,
   start,
@@ -94,6 +95,30 @@ describe('PracticeSession', () => {
 
     // Act
     const result = resume(playing)
+
+    // Assert
+    expect(result.ok).toBe(false)
+  })
+})
+
+describe('reconfigure', () => {
+  test('changes settings and range of a playing session and keeps its progress', () => {
+    // Arrange
+    const playing = value(start(idleSession(3)))
+
+    // Act
+    const next = value(reconfigure(playing, { settings: { tws: 9, tra: 5 }, range: { start: 2, end: 8 } }))
+
+    // Assert
+    expect(next.state).toBe('playing')
+    expect(next.repetition).toBe(0)
+    expect(next.settings).toEqual({ tws: 9, tra: 5 })
+    expect(next.range).toEqual({ start: 2, end: 8 })
+  })
+
+  test('is refused while idle', () => {
+    // Act
+    const result = reconfigure(idleSession(), { settings: { tws: 1, tra: 1 }, range: { start: 0, end: 1 } })
 
     // Assert
     expect(result.ok).toBe(false)

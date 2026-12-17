@@ -26,6 +26,9 @@ function fakeUseCases(overrides: Partial<AudioPracticeUseCases>): AudioPracticeU
     startPractice: { execute: vi.fn() },
     pausePractice: { execute: vi.fn() },
     resumePractice: { execute: vi.fn() },
+    setPlaybackRate: { execute: (rate: unknown) => ok(rate as number) },
+    updatePractice: { execute: () => ok(undefined) },
+    stopPractice: { execute: vi.fn() },
     onSessionChange: () => () => {},
     ...overrides,
   } as AudioPracticeUseCases
@@ -222,4 +225,88 @@ test('shows an error when the requested audio does not exist', async () => {
   renderPage(fakeUseCases({}), '/listening?audio=99')
   // Assert
   expect((await screen.findByRole('alert')).textContent).toContain('does not exist')
+})
+
+test('sets the speed from the slider', async () => {
+  // Arrange
+  const setPlaybackRate = vi.fn((rate: unknown) => ok(rate as number))
+  renderPage(fakeUseCases({ setPlaybackRate: { execute: setPlaybackRate } }))
+
+  // Act
+  fireEvent.change(screen.getByLabelText('Speed'), { target: { value: '1.5' } })
+
+  // Assert
+  expect(setPlaybackRate).toHaveBeenCalledWith(1.5)
+  expect(screen.getByText('1.5x')).toBeTruthy()
+})
+
+test('stops the audio when the user leaves the page', () => {
+  // Arrange
+  const stop = vi.fn()
+  const { unmount } = renderPage(fakeUseCases({ stopPractice: { execute: stop } }))
+
+  // Act
+  unmount()
+
+  // Assert
+  expect(stop).toHaveBeenCalled()
+})
+
+test('updates the running cycle when TWS changes while playing', async () => {
+  // Arrange
+  const update = vi.fn(() => ok(undefined))
+  let notify: (state: 'playing') => void = () => {}
+  const useCases = fakeUseCases({
+    listAudios: { execute: async () => ok([audio]) },
+    updatePractice: { execute: update },
+    onSessionChange: (listener) => {
+      notify = listener as typeof notify
+      return () => {}
+    },
+  })
+  renderPage(useCases)
+  ;(await screen.findByRole('button', { name: /^Once 02/ })).click()
+  await waitFor(() => expect((screen.getByRole('button', { name: 'Play' }) as HTMLButtonElement).disabled).toBe(false))
+  act(() => notify('playing'))
+
+  // Act
+  fireEvent.change(screen.getByLabelText(/TWS/), { target: { value: '5' } })
+
+  // Assert
+  expect(update).toHaveBeenCalledWith(expect.objectContaining({ tws: '5' }))
+})
+
+test('does not update a cycle that is not running', async () => {
+  // Arrange
+  const update = vi.fn(() => ok(undefined))
+  renderPage(fakeUseCases({ updatePractice: { execute: update } }))
+
+  // Act
+  fireEvent.change(screen.getByLabelText(/TWS/), { target: { value: '5' } })
+
+  // Assert
+  expect(update).not.toHaveBeenCalled()
+})
+
+test('shows the error when a live change is invalid', async () => {
+  // Arrange
+  let notify: (state: 'playing') => void = () => {}
+  const useCases = fakeUseCases({
+    listAudios: { execute: async () => ok([audio]) },
+    updatePractice: { execute: () => fail({ kind: 'InvalidInput', field: 'tws', message: 'TWS must be a number greater than 0' }) },
+    onSessionChange: (listener) => {
+      notify = listener as typeof notify
+      return () => {}
+    },
+  })
+  renderPage(useCases)
+  ;(await screen.findByRole('button', { name: /^Once 02/ })).click()
+  await waitFor(() => expect((screen.getByRole('button', { name: 'Play' }) as HTMLButtonElement).disabled).toBe(false))
+  act(() => notify('playing'))
+
+  // Act
+  fireEvent.change(screen.getByLabelText(/TWS/), { target: { value: '0' } })
+
+  // Assert
+  expect(await screen.findByText('TWS must be a number greater than 0')).toBeTruthy()
 })

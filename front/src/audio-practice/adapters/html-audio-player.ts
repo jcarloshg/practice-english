@@ -4,7 +4,7 @@ import type { AudioPlayer } from '../ports/outbound/audio-player'
 
 type MediaElement = Pick<
   HTMLAudioElement,
-  'src' | 'currentTime' | 'duration' | 'play' | 'pause' | 'addEventListener' | 'removeEventListener'
+  'src' | 'currentTime' | 'playbackRate' | 'preservesPitch' | 'duration' | 'play' | 'pause' | 'addEventListener' | 'removeEventListener'
 >
 
 // Checks the playhead every animation frame (~16 ms), well inside the 0.3 s target (NFR-003).
@@ -40,10 +40,16 @@ export class HtmlAudioPlayer implements AudioPlayer {
     })
   }
 
-  async playRange(range: Range, signal: AbortSignal): Promise<'ended' | 'aborted'> {
+  setPlaybackRate(rate: number) {
+    this.element.preservesPitch = true
+    this.element.playbackRate = rate
+  }
+
+  async playRange(range: Range | (() => Range), signal: AbortSignal): Promise<'ended' | 'aborted'> {
     const el = this.element
+    const current = typeof range === 'function' ? range : () => range
     if (signal.aborted) return 'aborted'
-    el.currentTime = range.start
+    el.currentTime = current().start
     await el.play() // rejects if the browser blocks playback
 
     return new Promise((resolve) => {
@@ -56,7 +62,7 @@ export class HtmlAudioPlayer implements AudioPlayer {
       const onMediaEnded = () => finish('ended')
       const check = () => {
         if (signal.aborted) return
-        if (el.currentTime >= range.end) {
+        if (el.currentTime >= current().end) {
           el.pause()
           finish('ended')
         } else {

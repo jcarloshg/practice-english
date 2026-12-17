@@ -67,3 +67,12 @@ export function resume(s: PracticeSession): Transition {
   if (s.state !== 'paused' || !s.pausedFrom) return invalid(s, 'resume')
   return ok({ ...s, state: s.pausedFrom, pausedFrom: undefined })
 }
+
+/** Live change of TWS, TRA or range while the cycle runs; state, repetition and position are kept. */
+export function reconfigure(
+  s: PracticeSession,
+  changes: { settings: PracticeSettings; range: Range },
+): Transition {
+  if (s.state !== 'playing' && s.state !== 'waiting') return invalid(s, 'reconfigure')
+  return ok({ ...s, settings: changes.settings, range: changes.range })
+}

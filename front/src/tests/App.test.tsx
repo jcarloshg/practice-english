@@ -17,6 +17,9 @@ const audioPractice = {
   startPractice: { execute: vi.fn() },
   pausePractice: { execute: vi.fn() },
   resumePractice: { execute: vi.fn() },
+  setPlaybackRate: { execute: vi.fn() },
+  updatePractice: { execute: vi.fn() },
+  stopPractice: { execute: vi.fn() },
   onSessionChange: () => () => {},
 } as unknown as AudioPracticeUseCases
 
