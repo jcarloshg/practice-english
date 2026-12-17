@@ -166,8 +166,8 @@ export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases })
         </Card>
       )}
       <Card id="practice" title="Practice settings">
-        <PlaybackRateSlider value={rate} onChange={changeRate} />
         <PracticeSettingsForm values={values} onChange={applyValues} />
+        <PlaybackRateSlider value={rate} onChange={changeRate} />
         <PlayerControls
           state={state}
           disabled={!selected}

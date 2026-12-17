@@ -233,7 +233,7 @@ test('sets the speed from the slider', async () => {
   renderPage(fakeUseCases({ setPlaybackRate: { execute: setPlaybackRate } }))
 
   // Act
-  fireEvent.change(screen.getByLabelText('Speed'), { target: { value: '1.5' } })
+  fireEvent.change(screen.getByLabelText(/^Speed/), { target: { value: '1.5' } })
 
   // Assert
   expect(setPlaybackRate).toHaveBeenCalledWith(1.5)
