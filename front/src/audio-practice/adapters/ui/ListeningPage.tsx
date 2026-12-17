@@ -13,13 +13,14 @@ import { PracticeSettingsForm, type SettingsValues } from './PracticeSettingsFor
 
 // Text of the NoAudios error from the application layer.
 const emptyMessage = 'Not audios available'
-const emptySettings: SettingsValues = { tws: '', tra: '', start: '', end: '' }
+// TWS and TRA start at 3; the range is empty (whole audio).
+const defaultSettings: SettingsValues = { tws: '3', tra: '3', start: '', end: '' }
 
 export function ListeningPage({ useCases }: { useCases: AudioPracticeUseCases }) {
   const [audios, setAudios] = useState<Audio[]>([])
   const [loaded, setLoaded] = useState(false)
   const [selected, setSelected] = useState<Audio>()
-  const [values, setValues] = useState(emptySettings)
+  const [values, setValues] = useState(defaultSettings)
   const [state, setState] = useState<SessionState>('idle')
   const [message, setMessage] = useState<string>()
   // A paused session may only be resumed while audio and settings are unchanged.

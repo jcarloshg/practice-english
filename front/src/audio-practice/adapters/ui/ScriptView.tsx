@@ -45,6 +45,7 @@ export function ScriptView({ audioId, script, registerWordClick, children }: Pro
       title="Read along"
       emphasis
     >
+      {children && <div className="flex flex-col gap-2 border-b border-border pb-6">{children}</div>}
       <div className="flex flex-col gap-2">
       <p className="text-sm text-muted">{blurred ? 'Turn off the blur to click words.' : 'Click a word you could not understand.'}</p>
       <p id="script-text" data-testid="script-text" className={`max-w-2xl text-2xl leading-[3rem] text-heading ${blurred ? 'blur-sm select-none' : ''}`}>
@@ -69,7 +70,7 @@ export function ScriptView({ audioId, script, registerWordClick, children }: Pro
       </p>
       {error && <Message text={error} />}
       </div>
-      <div className="flex flex-col gap-4 border-t border-border pt-6">
+      <div className="flex flex-col gap-4">
         <label className="flex min-h-11 cursor-pointer items-center gap-3 self-start font-semibold text-heading">
           <button
             type="button"
@@ -87,7 +88,6 @@ export function ScriptView({ audioId, script, registerWordClick, children }: Pro
           </button>
           <span aria-hidden="true">{blurred ? 'Script blurred' : 'Script clear'}</span>
         </label>
-        {children}
       </div>
     </Card>
   )

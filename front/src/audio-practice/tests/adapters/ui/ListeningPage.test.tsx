@@ -185,3 +185,11 @@ test('shows a placeholder for the script until an audio is selected', () => {
   // Assert
   expect(screen.getByText('The waveform and the script appear here after you select an audio.')).toBeTruthy()
 })
+
+test('starts TWS and TRA at 3', () => {
+  // Arrange / Act
+  render(<ListeningPage useCases={fakeUseCases({})} />)
+  // Assert
+  expect((screen.getByLabelText(/TWS/) as HTMLInputElement).value).toBe('3')
+  expect((screen.getByLabelText(/TRA/) as HTMLInputElement).value).toBe('3')
+})

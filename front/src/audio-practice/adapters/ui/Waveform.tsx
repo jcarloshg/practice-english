@@ -25,7 +25,7 @@ export function Waveform({ status, peaks, duration, start, end, onRangeChange }:
   if (status === 'loading')
     return (
       <div role="status" aria-label="Loading waveform" className="flex flex-col gap-2">
-        <div aria-hidden="true" className="h-24 animate-pulse rounded-2xl bg-border" />
+        <div aria-hidden="true" className="h-40 animate-pulse rounded-xl bg-border" />
       </div>
     )
   if (status === 'error') return null // the page shows the error message
@@ -70,7 +70,7 @@ export function Waveform({ status, peaks, duration, start, end, onRangeChange }:
       <div
         ref={area}
         data-testid="waveform-area"
-        className="relative h-24 touch-none rounded-2xl border border-border bg-surface select-none"
+        className="relative h-40 touch-none rounded-xl bg-bg select-none"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={() => (drag.current = undefined)}
