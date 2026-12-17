@@ -57,3 +57,16 @@ class SqliteAudioRepository:
         with closing(self._connect()) as conn:
             rows = conn.execute("SELECT relative_path FROM audios").fetchall()
         return {r["relative_path"] for r in rows}
+
+    def update(self, audio_id: int, relative_path: RelativePath, script: str) -> Audio:
+        with closing(self._connect()) as conn, conn:
+            conn.execute(
+                "UPDATE audios SET relative_path = ?, script = ? WHERE id = ?",
+                (relative_path.value, script, audio_id),
+            )
+            row = conn.execute("SELECT * FROM audios WHERE id = ?", (audio_id,)).fetchone()
+        return self._to_audio(row)
+
+    def delete(self, audio_id: int) -> None:
+        with closing(self._connect()) as conn, conn:
+            conn.execute("DELETE FROM audios WHERE id = ?", (audio_id,))

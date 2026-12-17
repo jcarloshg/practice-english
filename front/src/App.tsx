@@ -1,16 +1,19 @@
+import { GraduationCap, House, ListMusic } from 'lucide-react'
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { ListeningPage } from './audio-practice/adapters/ui/ListeningPage'
 import type { AudioPracticeUseCases } from './audio-practice/ports/inbound/use-cases'
+import { ManageAudiosPage } from './audio-management/adapters/ui/ManageAudiosPage'
+import type { AudioManagementUseCases } from './audio-management/ports/inbound/use-cases'
 import { HomePage } from './home/adapters/ui/HomePage'
 import type { HomeUseCases } from './home/ports/inbound/use-cases'
+import { skills } from './skills'
 import { ThemeToggle } from './theme/adapters/ui/ThemeToggle'
 
-const skills = [
-  { path: '/home', label: 'Home' },
-  { path: '/listening', label: 'Listening' },
-  { path: '/talk', label: 'Talk' },
-  { path: '/write', label: 'Write' },
-  { path: '/read', label: 'Read' },
+const manageAudios = { path: '/manage-audios', label: 'Manage audios', icon: ListMusic }
+// Manage audios sits directly below Listening.
+const nav = [
+  { path: '/home', label: 'Home', icon: House },
+  ...skills.flatMap((skill) => (skill.key === 'listening' ? [skill, manageAudios] : [skill])),
 ]
 
 function SkillPage({ title }: { title: string }) {
@@ -33,7 +36,15 @@ function SkillPage({ title }: { title: string }) {
   )
 }
 
-export default function App({ audioPractice, home }: { audioPractice: AudioPracticeUseCases; home: HomeUseCases }) {
+export default function App({
+  audioPractice,
+  home,
+  audioManagement,
+}: {
+  audioPractice: AudioPracticeUseCases
+  home: HomeUseCases
+  audioManagement: AudioManagementUseCases
+}) {
   return (
     <div className="flex min-h-screen flex-col bg-bg text-text md:flex-row">
       <a
@@ -44,21 +55,27 @@ export default function App({ audioPractice, home }: { audioPractice: AudioPract
       </a>
       <aside className="flex flex-col gap-6 border-b border-border bg-surface p-4 md:w-60 md:shrink-0 md:border-r md:border-b-0 md:p-6">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-lg font-bold text-primary-text">Practice English</span>
+          <span className="flex items-center gap-2 text-lg font-bold text-heading">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-onprimary">
+              <GraduationCap size={20} aria-hidden="true" />
+            </span>
+            Practice English
+          </span>
           <ThemeToggle />
         </div>
         <nav aria-label="Skills">
           <ul className="flex flex-wrap gap-2 md:flex-col">
-            {skills.map(({ path, label }) => (
+            {nav.map(({ path, label, icon: Icon }) => (
               <li key={path}>
                 <NavLink
                   to={path}
                   className={({ isActive }) =>
-                    `inline-flex min-h-11 w-full items-center rounded-xl px-4 font-medium ${
+                    `inline-flex min-h-11 w-full items-center gap-3 rounded-xl px-4 font-medium ${
                       isActive ? 'bg-tint-primary font-semibold text-primary-text' : 'text-text hover:bg-bg active:bg-tint-info'
                     }`
                   }
                 >
+                  <Icon size={20} aria-hidden="true" className="shrink-0" />
                   {label}
                 </NavLink>
               </li>
@@ -70,8 +87,10 @@ export default function App({ audioPractice, home }: { audioPractice: AudioPract
         <div className="mx-auto max-w-5xl">
           <Routes>
             <Route path="/" element={<Navigate to="/home" replace />} />
+            <Route path="/talk" element={<Navigate to="/speak" replace />} />
             <Route path="/home" element={<HomePage useCases={home} />} />
             <Route path="/listening" element={<ListeningPage useCases={audioPractice} />} />
+            <Route path="/manage-audios" element={<ManageAudiosPage useCases={audioManagement} />} />
             {skills
               .filter(({ path }) => !['/home', '/listening'].includes(path))
               .map(({ path, label }) => (

@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import type { Audio } from '../../domain/audio'
 import { Card, Skeleton } from './Card'
 
@@ -39,7 +40,11 @@ export function AudioList({
                 }`}
               >
                 <span>{audio.name}</span>
-                {selected && <span className="text-sm">&#10003; Selected</span>}
+                {selected && (
+                  <span className="inline-flex items-center gap-1 text-sm">
+                    <Check size={16} aria-hidden="true" /> Selected
+                  </span>
+                )}
               </button>
             </li>
           )

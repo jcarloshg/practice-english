@@ -12,3 +12,11 @@ class InvalidWord(ValueError):
 
 class WordNotInScript(Exception):
     pass
+
+
+class AudioAlreadyExists(Exception):
+    pass
+
+
+class UnsupportedAudioFile(ValueError):
+    pass

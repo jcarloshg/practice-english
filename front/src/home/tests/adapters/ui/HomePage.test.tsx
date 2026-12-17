@@ -68,8 +68,9 @@ test('names the selected word in the four skill cards, below the words card', as
   // Assert
   expect(screen.getAllByText('In development. Coming soon.')).toHaveLength(3)
   expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4)
-  const wordsCard = screen.getByRole('region', { name: 'Your hardest words' }).parentElement!
-  expect(wordsCard.contains(screen.getByRole('heading', { name: 'Ways to practice "hello"' }))).toBe(true)
+  const wordsCard = screen.getByRole('region', { name: 'Your hardest words' })
+  const skills = screen.getByRole('heading', { name: 'Ways to practice "hello"' })
+  expect(wordsCard.compareDocumentPosition(skills) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   for (const skill of ['Listen with "hello"', 'Write with "hello"', 'Read with "hello"', 'Speak with "hello"'])
     expect(screen.getByRole('heading', { name: skill })).toBeTruthy()
 })
@@ -117,4 +118,46 @@ test('has no audios card and a single column', async () => {
   await screen.findByRole('button', { name: /hello/ })
   // Assert
   expect(screen.queryByRole('region', { name: /Audios/ })).toBeNull()
+})
+
+test('tags each skill card with its skill name and an icon', async () => {
+  // Arrange / Act
+  renderHome()
+  await screen.findByRole('button', { name: /hello/ })
+  // Assert
+  const cards = screen.getAllByRole('heading', { level: 3 }).map((h) => h.closest('li')!)
+  expect(cards.map((c) => c.querySelector('span')!.textContent)).toEqual(['Listening', 'Write', 'Read', 'Speak'])
+  for (const card of cards) expect(card.querySelector('span svg[aria-hidden="true"]')).toBeTruthy()
+})
+
+test('shows the hardest word as the hero with its clicks and rank', async () => {
+  // Arrange / Act
+  renderHome()
+  // Assert
+  const hero = await screen.findByRole('heading', { name: 'hello', level: 2 })
+  expect(hero).toBeTruthy()
+  expect(screen.getByText('Your hardest word')).toBeTruthy()
+  expect(screen.getByText('4 clicks · number 1 of 2')).toBeTruthy()
+  expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('4')
+})
+
+test('the hero follows the selected word and its button selects it', async () => {
+  // Arrange
+  renderHome()
+  await screen.findByRole('heading', { name: 'hello', level: 2 })
+  // Act
+  fireEvent.click(screen.getByRole('button', { name: /world/ }))
+  // Assert
+  expect(screen.getByRole('heading', { name: 'world', level: 2 })).toBeTruthy()
+  expect(screen.getByText('Practicing now')).toBeTruthy()
+  expect((screen.getByRole('button', { name: 'Practicing this word' }) as HTMLButtonElement).disabled).toBe(true)
+})
+
+test('practices the hero word with its button', async () => {
+  // Arrange
+  renderHome()
+  // Act
+  fireEvent.click(await screen.findByRole('button', { name: 'Practice this word' }))
+  // Assert
+  expect(await screen.findByRole('list', { name: 'Audios with "hello"' })).toBeTruthy()
 })

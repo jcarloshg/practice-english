@@ -43,3 +43,14 @@ def test_removes_by_path(repo):
 
 def test_get_returns_none_when_missing(repo):
     assert repo.get(1) is None
+
+
+def test_update_and_delete_by_id(tmp_path):
+    repo = SqliteAudioRepository(tmp_path / "db.sqlite")
+    audio = repo.add("a", RelativePath("a.mp3"), "old")
+
+    updated = repo.update(audio.id, RelativePath("a.wav"), "new")
+    repo.delete(audio.id)
+
+    assert (updated.relative_path.value, updated.script) == ("a.wav", "new")
+    assert repo.get(audio.id) is None

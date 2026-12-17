@@ -5,6 +5,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import App from '../App'
 import type { AudioPracticeUseCases } from '../audio-practice/ports/inbound/use-cases'
 import type { HomeUseCases } from '../home/ports/inbound/use-cases'
+import type { AudioManagementUseCases } from '../audio-management/ports/inbound/use-cases'
 import { ThemeProvider } from '../theme/adapters/ui/ThemeProvider'
 
 afterEach(cleanup)
@@ -24,13 +25,17 @@ const home = {
   listAudiosByWord: { execute: async () => ({ ok: true, value: [] }) },
 } as unknown as HomeUseCases
 
+const audioManagement = {
+  list: { execute: async () => ({ ok: true, value: [] }) },
+} as unknown as AudioManagementUseCases
+
 const theme = { loadTheme: { execute: () => 'light' as const }, toggleTheme: { execute: () => 'dark' as const } }
 
 function renderAt(path: string) {
   render(
     <ThemeProvider useCases={theme}>
       <MemoryRouter initialEntries={[path]}>
-        <App audioPractice={audioPractice} home={home} />
+        <App audioPractice={audioPractice} home={home} audioManagement={audioManagement} />
       </MemoryRouter>
     </ThemeProvider>,
   )
@@ -49,10 +54,10 @@ test('has sidebar, navigation, main and the theme toggle', () => {
 
 test('keeps the toggle on other pages', () => {
   // Arrange / Act
-  renderAt('/talk')
+  renderAt('/speak')
   // Assert
   expect(screen.getByRole('button', { name: 'Dark theme' })).toBeTruthy()
-  expect(screen.getByRole('link', { name: 'Talk' }).getAttribute('aria-current')).toBe('page')
+  expect(screen.getByRole('link', { name: 'Speak' }).getAttribute('aria-current')).toBe('page')
 })
 
 test('keeps the navigation and the toggle inside the sidebar', () => {
@@ -63,7 +68,7 @@ test('keeps the navigation and the toggle inside the sidebar', () => {
   // Assert
   expect(sidebar.contains(screen.getByRole('navigation', { name: 'Skills' }))).toBe(true)
   expect(sidebar.contains(screen.getByRole('button', { name: 'Dark theme' }))).toBe(true)
-  expect(within(sidebar).getAllByRole('link')).toHaveLength(5)
+  expect(within(sidebar).getAllByRole('link')).toHaveLength(6)
 })
 
 test('puts the skip link first and points it at the main region', () => {
@@ -91,4 +96,31 @@ test('opens Home at the root and links to it', () => {
   // Assert
   expect(screen.getByRole('heading', { name: 'Home', level: 1 })).toBeTruthy()
   expect(screen.getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBe('page')
+})
+
+test('gives every navigation link an icon', () => {
+  // Arrange / Act
+  renderAt('/home')
+  // Assert
+  const links = within(screen.getByRole('navigation', { name: 'Skills' })).getAllByRole('link')
+  expect(links.map((l) => l.textContent)).toEqual(['Home', 'Listening', 'Manage audios', 'Write', 'Read', 'Speak'])
+  for (const link of links) expect(link.querySelector('svg[aria-hidden="true"]')).toBeTruthy()
+})
+
+test('redirects the old /talk address to Speak', () => {
+  // Arrange / Act
+  renderAt('/talk')
+  // Assert
+  expect(screen.getByRole('link', { name: 'Speak' }).getAttribute('aria-current')).toBe('page')
+})
+
+test('lists Manage audios directly below Listening and opens its page', () => {
+  // Arrange / Act
+  renderAt('/manage-audios')
+  // Assert
+  const labels = within(screen.getByRole('navigation', { name: 'Skills' }))
+    .getAllByRole('link')
+    .map((link) => link.textContent)
+  expect(labels).toEqual(['Home', 'Listening', 'Manage audios', 'Write', 'Read', 'Speak'])
+  expect(screen.getByRole('heading', { level: 1, name: 'Manage audios' })).toBeTruthy()
 })
