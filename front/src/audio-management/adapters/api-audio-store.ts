@@ -6,6 +6,7 @@ interface AudioOut {
   name: string
   relative_path: string
   script: string
+  updated_at?: string | null
 }
 
 type Send = (url: string, init?: RequestInit) => Promise<Pick<Response, 'ok' | 'status' | 'json'>>
@@ -41,8 +42,10 @@ export class ApiAudioStore implements AudioStore {
     return this.toAudio((await response.json()) as AudioOut)
   }
 
-  private toAudio({ id, name, script }: AudioOut): ManagedAudio {
-    return { id: String(id), name, script, src: `${this.baseUrl}/audios/${id}/file` }
+  private toAudio({ id, name, script, updated_at }: AudioOut): ManagedAudio {
+    const audio: ManagedAudio = { id: String(id), name, script, src: `${this.baseUrl}/audios/${id}/file` }
+    if (updated_at) audio.updatedAt = updated_at
+    return audio
   }
 
   async remove(id: string): Promise<void> {

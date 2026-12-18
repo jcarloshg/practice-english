@@ -1,4 +1,4 @@
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -13,8 +13,8 @@ import { useDeleteAudio } from '../query/use-delete-audio'
 import { useManagedAudios } from '../query/use-managed-audios'
 import { useUpdateAudio } from '../query/use-update-audio'
 import { AudioForm } from './AudioForm'
+import { AudiosTable } from './AudiosTable'
 import { Modal } from './Modal'
-import { PlayAudioButton } from './PlayAudioButton'
 
 type Editor = { mode: 'create' } | { mode: 'edit'; audio: ManagedAudio }
 
@@ -143,50 +143,19 @@ export function ManageAudiosPage() {
           </div>
         )}
         {status === 'ready' && visible.length > 0 && (
-          <ul className="flex flex-col divide-y divide-border">
-            {visible.map((audio) => (
-              <li key={audio.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                {audio.src && <PlayAudioButton name={audio.name} src={audio.src} />}
-                <div className="min-w-0 flex-1 basis-64">
-                  <p className="font-semibold text-foreground">
-                    {audio.name} <span className="font-normal text-muted-foreground">#{audio.id}</span>
-                  </p>
-                  <p className="truncate text-sm text-muted-foreground">{audio.script || 'No script yet'}</p>
-                </div>
-                {confirming === audio.id ? (
-                  <div className="flex flex-wrap items-center gap-2" role="group" aria-label={`Confirm deleting ${audio.name}`}>
-                    <span className="text-sm text-foreground">Delete the audio and its script?</span>
-                    <Button type="button" variant="destructive" size="sm" onClick={() => void removeAudio(audio)} disabled={remove.isPending}>
-                      <Trash2 size={20} aria-hidden="true" /> Confirm delete
-                    </Button>
-                    <Button type="button" variant="outline" size="sm" onClick={() => setConfirming(undefined)}>
-                      Keep
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="flex gap-2">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Edit ${audio.name}`}
-                      onClick={() => {
-                        setNotice(undefined)
-                        setFormError(undefined)
-                        setEditor({ mode: 'edit', audio })
-                      }}
-                      title="Edit"
-                    >
-                      <Pencil size={20} aria-hidden="true" />
-                    </Button>
-                    <Button type="button" variant="ghost" size="icon" aria-label={`Delete ${audio.name}`} onClick={() => setConfirming(audio.id)} title="Delete" className="text-destructive hover:text-destructive">
-                      <Trash2 size={20} aria-hidden="true" />
-                    </Button>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
+          <AudiosTable
+            audios={visible}
+            confirmingId={confirming}
+            deleting={remove.isPending}
+            onEdit={(audio) => {
+              setNotice(undefined)
+              setFormError(undefined)
+              setEditor({ mode: 'edit', audio })
+            }}
+            onAskDelete={(audio) => setConfirming(audio.id)}
+            onCancelDelete={() => setConfirming(undefined)}
+            onConfirmDelete={(audio) => void removeAudio(audio)}
+          />
         )}
       </Card>
     </div>

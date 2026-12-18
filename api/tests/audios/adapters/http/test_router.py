@@ -22,7 +22,7 @@ def test_lists_audios():
     response = make_client().get("/audios")
 
     assert response.status_code == 200
-    assert response.json() == [{"id": 1, "name": "a", "relative_path": "a.mp3", "script": "hi"}]
+    assert response.json() == [{"id": 1, "name": "a", "relative_path": "a.mp3", "script": "hi", "created_at": "2026-01-01T00:00:00+00:00", "updated_at": "2026-01-01T00:00:00+00:00"}]
 
 
 def test_returns_404_for_unknown_id():

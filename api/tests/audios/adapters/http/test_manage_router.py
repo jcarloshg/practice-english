@@ -25,7 +25,9 @@ def test_create_returns_201_and_the_audio(tmp_path):
     response = create(make_client(tmp_path))
 
     assert response.status_code == 201
-    assert response.json() == {"id": 1, "name": "Two", "relative_path": "Two.mp3", "script": "hi"}
+    body = response.json()
+    assert (body["id"], body["name"], body["relative_path"], body["script"]) == (1, "Two", "Two.mp3", "hi")
+    assert body["created_at"] and body["updated_at"]
     assert (tmp_path / "audios" / "Two.txt").read_text() == "hi"
 
 

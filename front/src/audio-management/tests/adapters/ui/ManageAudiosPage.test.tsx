@@ -35,7 +35,7 @@ test('lists all audios with title and id', async () => {
   setup()
   await screen.findByText('At the entrance')
   expect(screen.getByText('Once 02')).toBeTruthy()
-  expect(screen.getByText('#2')).toBeTruthy()
+  expect(screen.getByRole('cell', { name: '2' })).toBeTruthy()
 })
 
 test('shows a loading placeholder, then the error with retry', async () => {
@@ -68,7 +68,7 @@ test.each([
   setup()
   await screen.findByText('Once 02')
   fireEvent.change(screen.getByLabelText('Search audios'), { target: { value: query } })
-  const visible = screen.getAllByRole('listitem').map((li) => audios.find((a) => li.textContent?.includes(a.name))?.name)
+  const visible = screen.getAllByRole('row').slice(1).map((li) => audios.find((a) => li.textContent?.includes(a.name))?.name)
   expect(visible).toEqual(expected)
 })
 
@@ -77,7 +77,7 @@ test('a search with no match offers to clear it', async () => {
   await screen.findByText('Once 02')
   fireEvent.change(screen.getByLabelText('Search audios'), { target: { value: 'zzz' } })
   fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
-  expect(screen.getAllByRole('listitem')).toHaveLength(2)
+  expect(screen.getAllByRole('row').slice(1)).toHaveLength(2)
 })
 
 test('edits the script and reports what changed', async () => {

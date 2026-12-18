@@ -59,3 +59,10 @@ test('a network failure becomes unavailable', async () => {
   })
   await expect(store.list()).rejects.toMatchObject({ reason: 'unavailable' })
 })
+
+test('maps updated_at to updatedAt and leaves it out when null', async () => {
+  const stamped = recorder(200, [{ ...out, updated_at: '2026-12-17T10:00:00+00:00' }])
+  const old = recorder(200, [{ ...out, updated_at: null }])
+  expect((await new ApiAudioStore('http://api', stamped.send).list())[0].updatedAt).toBe('2026-12-17T10:00:00+00:00')
+  expect((await new ApiAudioStore('http://api', old.send).list())[0].updatedAt).toBeUndefined()
+})

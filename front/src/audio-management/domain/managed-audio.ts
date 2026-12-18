@@ -4,6 +4,8 @@ export interface ManagedAudio {
   script: string
   /** Where the audio file can be played from. */
   src?: string
+  /** ISO-8601 UTC time of the last create or update; missing for audios made before it was recorded. */
+  updatedAt?: string
 }
 
 /** True when the query (case-insensitive) is the id, part of the title, or part of the script. */

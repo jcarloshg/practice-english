@@ -16,7 +16,7 @@ class InMemoryAudioRepository:
         return self.items.get(audio_id)
 
     def add(self, name, relative_path, script):
-        audio = Audio(self._next_id, name, relative_path, script)
+        audio = Audio(self._next_id, name, relative_path, script, "2026-01-01T00:00:00+00:00", "2026-01-01T00:00:00+00:00")
         self.items[self._next_id] = audio
         self._next_id += 1
         return audio
@@ -28,7 +28,7 @@ class InMemoryAudioRepository:
 
     def update(self, audio_id, relative_path, script):
         old = self.items[audio_id]
-        self.items[audio_id] = Audio(audio_id, old.name, relative_path, script)
+        self.items[audio_id] = Audio(audio_id, old.name, relative_path, script, old.created_at, "2026-02-01T00:00:00+00:00")
         return self.items[audio_id]
 
     def delete(self, audio_id):

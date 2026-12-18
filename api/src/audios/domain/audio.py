@@ -9,3 +9,5 @@ class Audio:
     name: str
     relative_path: RelativePath
     script: str = ""
+    created_at: str | None = None
+    updated_at: str | None = None
