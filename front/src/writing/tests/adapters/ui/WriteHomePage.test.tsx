@@ -21,13 +21,14 @@ const sessions: Conversation[] = [
 function renderHome(fake = createFakeWriting({ saved: sessions })) {
   const onNewPractice = vi.fn()
   const onOpenSession = vi.fn()
+  const onOpenPart = vi.fn()
   const Wrapper = createWrapper({ writing: fake.useCases })
   const view = render(
     <Wrapper>
-      <WriteHomePage onNewPractice={onNewPractice} onOpenSession={onOpenSession} />
+      <WriteHomePage onNewPractice={onNewPractice} onOpenSession={onOpenSession} onOpenPart={onOpenPart} />
     </Wrapper>,
   )
-  return { fake, onNewPractice, onOpenSession, ...view }
+  return { fake, onNewPractice, onOpenSession, onOpenPart, ...view }
 }
 
 test('shows the header, one primary action and the rows newest first', async () => {

@@ -1,3 +1,5 @@
+import { parseParts } from '../writing/domain/parts-of-speech'
+
 export interface ListeningSearch {
   audio?: string
 }
@@ -10,6 +12,8 @@ export function validateListeningSearch(search: Record<string, unknown>): Listen
 
 export interface WriteSearch {
   session?: number
+  /** Comma list of part-of-speech keys in table order, for example `nouns,verbs` (ADR 001). */
+  parts?: string
 }
 
 /**
@@ -18,5 +22,9 @@ export interface WriteSearch {
  */
 export function validateWriteSearch(search: Record<string, unknown>): WriteSearch {
   const session = typeof search.session === 'string' ? Number(search.session) : search.session
-  return { session: typeof session === 'number' && Number.isInteger(session) && session > 0 ? session : undefined }
+  const parts = parseParts(search.parts)
+  return {
+    session: typeof session === 'number' && Number.isInteger(session) && session > 0 ? session : undefined,
+    ...(parts.length > 0 ? { parts: parts.join(',') } : {}),
+  }
 }

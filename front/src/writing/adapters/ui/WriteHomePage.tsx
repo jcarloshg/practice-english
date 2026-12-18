@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Message } from '../../../audio-practice/adapters/ui/Message'
 import { Card, Skeleton } from '../../../audio-practice/adapters/ui/Card'
 import { errorMessage } from '../../../query/error-message'
+import type { PartKey } from '../../domain/parts-of-speech'
 import { filterSentences, modelsOf, noFilters, type SentenceFilters } from '../../domain/writing'
 import { useSentences } from '../query/use-sentences'
 import { Button } from '@/components/ui/button'
@@ -9,13 +10,22 @@ import { isPlainClick } from './is-plain-click'
 import { messages } from './messages'
 import { SentenceFilters as SentenceFiltersForm } from './SentenceFilters'
 import { SentenceList } from './SentenceList'
+import { PartsOfSpeechCards } from './PartsOfSpeechCards'
 import { WriteHomeEmpty } from './WriteHomeEmpty'
 
 /**
  * The Write home. Task: the learner wants to see which sentences they practiced and what is still pending, then
  * start a new practice or reopen one. Regions: header with the one primary action, then the list (focal point).
  */
-export function WriteHomePage({ onNewPractice, onOpenSession }: { onNewPractice: () => void; onOpenSession: (sessionId: number) => void }) {
+export function WriteHomePage({
+  onNewPractice,
+  onOpenSession,
+  onOpenPart,
+}: {
+  onNewPractice: () => void
+  onOpenSession: (sessionId: number) => void
+  onOpenPart: (key: PartKey) => void
+}) {
   const sentences = useSentences()
   const [filters, setFilters] = useState<SentenceFilters>(noFilters)
 
@@ -39,6 +49,7 @@ export function WriteHomePage({ onNewPractice, onOpenSession }: { onNewPractice:
           </a>
         </Button>
       </header>
+      <PartsOfSpeechCards onOpen={onOpenPart} />
       {renderBody()}
     </section>
   )

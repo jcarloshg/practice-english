@@ -5,6 +5,7 @@ import { afterEach, expect, test } from 'vitest'
 import { createTestRouter } from '../../../../router/routes'
 import { createWrapper } from '../../../../tests/query-test-utils'
 import { ThemeProvider } from '../../../../theme/adapters/ui/ThemeProvider'
+import { writingError } from '../../../domain/errors'
 import { createFakeWriting } from '../../fake-writing-gateway'
 
 afterEach(cleanup)
@@ -96,4 +97,71 @@ test('a bad ?session value is dropped and a new practice starts', async () => {
   expect(await screen.findByLabelText('Grammar to practice')).toBeTruthy()
   expect(fake.gateway.getLatestConversation).not.toHaveBeenCalled()
   expect(fake.gateway.getConversation).not.toHaveBeenCalled()
+})
+
+test('clicking a part of speech card opens the picker with that part checked', async () => {
+  // Arrange
+  const { router } = await renderAt('/write')
+  // Act
+  fireEvent.click(await screen.findByRole('link', { name: 'Verbs' }))
+  // Assert
+  expect(await screen.findByRole('checkbox', { name: /Verbs/ })).toBeTruthy()
+  expect(screen.getByRole('checkbox', { name: /Verbs/ }).getAttribute('aria-checked')).toBe('true')
+  expect(screen.getByRole('checkbox', { name: /Nouns/ }).getAttribute('aria-checked')).toBe('false')
+  expect(router.state.location.pathname).toBe('/write/practice')
+  expect(router.state.location.search).toEqual({ parts: 'verbs' })
+})
+
+test('?parts shows the picker; unknown keys are ignored and the free-text form is not shown', async () => {
+  // Arrange / Act
+  await renderAt('/write/practice?parts=foo,nouns')
+  // Assert
+  expect(await screen.findByRole('checkbox', { name: /Nouns/ })).toBeTruthy()
+  expect(screen.getByRole('checkbox', { name: /Nouns/ }).getAttribute('aria-checked')).toBe('true')
+  expect(screen.queryByLabelText('Grammar to practice')).toBeNull()
+})
+
+test('checking another part updates the address and Continue starts one practice with both', async () => {
+  // Arrange
+  const { router, fake } = await renderAt('/write/practice?parts=verbs')
+  // Act
+  fireEvent.click(await screen.findByRole('checkbox', { name: /Nouns/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+  // Assert
+  expect(await screen.findByText('Grammar: Parts of speech: Nouns, Verbs')).toBeTruthy()
+  expect(fake.gateway.startPractice).toHaveBeenCalledTimes(1)
+  expect(fake.gateway.startPractice).toHaveBeenCalledWith('Parts of speech: Nouns, Verbs')
+  expect(router.state.location.search).toEqual({ session: 100 })
+})
+
+test('unchecking the last part keeps the picker open with Continue disabled', async () => {
+  // Arrange
+  await renderAt('/write/practice?parts=verbs')
+  // Act
+  fireEvent.click(await screen.findByRole('checkbox', { name: /Verbs/ }))
+  // Assert
+  expect((screen.getByRole('button', { name: 'Continue' }) as HTMLButtonElement).disabled).toBe(true)
+  expect(screen.getByText('Choose at least one part of speech')).toBeTruthy()
+})
+
+test('a failed start keeps the selection and offers to try again', async () => {
+  // Arrange
+  const fake = createFakeWriting()
+  fake.failNext('startPractice', writingError('model-unavailable'))
+  await renderAt('/write/practice?parts=verbs', fake)
+  // Act
+  fireEvent.click(await screen.findByRole('button', { name: 'Continue' }))
+  // Assert
+  expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy()
+  expect(screen.getByRole('checkbox', { name: /Verbs/ }).getAttribute('aria-checked')).toBe('true')
+})
+
+test('with a session and parts together the saved chat shows, not the picker', async () => {
+  // Arrange
+  const fake = createFakeWriting({ saved: [{ id: 5, grammar: 'future', sentences: [] }] })
+  // Act
+  await renderAt('/write/practice?session=5&parts=verbs', fake)
+  // Assert
+  expect(await screen.findByText('Grammar: future')).toBeTruthy()
+  expect(screen.queryByRole('checkbox')).toBeNull()
 })

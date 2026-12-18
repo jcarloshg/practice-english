@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Check } from 'lucide-react'
 import { Message } from '../../../audio-practice/adapters/ui/Message'
 import { errorKind, errorMessage } from '../../../query/error-message'
+import { grammarOfParts, type PartKey } from '../../domain/parts-of-speech'
 import { currentSentence, type Conversation as ConversationData } from '../../domain/writing'
 import { useConversation } from '../query/use-conversation'
 import { useNewSentence } from '../query/use-new-sentence'
@@ -11,6 +12,7 @@ import { useSubmitAttempt } from '../query/use-submit-attempt'
 import { Composer } from './Composer'
 import { TypingBubble } from './TypingBubble'
 import { Conversation } from './Conversation'
+import { PartsPicker } from './PartsPicker'
 import { PinnedSentence } from './PinnedSentence'
 import { isPlainClick } from './is-plain-click'
 import { messages } from './messages'
@@ -37,12 +39,17 @@ export function WritePage({
   onOpenSession,
   onClearSession,
   onBack,
+  parts,
+  onChangeParts,
 }: {
   sessionId?: number
   onOpenSession: (id: number) => void
   onClearSession: () => void
   /** Returns to the Write home (the list of sentences). */
   onBack: () => void
+  /** Parts of speech from the address: with no session they open the picker instead of the grammar form. */
+  parts?: PartKey[]
+  onChangeParts?: (parts: PartKey[]) => void
 }) {
   const conversation = useConversation(sessionId)
   const start = useStartPractice()
@@ -51,6 +58,10 @@ export function WritePage({
   const [grammar, setGrammar] = useState('')
   const [answer, setAnswer] = useState('')
   const [changing, setChanging] = useState(false)
+  const [selection, setSelection] = useState<PartKey[]>(parts ?? [])
+  // Unchecking the last row empties the address param, but the picker must stay open.
+  const [emptied, setEmptied] = useState(false)
+  const picking = sessionId === undefined && ((parts?.length ?? 0) > 0 || emptied)
 
   // The newest sentence stays pinned under the header while the learner reads and answers (ADR-002).
   const pinned = conversation.data && !changing ? currentSentence(conversation.data) : undefined
@@ -59,6 +70,7 @@ export function WritePage({
   function open(opened: ConversationData) {
     setChanging(false)
     setGrammar('')
+    setEmptied(false)
     start.reset()
     onOpenSession(opened.id)
   }
@@ -67,7 +79,13 @@ export function WritePage({
     // The API saved the grammar before the model failed: ask for the sentence again, do not save the grammar twice.
     const saved = savedSessionOf(start.error)
     if (saved !== undefined) newSentence.mutate(saved, { onSuccess: open })
-    else start.mutate(grammar, { onSuccess: open })
+    else start.mutate(picking ? grammarOfParts(selection) : grammar, { onSuccess: open })
+  }
+
+  function changeSelection(next: PartKey[]) {
+    setSelection(next)
+    setEmptied(next.length === 0)
+    if (next.length > 0) onChangeParts?.(next)
   }
 
   return (
@@ -93,6 +111,16 @@ export function WritePage({
   )
 
   function renderBody() {
+    if (picking) {
+      const failure = failureOf(start.error)
+      return (
+        <>
+          {working && <TypingBubble />}
+          {failure && <Message text={failure} />}
+          <PartsPicker selected={selection} onChange={changeSelection} onContinue={startOrRetry} pending={working} retry={Boolean(failure)} />
+        </>
+      )
+    }
     if (conversation.isPending) return <WriteSkeleton />
 
     if (conversation.isError) {

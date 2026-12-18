@@ -29,3 +29,17 @@ test.each([
   // Assert
   expect(result).toEqual(expected)
 })
+
+test.each([
+  [{ parts: 'verbs,nouns' }, { parts: 'nouns,verbs' }],
+  [{ parts: 'foo,verbs,verbs' }, { parts: 'verbs' }],
+  [{ parts: ['adverbs', 'nouns'] }, { parts: 'nouns,adverbs' }],
+  [{ parts: 'foo' }, {}],
+  [{ parts: 5 }, {}],
+  [{ session: '3', parts: 'verbs' }, { session: 3, parts: 'verbs' }],
+])('validateWriteSearch keeps only known parts: %j -> %j', (search, expected) => {
+  // Arrange / Act
+  const result = validateWriteSearch(search)
+  // Assert
+  expect(result).toEqual(expected)
+})

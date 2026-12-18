@@ -72,4 +72,15 @@ export const messages = {
   noMatchTitle: 'No sentence matches these filters',
   noMatchBody: 'Change or clear the filters to see your sentences again.',
   openSentence: 'Open the practice',
+  // Parts of speech: cards on the home and the picker on the practice page.
+  partsTitle: 'Practice by part of speech',
+  partsSubtitle: 'Choose a kind of word and get a Spanish sentence to translate that uses it.',
+  partExamples: (examples: string) => `Examples: ${examples}`,
+  partsPickerTitle: 'Choose parts of speech',
+  partsPickerHint: 'Check one or more. You get one Spanish sentence that practices them.',
+  partsLegend: 'Parts of speech to practice',
+  partsSelected: (count: number) => `${count} selected`,
+  partsNoneSelected: 'Choose at least one part of speech',
+  partsContinue: 'Continue',
+  partsRole: (role: string) => `What it does: ${role}`,
 } as const

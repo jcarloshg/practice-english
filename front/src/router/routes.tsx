@@ -4,6 +4,7 @@ import { ManageAudiosPage } from '../audio-management/adapters/ui/ManageAudiosPa
 import { ListeningPage } from '../audio-practice/adapters/ui/ListeningPage'
 import { HomePage } from '../home/adapters/ui/HomePage'
 import { WriteHomePage } from '../writing/adapters/ui/WriteHomePage'
+import { parseParts } from '../writing/domain/parts-of-speech'
 import { WritePage } from '../writing/adapters/ui/WritePage'
 import { skills } from '../skills'
 import { NotFound } from './NotFound'
@@ -49,6 +50,7 @@ const writeRoute = createRoute({
       <WriteHomePage
         onNewPractice={() => navigate({ to: '/write/practice', search: {} })}
         onOpenSession={(session) => navigate({ to: '/write/practice', search: { session } })}
+        onOpenPart={(key) => navigate({ to: '/write/practice', search: { parts: key } })}
       />
     )
   },
@@ -58,7 +60,7 @@ const writePracticeRoute = createRoute({
   path: '/write/practice',
   validateSearch: validateWriteSearch,
   component: function WritePracticeRoute() {
-    const { session } = writePracticeRoute.useSearch()
+    const { session, parts } = writePracticeRoute.useSearch()
     const navigate = writePracticeRoute.useNavigate()
     return (
       <WritePage
@@ -66,6 +68,8 @@ const writePracticeRoute = createRoute({
         onOpenSession={(id) => navigate({ search: { session: id } })}
         onClearSession={() => navigate({ search: {} })}
         onBack={() => navigate({ to: '/write' })}
+        parts={parseParts(parts)}
+        onChangeParts={(next) => navigate({ search: { parts: next.join(',') }, replace: true })}
       />
     )
   },
