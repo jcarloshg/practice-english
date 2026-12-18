@@ -14,6 +14,7 @@ import { Message } from './Message'
 import { PlaybackRateSlider } from './PlaybackRateSlider'
 import { DEFAULT_PLAYBACK_RATE } from '../../domain/playback-rate'
 import { PlayerControls } from './PlayerControls'
+import { PlayerStatus } from './PlayerStatus'
 import { Waveform } from './Waveform'
 import { ScriptView } from './ScriptView'
 import { PracticeSettingsForm, type SettingsValues } from './PracticeSettingsForm'
@@ -76,6 +77,19 @@ export function ListeningPage({ requestedId }: { requestedId?: string }) {
   }
 
   const running = state === 'playing' || state === 'waiting'
+  const position = selected ? audios.findIndex((audio) => audio.id === selected.id) : -1
+  const previous = position > 0 ? audios[position - 1] : undefined
+  const next = position >= 0 ? audios[position + 1] : undefined
+  const controls = (
+    <PlayerControls
+      state={state}
+      disabled={!selected}
+      onPlay={play}
+      onPause={() => useCases.pausePractice.execute()}
+      onPrevious={previous ? () => void select(previous) : undefined}
+      onNext={next ? () => void select(next) : undefined}
+    />
+  )
 
   // While the cycle runs, new TWS, TRA or range apply at once without stopping the audio.
   function applyValues(next: SettingsValues) {
@@ -132,6 +146,8 @@ export function ListeningPage({ requestedId }: { requestedId?: string }) {
             audioId={selected.id}
             script={selected.script ?? ''}
             registerWordClick={registerWordClick}
+            footer={controls}
+            action={<PlayerStatus state={state} />}
           >
             {selected.duration !== undefined && (
               <Waveform
@@ -145,19 +161,14 @@ export function ListeningPage({ requestedId }: { requestedId?: string }) {
             )}
           </ScriptView>
         ) : (
-          <Card id="script" title="Read along" emphasis>
+          <Card id="script" title="Read along" emphasis action={<PlayerStatus state={state} />}>
             <p className="text-muted-foreground">The waveform and the script appear here after you select an audio.</p>
+            {controls}
           </Card>
         )}
           <Card id="practice" title="Practice settings">
             <PracticeSettingsForm values={values} onChange={applyValues} />
             <PlaybackRateSlider value={rate} onChange={changeRate} />
-            <PlayerControls
-              state={state}
-              disabled={!selected}
-              onPlay={play}
-              onPause={() => useCases.pausePractice.execute()}
-            />
           </Card>
         </div>
         <AudioList audios={audios} loading={catalog.isPending} selectedId={selected?.id} onSelect={select} />

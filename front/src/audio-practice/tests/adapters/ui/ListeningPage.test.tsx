@@ -75,11 +75,11 @@ test('announces invalid settings as an alert', async () => {
   renderPage(useCases)
   const pick = await screen.findByRole('button', { name: /^Once 02/ })
   pick.click()
-  const play = screen.getByRole('button', { name: 'Play' })
-  await waitFor(() => expect((play as HTMLButtonElement).disabled).toBe(false))
+  // The card is replaced when the audio is selected, so look the button up again.
+  await waitFor(() => expect((screen.getByRole('button', { name: 'Play' }) as HTMLButtonElement).disabled).toBe(false))
 
   // Act
-  play.click()
+  screen.getByRole('button', { name: 'Play' }).click()
 
   // Assert
   await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('TWS must be a non-negative number'))
@@ -184,11 +184,11 @@ test('shows the script of the selected audio as word buttons', async () => {
   expect(await screen.findByRole('button', { name: 'words' })).toBeTruthy()
 })
 
-test('puts the primary Play action in the practice settings card', () => {
+test('puts the primary Play action in the Read along card', () => {
   // Arrange / Act
   renderPage(fakeUseCases({}))
   // Assert
-  const card = screen.getByRole('region', { name: 'Practice settings' })
+  const card = screen.getByRole('region', { name: 'Read along' })
   expect(card.contains(screen.getByRole('button', { name: 'Play' }))).toBe(true)
   expect(screen.getByRole('banner').contains(screen.getByRole('button', { name: 'Play' }))).toBe(false)
 })
@@ -319,4 +319,55 @@ test('orders the regions: read along, practice settings, audios', () => {
   const regions = screen.getAllByRole('region').map((r) => r.getAttribute('aria-labelledby'))
   expect(regions.indexOf('script-heading')).toBeLessThan(regions.indexOf('practice-heading'))
   expect(regions.indexOf('practice-heading')).toBeLessThan(regions.indexOf('audios-heading'))
+})
+
+test('Next and Previous move the selection through the audios', async () => {
+  // Arrange
+  const list = [
+    { id: '1', name: 'Once 01', src: '/1.m4a' },
+    { id: '2', name: 'Once 02', src: '/2.m4a' },
+    { id: '3', name: 'Once 03', src: '/3.m4a' },
+  ]
+  renderPage(fakeUseCases({ listAudios: { execute: async () => ok(list) } }))
+  const next = () => screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement
+  const previous = () => screen.getByRole('button', { name: 'Previous' }) as HTMLButtonElement
+  const pressed = (name: RegExp) => screen.getByRole('button', { name }).getAttribute('aria-pressed')
+  await screen.findByRole('button', { name: /^Once 01/ })
+  // Assert: nothing selected
+  expect(next().disabled).toBe(true)
+  expect(previous().disabled).toBe(true)
+  // Act
+  ;(screen.getByRole('button', { name: /^Once 01/ })).click()
+  await waitFor(() => expect(next().disabled).toBe(false))
+  // Assert: first audio has no previous
+  expect(previous().disabled).toBe(true)
+  // Act
+  next().click()
+  await waitFor(() => expect(pressed(/^Once 02/)).toBe('true'))
+  next().click()
+  await waitFor(() => expect(pressed(/^Once 03/)).toBe('true'))
+  // Assert: last audio has no next
+  expect(next().disabled).toBe(true)
+  // Act
+  previous().click()
+  await waitFor(() => expect(pressed(/^Once 02/)).toBe('true'))
+})
+
+test('puts Previous, Play and Next in the Read along card, not in the practice settings', async () => {
+  // Arrange / Act
+  renderPage(fakeUseCases({}))
+  // Assert
+  const script = screen.getByRole('region', { name: 'Read along' })
+  const practice = screen.getByRole('region', { name: 'Practice settings' })
+  for (const name of ['Previous', 'Play', 'Next'])
+    expect(script.contains(screen.getByRole('button', { name }))).toBe(true)
+  expect(practice.querySelectorAll('button').length).toBe(0)
+})
+
+test('shows the status in the Read along card title row', () => {
+  // Arrange / Act
+  renderPage(fakeUseCases({}))
+  // Assert
+  const script = screen.getByRole('region', { name: 'Read along' })
+  expect(script.querySelector('[data-slot="card-header"]')?.textContent).toContain('Status: Idle')
 })

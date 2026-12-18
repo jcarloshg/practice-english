@@ -6,20 +6,19 @@ import { PlayerControls } from '../../../adapters/ui/PlayerControls'
 
 afterEach(cleanup)
 
-const cases: [SessionState, string, string][] = [
-  ['idle', 'Idle', 'Play'],
-  ['playing', 'Playing', 'Pause'],
-  ['waiting', 'Waiting', 'Pause'],
-  ['paused', 'Paused', 'Play'],
+const cases: [SessionState, string][] = [
+  ['idle', 'Play'],
+  ['playing', 'Pause'],
+  ['waiting', 'Pause'],
+  ['paused', 'Play'],
 ]
 
-for (const [state, label, button] of cases) {
-  test(`shows "${label}" and a single "${button}" button while ${state}`, () => {
+for (const [state, button] of cases) {
+  test(`shows one "${button}" button while ${state}`, () => {
     // Arrange / Act
     render(<PlayerControls state={state} disabled={false} onPlay={() => {}} onPause={() => {}} />)
     // Assert
-    expect(screen.getByRole('status').textContent).toContain(label)
-    expect(screen.getAllByRole('button')).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: /^(Play|Pause)$/ })).toHaveLength(1)
     expect(screen.getByRole('button', { name: button })).toBeTruthy()
   })
 }
@@ -43,4 +42,18 @@ test('the button is disabled when nothing is selected', () => {
   render(<PlayerControls state="idle" disabled onPlay={() => {}} onPause={() => {}} />)
   // Assert
   expect((screen.getByRole('button', { name: 'Play' }) as HTMLButtonElement).disabled).toBe(true)
+})
+
+test('Previous and Next are disabled without a neighbour and call their handlers otherwise', () => {
+  // Arrange
+  const onNext = vi.fn()
+  const { rerender } = render(<PlayerControls state="idle" disabled={false} onPlay={() => {}} onPause={() => {}} />)
+  // Assert
+  expect((screen.getByRole('button', { name: 'Previous' }) as HTMLButtonElement).disabled).toBe(true)
+  expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(true)
+  // Act
+  rerender(<PlayerControls state="idle" disabled={false} onPlay={() => {}} onPause={() => {}} onNext={onNext} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+  // Assert
+  expect(onNext).toHaveBeenCalledTimes(1)
 })

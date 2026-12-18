@@ -13,10 +13,14 @@ interface Props {
   registerWordClick: RegisterWordClickUseCase
   /** Shown above the text, in the same card (the waveform). */
   children?: ReactNode
+  /** Controls shown at the bottom of the card, after the script (previous, play/pause, next). */
+  footer?: ReactNode
+  /** Shown at the end of the card title row (the practice status). */
+  action?: ReactNode
 }
 
 /** Shows the script with every word as a button; a click counts it as a hard word. */
-export function ScriptView({ audioId, script, registerWordClick, children }: Props) {
+export function ScriptView({ audioId, script, registerWordClick, children, footer, action }: Props) {
   const tokens = useMemo(() => splitScript(script), [script])
   const [error, setError] = useState<string>()
   const [saved, setSaved] = useState<string>()
@@ -36,9 +40,10 @@ export function ScriptView({ audioId, script, registerWordClick, children }: Pro
 
   if (tokens.length === 0)
     return (
-      <Card id="script" title="Read along" emphasis>
+      <Card id="script" title="Read along" emphasis action={action}>
         {children}
         <Message tone="info" text="This audio has no script." />
+        {footer}
       </Card>
     )
 
@@ -47,6 +52,7 @@ export function ScriptView({ audioId, script, registerWordClick, children }: Pro
       id="script"
       title="Read along"
       emphasis
+      action={action}
     >
       {children && <div className="flex flex-col gap-2 border-b border-border pb-6">{children}</div>}
       <div className="flex flex-col gap-2">
@@ -80,6 +86,7 @@ export function ScriptView({ audioId, script, registerWordClick, children }: Pro
           <span aria-hidden="true">{blurred ? 'Script blurred' : 'Script clear'}</span>
         </Label>
       </div>
+      {footer}
     </Card>
   )
 }

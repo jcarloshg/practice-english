@@ -1,35 +1,43 @@
 import { Button } from '@/components/ui/button'
-import { Pause, Play } from 'lucide-react'
+import { Pause, Play, SkipBack, SkipForward } from 'lucide-react'
 import type { SessionState } from '../../domain/practice-session'
-
-const labels: Record<SessionState, string> = {
-  idle: 'Idle',
-  playing: 'Playing',
-  waiting: 'Waiting',
-  paused: 'Paused',
-}
 
 export function PlayerControls({
   state,
   disabled,
   onPlay,
   onPause,
+  onPrevious,
+  onNext,
 }: {
   state: SessionState
   disabled: boolean
   onPlay: () => void
   onPause: () => void
+  /** Omit a handler to disable its button (no audio before or after the current one). */
+  onPrevious?: () => void
+  onNext?: () => void
 }) {
   const running = state === 'playing' || state === 'waiting'
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button type="button" onClick={running ? onPause : onPlay} disabled={disabled}>
-        {running ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-        {running ? 'Pause' : 'Play'}
+    <div className="flex flex-wrap items-center justify-center gap-3">
+      <Button type="button" size="icon" variant="outline" aria-label="Previous" title="Previous" className="size-11" onClick={onPrevious} disabled={!onPrevious}>
+        <SkipBack size={20} aria-hidden="true" />
       </Button>
-      <p role="status" className="text-sm text-muted-foreground">
-        Status: <span className="font-semibold text-foreground">{labels[state] ?? state}</span>
-      </p>
+      <Button
+        type="button"
+        size="icon"
+        aria-label={running ? 'Pause' : 'Play'}
+        title={running ? 'Pause' : 'Play'}
+        className="size-11"
+        onClick={running ? onPause : onPlay}
+        disabled={disabled}
+      >
+        {running ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
+      </Button>
+      <Button type="button" size="icon" variant="outline" aria-label="Next" title="Next" className="size-11" onClick={onNext} disabled={!onNext}>
+        <SkipForward size={20} aria-hidden="true" />
+      </Button>
     </div>
   )
 }
