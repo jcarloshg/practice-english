@@ -125,41 +125,43 @@ export function ListeningPage({ requestedId }: { requestedId?: string }) {
         </div>
       </header>
       {shownMessage && <Message tone={shownMessage === emptyMessage ? 'info' : 'error'} text={shownMessage} />}
-      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[2fr_minmax(280px,1fr)]">
-      {selected ? (
-        <ScriptView
-          audioId={selected.id}
-          script={selected.script ?? ''}
-          registerWordClick={registerWordClick}
-        >
-          {selected.duration !== undefined && (
-            <Waveform
-              status={waveform.status}
-              peaks={waveform.peaks}
-              duration={selected.duration}
-              start={values.start}
-              end={values.end}
-              onRangeChange={changeRange}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[2fr_minmax(280px,1fr)]">
+        <div className="flex flex-col gap-6">
+        {selected ? (
+          <ScriptView
+            audioId={selected.id}
+            script={selected.script ?? ''}
+            registerWordClick={registerWordClick}
+          >
+            {selected.duration !== undefined && (
+              <Waveform
+                status={waveform.status}
+                peaks={waveform.peaks}
+                duration={selected.duration}
+                start={values.start}
+                end={values.end}
+                onRangeChange={changeRange}
+              />
+            )}
+          </ScriptView>
+        ) : (
+          <Card id="script" title="Read along" emphasis>
+            <p className="text-muted-foreground">The waveform and the script appear here after you select an audio.</p>
+          </Card>
+        )}
+          <Card id="practice" title="Practice settings">
+            <PracticeSettingsForm values={values} onChange={applyValues} />
+            <PlaybackRateSlider value={rate} onChange={changeRate} />
+            <PlayerControls
+              state={state}
+              disabled={!selected}
+              onPlay={play}
+              onPause={() => useCases.pausePractice.execute()}
             />
-          )}
-        </ScriptView>
-      ) : (
-        <Card id="script" title="Read along" emphasis>
-          <p className="text-muted-foreground">The waveform and the script appear here after you select an audio.</p>
-        </Card>
-      )}
-      <Card id="practice" title="Practice settings">
-        <PracticeSettingsForm values={values} onChange={applyValues} />
-        <PlaybackRateSlider value={rate} onChange={changeRate} />
-        <PlayerControls
-          state={state}
-          disabled={!selected}
-          onPlay={play}
-          onPause={() => useCases.pausePractice.execute()}
-        />
-      </Card>
+          </Card>
+        </div>
+        <AudioList audios={audios} loading={catalog.isPending} selectedId={selected?.id} onSelect={select} />
       </div>
-      <AudioList audios={audios} loading={catalog.isPending} selectedId={selected?.id} onSelect={select} />
     </section>
   )
 }

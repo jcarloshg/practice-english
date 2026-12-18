@@ -311,3 +311,12 @@ test('shows the error when a live change is invalid', async () => {
   // Assert
   expect(await screen.findByText('TWS must be a number greater than 0')).toBeTruthy()
 })
+
+test('orders the regions: read along, practice settings, audios', () => {
+  // Arrange / Act
+  renderPage(fakeUseCases({}))
+  // Assert
+  const regions = screen.getAllByRole('region').map((r) => r.getAttribute('aria-labelledby'))
+  expect(regions.indexOf('script-heading')).toBeLessThan(regions.indexOf('practice-heading'))
+  expect(regions.indexOf('practice-heading')).toBeLessThan(regions.indexOf('audios-heading'))
+})

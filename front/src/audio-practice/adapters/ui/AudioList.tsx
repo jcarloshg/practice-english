@@ -3,7 +3,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useState } from 'react'
-import { PlayAudioButton } from '../../../audio-management/adapters/ui/PlayAudioButton'
 import type { Audio } from '../../domain/audio'
 import { Card, Skeleton } from './Card'
 
@@ -63,19 +62,18 @@ export function AudioList({
         </div>
       )}
       {visible.length > 0 && (
-        <ul className="flex flex-col divide-y divide-border">
+        <ul className="flex max-h-[32rem] flex-col gap-1 overflow-y-auto">
           {visible.map((audio) => {
             const selected = audio.id === selectedId
             return (
-              <li key={audio.id} className="flex flex-wrap items-center gap-3 py-3">
-                {audio.src && <PlayAudioButton name={audio.name} src={audio.src} />}
+              <li key={audio.id}>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   aria-pressed={selected}
                   onClick={() => onSelect(audio)}
-                  className={`h-auto min-w-0 flex-1 basis-64 justify-between gap-3 px-4 text-left font-normal whitespace-normal ${
-                    selected ? 'border-primary bg-muted text-foreground hover:bg-muted' : 'border-transparent text-foreground'
+                  className={`h-auto w-full justify-between gap-3 px-3 py-2 text-left font-normal whitespace-normal ${
+                    selected ? 'bg-muted' : ''
                   }`}
                 >
                   <span className="min-w-0">

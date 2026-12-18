@@ -23,13 +23,9 @@ export function PlayerControls({
   const running = state === 'playing' || state === 'waiting'
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Button type="button" onClick={onPlay} disabled={disabled || running}>
-        <Play size={16} aria-hidden="true" />
-        Play
-      </Button>
-      <Button type="button" variant="outline" onClick={onPause} disabled={!running} className="bg-card">
-        <Pause size={16} aria-hidden="true" />
-        Pause
+      <Button type="button" onClick={running ? onPause : onPlay} disabled={disabled}>
+        {running ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+        {running ? 'Pause' : 'Play'}
       </Button>
       <p role="status" className="text-sm text-muted-foreground">
         Status: <span className="font-semibold text-foreground">{labels[state] ?? state}</span>

@@ -61,9 +61,10 @@ test('filters the audios by title, id or script', () => {
   expect(screen.getByRole('button', { name: /^Once 02/ })).toBeTruthy()
 })
 
-test('offers a play button for each audio', () => {
+test('has one control per audio and no preview buttons', () => {
   // Arrange / Act
   render(<AudioList audios={audios} onSelect={() => {}} />)
   // Assert
-  expect(screen.getByRole('button', { name: 'Play Once 01' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /^Play / })).toBeNull()
+  expect(screen.getAllByRole('listitem').every((li) => li.querySelectorAll('button').length === 1)).toBe(true)
 })
