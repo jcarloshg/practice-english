@@ -14,6 +14,16 @@ The first start downloads the model (about 2 GB for the default, 3–10 minutes 
 
 Stop with `docker compose -f model/docker-compose.yml down` (the downloaded model stays in `model/data/`; delete that folder to remove it).
 
+## Choosing a model in the app
+
+The Write pages list every installed model that can write text (`GET /write/models`), and the learner's choice writes the sentences and scores the answers. Pull a model to add it:
+
+```sh
+docker compose -f model/docker-compose.yml exec ollama ollama pull qwen2.5:3b
+```
+
+`OLLAMA_MODEL` is the default, used until the learner chooses.
+
 ## Settings
 
 | Name | Default | Used by |
@@ -39,3 +49,4 @@ Pick the model with the most valid replies and in-range scores at an acceptable 
 
 - `The AI model is not available` on the Write page: Docker is not running, the stack is not up, or the model is still downloading. Run `docker compose -f model/docker-compose.yml ps`.
 - Slow answers: Docker on a Mac uses the CPU only. Use a smaller model or raise `OLLAMA_TIMEOUT_SECONDS`.
+- One model always fails as "not available": it may not fit in Docker's memory (the Ollama log shows `signal: killed`). `gemma4:12b` needs more than 7.7 GiB. Raise the memory limit in Docker Desktop or pick a smaller model.

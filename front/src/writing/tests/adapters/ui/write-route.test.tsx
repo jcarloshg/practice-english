@@ -130,7 +130,7 @@ test('checking another part updates the address and Continue starts one practice
   // Assert
   expect(await screen.findByText('Grammar: Parts of speech: Nouns, Verbs')).toBeTruthy()
   expect(fake.gateway.startPractice).toHaveBeenCalledTimes(1)
-  expect(fake.gateway.startPractice).toHaveBeenCalledWith('Parts of speech: Nouns, Verbs')
+  expect(fake.gateway.startPractice).toHaveBeenCalledWith('Parts of speech: Nouns, Verbs', 'llama3.2:3b')
   expect(router.state.location.search).toEqual({ session: 100 })
 })
 

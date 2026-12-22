@@ -82,5 +82,11 @@ export const messages = {
   partsSelected: (count: number) => `${count} selected`,
   partsNoneSelected: 'Choose at least one part of speech',
   partsContinue: 'Continue',
+  // The model selector.
+  modelSelectLabel: 'AI model',
+  modelSelectHint: 'Used for new sentences and scores.',
+  loadingModels: 'Loading the models',
+  reloadModels: 'Reload models',
+  noModels: 'No models are installed. Add one with: docker compose -f model/docker-compose.yml exec ollama ollama pull llama3.2:3b',
   partsRole: (role: string) => `What it does: ${role}`,
 } as const

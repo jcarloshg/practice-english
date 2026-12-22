@@ -7,22 +7,24 @@ from src.main import create_app
 from src.writing.adapters.http.writing_router import create_writing_router
 from src.writing.application.get_conversation import GetConversation
 from src.writing.application.get_latest_conversation import GetLatestConversation
+from src.writing.application.list_models import ListModels
 from src.writing.application.list_sentences import ListSentences
 from src.writing.application.new_sentence import NewSentence
 from src.writing.application.start_practice import StartPractice
 from src.writing.application.submit_attempt import SubmitAttempt
 from src.writing.domain.errors import InvalidModelReply, ModelTimeout, ModelUnavailable
 from src.writing.ports.writing_model import Evaluation
-from tests.writing.fakes import FakeWritingModel, InMemoryPracticeRepository
+from tests.writing.fakes import FakeWritingModel, FakeWritingModels, InMemoryPracticeRepository
 
 
-def make_client(model=None):
-    repo, model = InMemoryPracticeRepository(), model or FakeWritingModel()
+def make_client(model=None, models=None):
+    repo = InMemoryPracticeRepository()
+    models = models or FakeWritingModels(model or FakeWritingModel())
     app = FastAPI()
     app.include_router(
         create_writing_router(
-            StartPractice(repo, model), NewSentence(repo, model), SubmitAttempt(repo, model), GetConversation(repo), GetLatestConversation(repo),
-            ListSentences(repo),
+            StartPractice(repo, models), NewSentence(repo, models), SubmitAttempt(repo, models), GetConversation(repo), GetLatestConversation(repo),
+            ListSentences(repo), ListModels(models),
         )
     )
     return TestClient(app)
@@ -107,11 +109,11 @@ def test_the_app_wires_the_writing_router_and_resumes_from_the_database(tmp_path
     audios = tmp_path / "audios"
     audios.mkdir()
     config = Config(audios, tmp_path / "t.db")
-    first = TestClient(create_app(config, writing_model=FakeWritingModel(sentences=["Hola"])))
+    first = TestClient(create_app(config, writing_models=FakeWritingModels(FakeWritingModel(sentences=["Hola"]))))
     first.post("/write/sessions", json={"grammar": "greetings"})
     first.post("/write/sentences/1/attempts", json={"answer": "Hello"})
 
-    resumed = TestClient(create_app(config, writing_model=FakeWritingModel())).get("/write/sessions/latest").json()
+    resumed = TestClient(create_app(config, writing_models=FakeWritingModels(FakeWritingModel()))).get("/write/sessions/latest").json()
 
     assert resumed["grammar"] == "greetings" and resumed["sentences"][0]["attempts"][0]["answer"] == "Hello"
 
@@ -119,7 +121,7 @@ def test_the_app_wires_the_writing_router_and_resumes_from_the_database(tmp_path
 def test_cors_allows_post_from_the_frontend(tmp_path):
     audios = tmp_path / "audios"
     audios.mkdir()
-    client = TestClient(create_app(Config(audios, tmp_path / "t.db"), writing_model=FakeWritingModel()))
+    client = TestClient(create_app(Config(audios, tmp_path / "t.db"), writing_models=FakeWritingModels(FakeWritingModel())))
 
     response = client.options(
         "/write/sessions", headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "POST"}
@@ -178,3 +180,63 @@ def test_a_reply_without_a_usable_right_answer_returns_502_and_saves_nothing():
 
     assert response.status_code == 502 and response.json()["code"] == "invalid_model_reply"
     assert client.get("/write/sessions/1").json()["sentences"][0]["attempts"] == []
+
+
+def two_models():
+    default = FakeWritingModel(sentences=["Uno"], name="llama3.2:3b")
+    other = FakeWritingModel(sentences=["Dos"], name="gemma4:12b")
+    return default, other, FakeWritingModels(default, other)
+
+
+def test_get_models_lists_the_enabled_models_and_the_default():
+    _, _, models = two_models()
+
+    response = make_client(models=models).get("/write/models")
+
+    assert response.status_code == 200
+    assert response.json() == {"models": ["gemma4:12b", "llama3.2:3b"], "default": "llama3.2:3b"}
+
+
+def test_get_models_has_a_null_default_when_it_is_not_enabled():
+    response = make_client(models=FakeWritingModels(FakeWritingModel(name="qwen"), default=False)).get("/write/models")
+
+    assert response.json() == {"models": ["qwen"], "default": None}
+
+
+@pytest.mark.parametrize("error, status, code", [(ModelUnavailable(), 503, "model_unavailable"), (ModelTimeout(), 504, "model_timeout")])
+def test_get_models_reports_a_failing_list(error, status, code):
+    response = make_client(models=FakeWritingModels(failure=error)).get("/write/models")
+
+    assert (response.status_code, response.json()["code"]) == (status, code)
+
+
+def test_the_three_posts_use_the_model_sent():
+    default, other, models = two_models()
+    client = make_client(models=models)
+
+    client.post("/write/sessions", json={"grammar": "past", "model": "gemma4:12b"})
+    client.post("/write/sessions/1/sentences", json={"model": "gemma4:12b"})
+    client.post("/write/sentences/1/attempts", json={"answer": "One", "model": "gemma4:12b"})
+
+    assert len(other.sentence_calls) == 2 and len(other.evaluate_calls) == 1
+    assert default.sentence_calls == [] and default.evaluate_calls == []
+
+
+@pytest.mark.parametrize(
+    "path, body",
+    [
+        ("/write/sessions", {"grammar": "past", "model": "nope"}),
+        ("/write/sessions/1/sentences", {"model": "nope"}),
+        ("/write/sentences/1/attempts", {"answer": "x", "model": "nope"}),
+    ],
+)
+def test_an_unknown_model_is_rejected_and_nothing_is_saved(path, body):
+    client = make_client()
+    client.post("/write/sessions", json={"grammar": "future"})
+    before = client.get("/write/sentences").json()
+
+    response = client.post(path, json=body)
+
+    assert (response.status_code, response.json()["code"]) == (422, "model_not_available")
+    assert client.get("/write/sentences").json() == before
+    assert client.get("/write/sessions/latest").json()["id"] == 1

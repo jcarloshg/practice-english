@@ -168,3 +168,28 @@ test('no match explains it and Clear filters brings every sentence back', async 
   expect(screen.getByText('Showing 2 of 2 sentences')).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull()
 })
+
+test('remembers the chosen model for the next visit', async () => {
+  // Arrange
+  const first = renderHome()
+  fireEvent.change(await screen.findByRole('combobox', { name: 'AI model' }), { target: { value: 'gemma4:12b' } })
+  cleanup()
+  // Act
+  renderHome(first.fake)
+  // Assert
+  const select = (await screen.findByRole('combobox', { name: 'AI model' })) as HTMLSelectElement
+  expect(select.value).toBe('gemma4:12b')
+})
+
+test('when the models cannot be listed the sentences still show and Reload models works', async () => {
+  // Arrange
+  const fake = createFakeWriting({ saved: sessions })
+  fake.failNext('listModels', writingError('network'))
+  renderHome(fake)
+  // Act
+  const reload = await screen.findByRole('button', { name: 'Reload models' })
+  expect(await screen.findByText('He vivido aquí.')).toBeTruthy()
+  fireEvent.click(reload)
+  // Assert
+  expect(await screen.findByRole('combobox', { name: 'AI model' })).toBeTruthy()
+})

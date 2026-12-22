@@ -30,6 +30,10 @@ class SentenceNotFound(Exception):
     pass
 
 
+class ModelNotAvailable(Exception):
+    """The learner asked for a model that is not enabled."""
+
+
 class ModelError(Exception):
     """A failure of the AI model. `session_id` is set when a session already exists, so the caller can retry."""
 

@@ -3,12 +3,21 @@ from pydantic import BaseModel
 from ...domain.entities import Attempt, Conversation, PracticeSentence, SentenceSummary
 
 
-class GrammarIn(BaseModel):
+class ModelIn(BaseModel):
+    model: str | None = None
+
+
+class GrammarIn(ModelIn):
     grammar: str
 
 
-class AnswerIn(BaseModel):
+class AnswerIn(ModelIn):
     answer: str
+
+
+class ModelsOut(BaseModel):
+    models: list[str]
+    default: str | None
 
 
 class AttemptOut(BaseModel):

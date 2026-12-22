@@ -1,4 +1,5 @@
 import { writingError, type WritingError, type WritingErrorKind } from '../domain/errors'
+import type { ModelCatalog } from '../domain/models'
 import type { Attempt, Conversation, SentenceStatus, SentenceSummary } from '../domain/writing'
 import type { WritingGateway } from '../ports/outbound/writing-gateway'
 
@@ -33,6 +34,7 @@ const KINDS: Record<string, Exclude<WritingErrorKind, 'validation' | 'network'>>
   model_unavailable: 'model-unavailable',
   model_timeout: 'timeout',
   invalid_model_reply: 'bad-reply',
+  model_not_available: 'model-not-enabled',
   not_found: 'not-found',
 }
 
@@ -67,16 +69,21 @@ export class ApiWritingGateway implements WritingGateway {
     this.fetchJson = fetchJson
   }
 
-  async startPractice(grammar: string) {
-    return toConversation(await this.request<ApiConversation>('POST', '/write/sessions', { grammar }))
+  async startPractice(grammar: string, model?: string) {
+    return toConversation(await this.request<ApiConversation>('POST', '/write/sessions', { grammar, model }))
   }
 
-  async newSentence(sessionId: number) {
-    return toConversation(await this.request<ApiConversation>('POST', `/write/sessions/${sessionId}/sentences`))
+  async newSentence(sessionId: number, model?: string) {
+    return toConversation(await this.request<ApiConversation>('POST', `/write/sessions/${sessionId}/sentences`, model ? { model } : undefined))
   }
 
-  async submitAttempt(sentenceId: number, answer: string) {
-    return toAttempt(await this.request<ApiAttempt>('POST', `/write/sentences/${sentenceId}/attempts`, { answer }))
+  async submitAttempt(sentenceId: number, answer: string, model?: string) {
+    return toAttempt(await this.request<ApiAttempt>('POST', `/write/sentences/${sentenceId}/attempts`, { answer, model }))
+  }
+
+  async listModels(): Promise<ModelCatalog> {
+    const body = await this.request<{ models: string[]; default: string | null }>('GET', '/write/models')
+    return { models: body.models, defaultModel: body.default }
   }
 
   async getConversation(sessionId: number) {

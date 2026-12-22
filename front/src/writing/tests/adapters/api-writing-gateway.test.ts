@@ -132,3 +132,35 @@ test('an attempt without a right answer maps to null', async () => {
   // Assert
   expect(attempt.rightAnswer).toBeNull()
 })
+
+test('sends the chosen model with the three calls that use it', async () => {
+  // Arrange
+  const { gateway, fetchJson } = gatewayReplying(201, apiConversation)
+  // Act
+  await gateway.startPractice('future', 'm')
+  await gateway.newSentence(7, 'm')
+  await gateway.submitAttempt(12, 'I will go', 'm')
+  // Assert
+  expect(fetchJson.mock.calls.map(([, init]) => init?.body)).toEqual([
+    '{"grammar":"future","model":"m"}',
+    '{"model":"m"}',
+    '{"answer":"I will go","model":"m"}',
+  ])
+})
+
+test('maps the list of models', async () => {
+  // Arrange
+  const { gateway, fetchJson } = gatewayReplying(200, { models: ['a'], default: null })
+  // Act
+  const catalog = await gateway.listModels()
+  // Assert
+  expect(catalog).toEqual({ models: ['a'], defaultModel: null })
+  expect(fetchJson.mock.calls[0][0]).toBe('http://api.test/write/models')
+})
+
+test('maps a rejected model to its own kind', async () => {
+  // Arrange
+  const { gateway } = gatewayReplying(422, { code: 'model_not_available', message: 'x' })
+  // Act / Assert
+  await expect(gateway.submitAttempt(1, 'a', 'gone')).rejects.toMatchObject({ kind: 'model-not-enabled' })
+})

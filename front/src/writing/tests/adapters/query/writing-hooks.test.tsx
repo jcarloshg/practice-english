@@ -19,6 +19,9 @@ const attempt = { id: 1, answer: 'a', score: 50, feedback: 'f', rightAnswer: nul
 
 function useCases(over: Partial<WritingUseCases> = {}): WritingUseCases {
   return {
+    listModels: { execute: vi.fn(async () => ok({ models: ['m'], defaultModel: 'm' })) },
+    getPreferredModel: { execute: vi.fn(() => undefined) },
+    savePreferredModel: { execute: vi.fn() },
     startPractice: { execute: vi.fn(async () => ok(conversation)) },
     newSentence: { execute: vi.fn(async () => ok(conversation)) },
     submitAttempt: { execute: vi.fn(async () => ok(attempt)) },

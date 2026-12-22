@@ -11,9 +11,9 @@ export class StartPractice implements StartPracticeUseCase {
     this.gateway = gateway
   }
 
-  async execute(grammar: string) {
+  async execute(grammar: string, model?: string) {
     const valid = validateGrammar(grammar)
     if (!valid.ok) return fail(valid.error)
-    return callGateway(() => this.gateway.startPractice(valid.value))
+    return callGateway(() => this.gateway.startPractice(valid.value, model))
   }
 }

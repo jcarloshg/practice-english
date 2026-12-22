@@ -104,7 +104,7 @@ test('starting a practice shows the Spanish sentence and the English answer fiel
   expect(await screen.findByText('Frase 1')).toBeTruthy()
   expect(screen.getByText('Grammar: future')).toBeTruthy()
   expect(screen.getByLabelText('Your English translation')).toBeTruthy()
-  expect(fake.gateway.startPractice).toHaveBeenCalledWith('future')
+  expect(fake.gateway.startPractice).toHaveBeenCalledWith('future', 'llama3.2:3b')
 })
 
 test('an attempt shows the score as text with a mark, the feedback, and returns focus to a cleared field', async () => {
@@ -170,7 +170,7 @@ test('practice another sentence adds a new sentence on the same grammar', async 
   await userEvent.click(await screen.findByRole('button', { name: 'Practice another sentence' }))
   // Assert
   expect(await screen.findByText('Frase 2')).toBeTruthy()
-  expect(fake.gateway.newSentence).toHaveBeenCalledWith(5)
+  expect(fake.gateway.newSentence).toHaveBeenCalledWith(5, 'llama3.2:3b')
   expect(screen.getByLabelText('Your English translation')).toBeTruthy()
 })
 
@@ -183,7 +183,7 @@ test('change grammar starts a new practice and can go back', async () => {
   await userEvent.type(screen.getByLabelText('Grammar to practice'), 'conditionals')
   await userEvent.click(screen.getByRole('button', { name: 'Start practice' }))
   expect(await screen.findByText('Grammar: conditionals')).toBeTruthy()
-  expect(fake.gateway.startPractice).toHaveBeenCalledWith('conditionals')
+  expect(fake.gateway.startPractice).toHaveBeenCalledWith('conditionals', 'llama3.2:3b')
 })
 
 test('a model error on the first sentence shows a plain message, keeps the text, and retries on the saved session', async () => {
@@ -203,7 +203,7 @@ test('a model error on the first sentence shows a plain message, keeps the text,
   // Assert
   expect(await screen.findByText('Frase 1')).toBeTruthy()
   expect(fake.gateway.startPractice).toHaveBeenCalledTimes(1)
-  expect(fake.gateway.newSentence).toHaveBeenCalledWith(100)
+  expect(fake.gateway.newSentence).toHaveBeenCalledWith(100, 'llama3.2:3b')
 })
 
 test('a model error on an answer keeps the typed text and shows no raw error', async () => {
@@ -251,7 +251,7 @@ test('a session without a sentence offers to get one', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Get a sentence' }))
   // Assert
   expect(await screen.findByText('Frase 1')).toBeTruthy()
-  expect(fake.gateway.newSentence).toHaveBeenCalledWith(5)
+  expect(fake.gateway.newSentence).toHaveBeenCalledWith(5, 'llama3.2:3b')
 })
 
 test('a failing load shows a message and retries', async () => {
@@ -377,4 +377,41 @@ test('the right answer shows in the chat after an attempt', async () => {
   // Assert
   expect(await screen.findByText('Right answer')).toBeTruthy()
   expect(screen.getByText('Right: I live here')).toBeTruthy()
+})
+
+const pickModel = async (name: string) => {
+  const select = await screen.findByRole('combobox', { name: 'AI model' })
+  fireEvent.change(select, { target: { value: name } })
+}
+
+test('the chosen model is used to start, check the answer and ask for another', async () => {
+  // Arrange
+  const { fake } = renderPage(createFakeWriting({ scores: [95] }))
+  await pickModel('gemma4:12b')
+  await userEvent.type(screen.getByLabelText('Grammar to practice'), 'future')
+  // Act
+  await userEvent.click(screen.getByRole('button', { name: 'Start practice' }))
+  await userEvent.type(await screen.findByLabelText('Your English translation'), 'I will go')
+  await userEvent.click(screen.getByRole('button', { name: 'Check my answer' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Practice another sentence' }))
+  // Assert
+  await waitFor(() => expect(fake.gateway.newSentence).toHaveBeenCalledWith(100, 'gemma4:12b'))
+  expect(fake.gateway.startPractice).toHaveBeenCalledWith('future', 'gemma4:12b')
+  expect(fake.gateway.submitAttempt).toHaveBeenCalledWith(expect.any(Number), 'I will go', 'gemma4:12b')
+  expect(fake.preferred()).toBe('gemma4:12b')
+})
+
+test('a rejected model shows a plain message and reloads the list', async () => {
+  // Arrange
+  const fake = createFakeWriting({ saved: [saved()], preferred: 'gemma4:12b' })
+  renderPage(fake, 5)
+  await userEvent.type(await screen.findByLabelText('Your English translation'), 'I lived')
+  await screen.findByRole('combobox', { name: 'AI model' })
+  fake.setModels({ models: ['llama3.2:3b'], defaultModel: 'llama3.2:3b' })
+  fake.failNext('submitAttempt', writingError('model-not-enabled'))
+  // Act
+  await userEvent.click(screen.getByRole('button', { name: 'Check my answer' }))
+  // Assert
+  expect((await screen.findByRole('alert')).textContent).toContain('That model is not available')
+  await waitFor(() => expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['llama3.2:3b']))
 })

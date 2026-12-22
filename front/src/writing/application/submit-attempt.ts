@@ -11,9 +11,9 @@ export class SubmitAttempt implements SubmitAttemptUseCase {
     this.gateway = gateway
   }
 
-  async execute(sentenceId: number, answer: string) {
+  async execute(sentenceId: number, answer: string, model?: string) {
     const valid = validateAnswer(answer)
     if (!valid.ok) return fail(valid.error)
-    return callGateway(() => this.gateway.submitAttempt(sentenceId, valid.value))
+    return callGateway(() => this.gateway.submitAttempt(sentenceId, valid.value, model))
   }
 }

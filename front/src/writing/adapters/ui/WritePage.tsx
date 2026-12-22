@@ -7,6 +7,7 @@ import { grammarOfParts, type PartKey } from '../../domain/parts-of-speech'
 import { currentSentence, type Conversation as ConversationData } from '../../domain/writing'
 import { useConversation } from '../query/use-conversation'
 import { useNewSentence } from '../query/use-new-sentence'
+import { useSelectedModel } from '../query/use-selected-model'
 import { useStartPractice } from '../query/use-start-practice'
 import { useSubmitAttempt } from '../query/use-submit-attempt'
 import { Composer } from './Composer'
@@ -16,6 +17,7 @@ import { PartsPicker } from './PartsPicker'
 import { PinnedSentence } from './PinnedSentence'
 import { isPlainClick } from './is-plain-click'
 import { messages } from './messages'
+import { ModelSelect } from './ModelSelect'
 import { WriteEmptyState } from './WriteEmptyState'
 import { WriteSkeleton } from './WriteSkeleton'
 
@@ -52,9 +54,10 @@ export function WritePage({
   onChangeParts?: (parts: PartKey[]) => void
 }) {
   const conversation = useConversation(sessionId)
-  const start = useStartPractice()
-  const newSentence = useNewSentence()
-  const submit = useSubmitAttempt()
+  const model = useSelectedModel()
+  const start = useStartPractice(model.selected)
+  const newSentence = useNewSentence(model.selected)
+  const submit = useSubmitAttempt(model.selected)
   const [grammar, setGrammar] = useState('')
   const [answer, setAnswer] = useState('')
   const [changing, setChanging] = useState(false)
@@ -106,6 +109,14 @@ export function WritePage({
         {pinned && <PinnedSentence text={pinned.text} />}
       </header>
       <p className="text-muted-foreground">{messages.subtitle}</p>
+      <ModelSelect
+        models={model.catalog.data?.models}
+        value={model.selected}
+        onChange={model.select}
+        error={model.catalog.isError ? errorMessage(model.catalog.error) : undefined}
+        onRetry={() => model.catalog.refetch()}
+        disabled={working}
+      />
       {renderBody()}
     </section>
   )

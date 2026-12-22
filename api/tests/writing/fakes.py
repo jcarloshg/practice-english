@@ -1,5 +1,6 @@
 from dataclasses import replace
 
+from src.writing.domain.errors import ModelNotAvailable
 from src.writing.domain.entities import Attempt, Conversation, PracticeSentence, PracticeSession, SentenceSummary
 from src.writing.ports.writing_model import Evaluation
 
@@ -37,6 +38,32 @@ class FakeWritingModel:
         evaluation = self._next(self._evaluations)
         # Most tests do not care about the right answer: give a valid one unless the test sets its own value.
         return replace(evaluation, right_answer=DEFAULT_RIGHT_ANSWER) if evaluation.right_answer is None else evaluation
+
+
+class FakeWritingModels:
+    """The first model is the default. `failure` is raised when the list is needed, as if Ollama were down."""
+
+    def __init__(self, *models, default=True, failure=None):
+        self._models = list(models) or [FakeWritingModel()]
+        self._has_default = default
+        self.failure = failure
+        self.selected: list[str | None] = []
+
+    def select(self, name):
+        self.selected.append(name)
+        if name is None:
+            return self._models[0]
+        if self.failure:
+            raise self.failure
+        found = next((m for m in self._models if m.name == name), None)
+        if found is None:
+            raise ModelNotAvailable(name)
+        return found
+
+    def available(self):
+        if self.failure:
+            raise self.failure
+        return sorted(m.name for m in self._models), self._models[0].name if self._has_default else None
 
 
 class InMemoryPracticeRepository:

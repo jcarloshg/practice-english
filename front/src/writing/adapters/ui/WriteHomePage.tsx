@@ -4,10 +4,12 @@ import { Card, Skeleton } from '../../../audio-practice/adapters/ui/Card'
 import { errorMessage } from '../../../query/error-message'
 import type { PartKey } from '../../domain/parts-of-speech'
 import { filterSentences, modelsOf, noFilters, type SentenceFilters } from '../../domain/writing'
+import { useSelectedModel } from '../query/use-selected-model'
 import { useSentences } from '../query/use-sentences'
 import { Button } from '@/components/ui/button'
 import { isPlainClick } from './is-plain-click'
 import { messages } from './messages'
+import { ModelSelect } from './ModelSelect'
 import { SentenceFilters as SentenceFiltersForm } from './SentenceFilters'
 import { SentenceList } from './SentenceList'
 import { PartsOfSpeechCards } from './PartsOfSpeechCards'
@@ -15,7 +17,8 @@ import { WriteHomeEmpty } from './WriteHomeEmpty'
 
 /**
  * The Write home. Task: the learner wants to see which sentences they practiced and what is still pending, then
- * start a new practice or reopen one. Regions: header with the one primary action, then the list (focal point).
+ * start a new practice or reopen one. Regions: header with the one primary action, the model
+ * field, the parts of speech, then the list (focal point).
  */
 export function WriteHomePage({
   onNewPractice,
@@ -27,6 +30,7 @@ export function WriteHomePage({
   onOpenPart: (key: PartKey) => void
 }) {
   const sentences = useSentences()
+  const model = useSelectedModel()
   const [filters, setFilters] = useState<SentenceFilters>(noFilters)
 
   return (
@@ -49,6 +53,13 @@ export function WriteHomePage({
           </a>
         </Button>
       </header>
+      <ModelSelect
+        models={model.catalog.data?.models}
+        value={model.selected}
+        onChange={model.select}
+        error={model.catalog.isError ? errorMessage(model.catalog.error) : undefined}
+        onRetry={() => model.catalog.refetch()}
+      />
       <PartsOfSpeechCards onOpen={onOpenPart} />
       {renderBody()}
     </section>

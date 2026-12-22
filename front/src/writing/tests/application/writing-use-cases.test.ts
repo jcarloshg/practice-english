@@ -14,6 +14,7 @@ const attempt: Attempt = { id: 1, answer: 'a', score: 80, feedback: 'f', rightAn
 
 function fakeGateway(overrides: Partial<WritingGateway> = {}): WritingGateway {
   return {
+    listModels: vi.fn(async () => ({ models: ['m'], defaultModel: 'm' })),
     startPractice: vi.fn(async () => conversation),
     newSentence: vi.fn(async () => conversation),
     submitAttempt: vi.fn(async () => attempt),
@@ -41,7 +42,7 @@ test('start practice sends the trimmed grammar to the gateway', async () => {
   const result = await new StartPractice(gateway).execute('  future ')
   // Assert
   expect(result).toEqual({ ok: true, value: conversation })
-  expect(gateway.startPractice).toHaveBeenCalledWith('future')
+  expect(gateway.startPractice).toHaveBeenCalledWith('future', undefined)
 })
 
 test('submit attempt validates the answer and delegates the trimmed text', async () => {
@@ -54,7 +55,7 @@ test('submit attempt validates the answer and delegates the trimmed text', async
   // Assert
   expect(empty.ok).toBe(false)
   expect(valid).toEqual({ ok: true, value: attempt })
-  expect(gateway.submitAttempt).toHaveBeenCalledExactlyOnceWith(7, 'I go')
+  expect(gateway.submitAttempt).toHaveBeenCalledExactlyOnceWith(7, 'I go', undefined)
 })
 
 test('new sentence, get conversation and get latest delegate to the gateway', async () => {
@@ -68,7 +69,7 @@ test('new sentence, get conversation and get latest delegate to the gateway', as
   ]
   // Assert
   expect(results.every((r) => r.ok)).toBe(true)
-  expect(gateway.newSentence).toHaveBeenCalledWith(3)
+  expect(gateway.newSentence).toHaveBeenCalledWith(3, undefined)
   expect(gateway.getConversation).toHaveBeenCalledWith(3)
 })
 

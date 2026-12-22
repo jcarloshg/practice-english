@@ -1,4 +1,4 @@
-export type WritingErrorKind = 'validation' | 'model-unavailable' | 'timeout' | 'bad-reply' | 'not-found' | 'network'
+export type WritingErrorKind = 'validation' | 'model-unavailable' | 'timeout' | 'bad-reply' | 'model-not-enabled' | 'not-found' | 'network'
 
 /** A failure the learner can act on. `message` is plain text, never a raw error (UX-023). */
 export interface WritingError {
@@ -12,6 +12,7 @@ const DEFAULT_MESSAGES: Record<Exclude<WritingErrorKind, 'validation'>, string> 
   'model-unavailable': 'The AI model is not available. Make sure it is running and try again.',
   timeout: 'The AI model took too long to answer. Try again.',
   'bad-reply': 'The AI model gave an answer we could not use. Try again.',
+  'model-not-enabled': 'That model is not available. Choose another one.',
   'not-found': 'We could not find that practice.',
   network: 'Could not reach the server. Check that the API is running and try again.',
 }

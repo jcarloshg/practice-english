@@ -5,15 +5,15 @@ from src.writing.application.start_practice import StartPractice
 from src.writing.application.submit_attempt import SubmitAttempt
 from src.writing.domain.errors import SessionNotFound
 from src.writing.ports.writing_model import Evaluation
-from tests.writing.fakes import FakeWritingModel, InMemoryPracticeRepository
+from tests.writing.fakes import FakeWritingModel, FakeWritingModels, InMemoryPracticeRepository
 
 
 def test_get_conversation_returns_sentences_with_attempts_in_order():
     repo = InMemoryPracticeRepository()
     model = FakeWritingModel(evaluations=[Evaluation(40, "a"), Evaluation(92, "b")])
-    StartPractice(repo, model).execute("future")
-    SubmitAttempt(repo, model).execute(1, "first")
-    SubmitAttempt(repo, model).execute(1, "second")
+    StartPractice(repo, FakeWritingModels(model)).execute("future")
+    SubmitAttempt(repo, FakeWritingModels(model)).execute(1, "first")
+    SubmitAttempt(repo, FakeWritingModels(model)).execute(1, "second")
 
     conversation = GetConversation(repo).execute(1)
 

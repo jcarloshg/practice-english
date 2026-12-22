@@ -9,7 +9,7 @@ export class NewSentence implements NewSentenceUseCase {
     this.gateway = gateway
   }
 
-  execute(sessionId: number) {
-    return callGateway(() => this.gateway.newSentence(sessionId))
+  execute(sessionId: number, model?: string) {
+    return callGateway(() => this.gateway.newSentence(sessionId, model))
   }
 }
