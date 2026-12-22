@@ -2,6 +2,7 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Button } from '@/components/ui/button'
 import { useMemo, useState, type ReactNode } from 'react'
+import { toast } from 'sonner'
 import { splitScript } from '../../domain/script'
 import type { RegisterWordClickUseCase } from '../../ports/inbound/use-cases'
 import { Card } from './Card'
@@ -23,7 +24,6 @@ interface Props {
 export function ScriptView({ audioId, script, registerWordClick, children, footer, action }: Props) {
   const tokens = useMemo(() => splitScript(script), [script])
   const [error, setError] = useState<string>()
-  const [saved, setSaved] = useState<string>()
   const [blurred, setBlurred] = useState(false)
 
   async function click(text: string) {
@@ -31,32 +31,35 @@ export function ScriptView({ audioId, script, registerWordClick, children, foote
     const result = await registerWordClick.execute(audioId, text)
     if (result.ok) {
       const count = result.value
-      setSaved(`Saved "${text}" as a hard word (${count} ${count === 1 ? 'click' : 'clicks'}).`)
+      toast.success(`Saved "${text}" as a hard word (${count} ${count === 1 ? 'click' : 'clicks'}).`)
     } else {
-      setSaved(undefined)
       setError(result.error.message)
     }
   }
+
+  const controls = footer && <div className="flex justify-center">{footer}</div>
 
   if (tokens.length === 0)
     return (
       <Card id="script" title="Read along" emphasis action={action}>
         {children}
         <Message tone="info" text="This audio has no script." />
-        {footer}
+        {controls}
       </Card>
     )
 
   return (
-    <Card
-      id="script"
-      title="Read along"
-      emphasis
-      action={action}
-    >
-      {children && <div className="flex flex-col gap-2 border-b border-border pb-6">{children}</div>}
-      <div className="flex flex-col gap-2">
-      <p className="text-sm text-muted-foreground">{blurred ? 'Turn off the blur to click words.' : 'Click a word you could not understand.'}</p>
+    <Card id="script" title="Read along" emphasis action={action}>
+      {children && <div className="flex flex-col gap-2">{children}</div>}
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <p className="text-sm text-muted-foreground">
+          {blurred ? 'Turn off the blur to click words.' : 'Click a word you could not understand.'}
+        </p>
+        <Label className="cursor-pointer gap-3 font-semibold">
+          <Switch checked={blurred} onCheckedChange={setBlurred} aria-controls="script-text" aria-label="Blur script" />
+          <span aria-hidden="true">{blurred ? 'Script blurred' : 'Script clear'}</span>
+        </Label>
+      </div>
       <p id="script-text" data-testid="script-text" className={`max-w-2xl text-2xl leading-[3rem] text-foreground ${blurred ? 'blur-sm select-none' : ''}`}>
         {tokens.map((token, index) =>
           token.kind === 'word' ? (
@@ -75,18 +78,8 @@ export function ScriptView({ audioId, script, registerWordClick, children, foote
           ),
         )}
       </p>
-      <p role="status" className="min-h-6 text-sm text-muted-foreground">
-        {saved && <><span aria-hidden="true">&#10003; </span>{saved}</>}
-      </p>
       {error && <Message text={error} />}
-      </div>
-      <div className="flex flex-col gap-4">
-        <Label className="cursor-pointer gap-3 self-start font-semibold">
-          <Switch checked={blurred} onCheckedChange={setBlurred} aria-controls="script-text" aria-label="Blur script" />
-          <span aria-hidden="true">{blurred ? 'Script blurred' : 'Script clear'}</span>
-        </Label>
-      </div>
-      {footer}
+      {controls}
     </Card>
   )
 }

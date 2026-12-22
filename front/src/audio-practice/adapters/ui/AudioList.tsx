@@ -62,7 +62,7 @@ export function AudioList({
         </div>
       )}
       {visible.length > 0 && (
-        <ul className="flex max-h-[32rem] flex-col gap-1 overflow-y-auto">
+        <ul className="flex max-h-[32rem] flex-col lg:max-h-[calc(100vh-22rem)] gap-1 overflow-y-auto">
           {visible.map((audio) => {
             const selected = audio.id === selectedId
             return (

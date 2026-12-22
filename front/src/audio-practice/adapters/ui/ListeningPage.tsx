@@ -130,7 +130,7 @@ export function ListeningPage({ requestedId }: { requestedId?: string }) {
 
   return (
     <section className="flex flex-col gap-6">
-      <header className="flex flex-col gap-4">
+      <header className="z-10 flex flex-col gap-4 border-b border-border bg-background py-4 md:sticky md:top-0">
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-semibold tracking-tight">Listening</h1>
           <p className="max-w-2xl text-foreground">
@@ -171,7 +171,9 @@ export function ListeningPage({ requestedId }: { requestedId?: string }) {
             <PlaybackRateSlider value={rate} onChange={changeRate} />
           </Card>
         </div>
-        <AudioList audios={audios} loading={catalog.isPending} selectedId={selected?.id} onSelect={select} />
+        <div className="lg:sticky lg:top-32">
+          <AudioList audios={audios} loading={catalog.isPending} selectedId={selected?.id} onSelect={select} />
+        </div>
       </div>
     </section>
   )

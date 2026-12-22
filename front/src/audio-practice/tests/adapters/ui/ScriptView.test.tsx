@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { fail, ok } from '../../../domain/result'
+import { Toaster } from '@/components/ui/sonner'
 import { ScriptView } from '../../../adapters/ui/ScriptView'
 
 afterEach(cleanup)
@@ -60,13 +61,18 @@ test('renders 2000 words within 500 ms', () => {
   expect(within(screen.getByTestId('script-text')).getAllByRole('button')).toHaveLength(2000)
 })
 
-test('announces the saved word and its new count', async () => {
+test('shows a toast with the saved word and its new count', async () => {
   // Arrange
-  render(<ScriptView audioId="1" script="Hello world" registerWordClick={{ execute: vi.fn(async () => ok(3)) }} />)
+  render(
+    <>
+      <Toaster />
+      <ScriptView audioId="1" script="Hello world" registerWordClick={{ execute: vi.fn(async () => ok(3)) }} />
+    </>,
+  )
   // Act
   screen.getByRole('button', { name: 'Hello' }).click()
   // Assert
-  expect((await screen.findByRole('status')).textContent).toContain('Saved "Hello" as a hard word (3 clicks).')
+  expect(await screen.findByText('Saved "Hello" as a hard word (3 clicks).')).toBeTruthy()
 })
 
 test('blurs and clears the script text with the switch', () => {

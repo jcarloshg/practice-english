@@ -8,6 +8,7 @@ import { createAudioPractice } from './audio-practice/composition'
 import { createHome } from './home/composition'
 import { createQueryClient } from './query/create-query-client'
 import { createAppRouter } from './router/routes'
+import { ThemedToaster } from './theme/adapters/ui/ThemedToaster'
 import { ThemeProvider } from './theme/adapters/ui/ThemeProvider'
 import { createTheme } from './theme/composition'
 import { UseCasesProvider } from './use-cases-context'
@@ -31,6 +32,7 @@ createRoot(document.getElementById('root')!).render(
       <UseCasesProvider useCases={useCases}>
         <ThemeProvider useCases={theme}>
           <RouterProvider router={router} />
+          <ThemedToaster />
         </ThemeProvider>
       </UseCasesProvider>
       {Devtools && (
