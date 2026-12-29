@@ -1,0 +1,20 @@
+# Ollama for tests.
+# Start:  docker compose -f tests/docker-compose.yml up -d
+# Stop:   docker compose -f tests/docker-compose.yml down
+name: practice-english-tests
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      # Localhost only. If model/ is also running, set OLLAMA_PORT=11435.
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      # Shares the models already downloaded by model/, so nothing is pulled twice.
+      - ../model/data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped

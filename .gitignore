@@ -5,6 +5,10 @@ node_modules
 dist
 dist-ssr
 
+# Python
+.venv/
+__pycache__/
+
 # Env files
 .env
 .env.*
