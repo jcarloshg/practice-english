@@ -25,15 +25,12 @@ services:
     environment:
       AUDIOS_DIR: /data/storage/audios
       DB_PATH: /data/audios.db
-      WORDS_CSV: /words/words.csv
       OLLAMA_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
       OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-120}
     volumes:
       # The same database and audios as when the API runs on the host.
       - ./api:/data
-      # The model translation test results, for the Analysis models page.
-      - ./tests/src:/words:ro
     # No dependency on the model: Listening works without it.
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/audios')"]

@@ -1,8 +1,8 @@
-import { ApiScoreGateway } from './adapters/api-score-gateway'
+import { ApiAnalysisGateway } from './adapters/api-analysis-gateway'
 import type { ModelAnalysisUseCases } from './ports/model-analysis'
 
 // The only place where the model analysis adapters are wired into use cases.
 export function createModelAnalysis(): ModelAnalysisUseCases {
-  const gateway = new ApiScoreGateway(import.meta.env.VITE_API_URL ?? 'http://localhost:8000')
-  return { listScores: { execute: () => gateway.listScores() } }
+  const gateway = new ApiAnalysisGateway(import.meta.env.VITE_API_URL ?? 'http://localhost:8000')
+  return { analyse: { execute: (file) => gateway.analyse(file) } }
 }

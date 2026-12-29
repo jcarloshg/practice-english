@@ -1,10 +1,10 @@
-import type { TranslationScore } from '../domain/model-analysis'
+import type { ModelAnalysis } from '../domain/model-analysis'
 
-/** Rejects when the scores cannot be loaded. */
-export interface ScoreGateway {
-  listScores(): Promise<TranslationScore[]>
+/** Rejects with an `Error` whose message can be shown to the learner. */
+export interface AnalysisGateway {
+  analyse(file: File): Promise<ModelAnalysis>
 }
 
 export interface ModelAnalysisUseCases {
-  listScores: { execute(): Promise<TranslationScore[]> }
+  analyse: { execute(file: File): Promise<ModelAnalysis> }
 }

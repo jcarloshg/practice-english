@@ -21,9 +21,7 @@ from .audios.application.register_word_click import RegisterWordClick
 from .audios.application.sync_audios import SyncAudios
 from .audios.application.update_audio import UpdateAudio
 from .config import Config, load_config
-from .model_analysis.adapters.csv_score_source import CsvScoreSource
 from .model_analysis.adapters.router import create_model_analysis_router
-from .model_analysis.application.list_translation_scores import ListTranslationScores
 from .writing.adapters.http.writing_router import create_writing_router
 from .writing.adapters.ollama_writing_models import OllamaWritingModels
 from .writing.adapters.sqlite_practice_repository import SqlitePracticeRepository
@@ -76,6 +74,6 @@ def create_app(config: Config | None = None, writing_models: WritingModels | Non
             ListModels(models),
         )
     )
-    app.include_router(create_model_analysis_router(ListTranslationScores(CsvScoreSource(config.words_csv))))
+    app.include_router(create_model_analysis_router())
     return app
 

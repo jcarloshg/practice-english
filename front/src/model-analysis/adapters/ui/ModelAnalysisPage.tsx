@@ -1,19 +1,28 @@
+import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Card, Skeleton } from '../../../audio-practice/adapters/ui/Card'
 import { Message } from '../../../audio-practice/adapters/ui/Message'
-import { analyseModel, type GroupStats, type ModelAnalysis } from '../../domain/model-analysis'
-import { useScores } from '../query/use-scores'
+import type { ModelAnalysis, Stats } from '../../domain/model-analysis'
+import { useAnalyseFile } from '../query/use-analyse-file'
 import { messages } from './messages'
 
 const format = (value: number | null) => (value === null ? messages.noValue : value.toFixed(2))
 
 /**
- * Analysis models. Task: the learner wants to know how well the model translates and where it fails.
- * Regions: header, three figures (focal point), then the tables by level, type and word. Read only.
+ * Analysis models. Task: the learner sends a results file to see how well the model translates.
+ * Regions: header, the file form with the one primary action, then the figures and tables.
  */
 export function ModelAnalysisPage() {
-  const scores = useScores()
+  const [file, setFile] = useState<File | null>(null)
+  const analyse = useAnalyseFile()
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    if (file) analyse.mutate(file)
+  }
 
   return (
     <section className="flex flex-col gap-6">
@@ -21,37 +30,38 @@ export function ModelAnalysisPage() {
         <h1 className="text-2xl font-semibold tracking-tight">{messages.title}</h1>
         <p className="text-muted-foreground">{messages.subtitle}</p>
       </header>
-      {renderBody()}
-    </section>
-  )
-
-  function renderBody() {
-    if (scores.isPending)
-      return (
+      <form onSubmit={submit} className="flex flex-col gap-2">
+        <Label htmlFor="results-file">{messages.fileLabel}</Label>
+        <div className="flex flex-col gap-4 sm:flex-row">
+          <Input
+            id="results-file"
+            type="file"
+            accept=".csv,text/csv"
+            aria-describedby="results-file-hint"
+            className="h-11 max-w-md py-2"
+            onChange={(event) => {
+              setFile(event.target.files?.[0] ?? null)
+              analyse.reset()
+            }}
+          />
+          <Button type="submit" className="h-11" disabled={!file || analyse.isPending}>
+            {messages.submit}
+          </Button>
+        </div>
+        <p id="results-file-hint" className="text-sm text-muted-foreground">
+          {messages.fileHint}
+        </p>
+      </form>
+      {analyse.isPending && (
         <div role="status" aria-label={messages.loading} className="flex flex-col gap-6">
           <Skeleton className="h-24" />
           <Skeleton className="h-48" />
         </div>
-      )
-    if (scores.isError)
-      return (
-        <div className="flex flex-col items-start gap-4">
-          <Message text={messages.error} />
-          <Button type="button" onClick={() => scores.refetch()}>
-            {messages.tryAgain}
-          </Button>
-        </div>
-      )
-    const analysis = analyseModel(scores.data)
-    if (analysis === null)
-      return (
-        <div className="flex flex-col gap-2 rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
-          <h2 className="text-xl leading-snug font-bold text-foreground">{messages.emptyTitle}</h2>
-          <p className="max-w-2xl text-foreground">{messages.emptyBody}</p>
-        </div>
-      )
-    return <Results analysis={analysis} />
-  }
+      )}
+      {analyse.isError && <Message text={analyse.error.message} />}
+      {analyse.isSuccess && <Results analysis={analyse.data} />}
+    </section>
+  )
 }
 
 function Results({ analysis: { total, overall, byLevel, byType, byWord } }: { analysis: ModelAnalysis }) {
@@ -62,9 +72,10 @@ function Results({ analysis: { total, overall, byLevel, byType, byWord } }: { an
   ]
   return (
     <>
-      <dl className="grid gap-4 sm:grid-cols-3">
+      {/* Same columns and gutters as GridOverlay. Three equal cards do not fit 8 columns, so they stack until desktop. */}
+      <dl className="grid grid-cols-4 gap-4 md:grid-cols-8 md:gap-6 lg:grid-cols-12">
         {figures.map(([label, value]) => (
-          <div key={label} className="flex flex-col gap-2 rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+          <div key={label} className="col-span-4 flex flex-col gap-2 rounded-xl border bg-card p-6 text-card-foreground md:col-span-8 lg:col-span-4">
             <dt className="text-sm text-muted-foreground">{label}</dt>
             <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
           </div>
@@ -77,7 +88,7 @@ function Results({ analysis: { total, overall, byLevel, byType, byWord } }: { an
   )
 }
 
-function StatsTable({ id, title, column, rows }: { id: string; title: string; column: string; rows: GroupStats[] }) {
+function StatsTable({ id, title, column, rows }: { id: string; title: string; column: string; rows: Stats[] }) {
   return (
     <Card id={id} title={title}>
       <Table aria-labelledby={`${id}-heading`}>
