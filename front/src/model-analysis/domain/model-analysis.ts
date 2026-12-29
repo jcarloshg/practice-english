@@ -12,3 +12,9 @@ export interface ModelAnalysis {
   byType: Stats[]
   byWord: Stats[]
 }
+
+/** The last analysis and the file it came from. */
+export interface SavedAnalysis {
+  fileName: string
+  analysis: ModelAnalysis
+}

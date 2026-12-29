@@ -1,15 +1,16 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Card, Skeleton } from '../../../audio-practice/adapters/ui/Card'
+import { useUseCases } from '../../../use-cases-context'
+import { Skeleton } from '../../../audio-practice/adapters/ui/Card'
 import { Message } from '../../../audio-practice/adapters/ui/Message'
-import type { ModelAnalysis, Stats } from '../../domain/model-analysis'
+import type { ModelAnalysis } from '../../domain/model-analysis'
 import { useAnalyseFile } from '../query/use-analyse-file'
+import { format } from './format'
 import { messages } from './messages'
-
-const format = (value: number | null) => (value === null ? messages.noValue : value.toFixed(2))
+import { StatsTable } from './StatsTable'
 
 /**
  * Analysis models. Task: the learner sends a results file to see how well the model translates.
@@ -18,10 +19,28 @@ const format = (value: number | null) => (value === null ? messages.noValue : va
 export function ModelAnalysisPage() {
   const [file, setFile] = useState<File | null>(null)
   const analyse = useAnalyseFile()
+  const { modelAnalysis } = useUseCases()
+  const [saved, setSaved] = useState(() => modelAnalysis.saved.load())
+  const input = useRef<HTMLInputElement>(null)
+
+  const clear = () => {
+    modelAnalysis.saved.clear()
+    setSaved(undefined)
+    analyse.reset()
+  }
+
+  const clean = () => {
+    clear()
+    setFile(null)
+    if (input.current) {
+      input.current.value = ''
+      input.current.focus()
+    }
+  }
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (file) analyse.mutate(file)
+    if (file) analyse.mutate(file, { onSuccess: setSaved })
   }
 
   return (
@@ -30,28 +49,36 @@ export function ModelAnalysisPage() {
         <h1 className="text-2xl font-semibold tracking-tight">{messages.title}</h1>
         <p className="text-muted-foreground">{messages.subtitle}</p>
       </header>
-      <form onSubmit={submit} className="flex flex-col gap-2">
-        <Label htmlFor="results-file">{messages.fileLabel}</Label>
-        <div className="flex flex-col gap-4 sm:flex-row">
-          <Input
-            id="results-file"
-            type="file"
-            accept=".csv,text/csv"
-            aria-describedby="results-file-hint"
-            className="h-11 max-w-md py-2"
-            onChange={(event) => {
-              setFile(event.target.files?.[0] ?? null)
-              analyse.reset()
-            }}
-          />
-          <Button type="submit" className="h-11" disabled={!file || analyse.isPending}>
-            {messages.submit}
-          </Button>
-        </div>
-        <p id="results-file-hint" className="text-sm text-muted-foreground">
-          {messages.fileHint}
-        </p>
-      </form>
+      <Card className="shadow-none">
+        <CardContent>
+          <form onSubmit={submit} className="flex flex-col gap-2">
+            <Label htmlFor="results-file">{messages.fileLabel}</Label>
+            <div className="flex flex-col gap-4 sm:flex-row">
+              <Input
+                id="results-file"
+                ref={input}
+                disabled={analyse.isPending}
+                type="file"
+                accept=".csv,text/csv"
+                className="h-11 max-w-md py-2"
+                onChange={(event) => {
+                  const chosen = event.target.files?.[0] ?? null
+                  setFile(chosen)
+                  if (chosen) clear()
+                }}
+              />
+              <Button type="submit" className="h-11" disabled={!file || analyse.isPending}>
+                {messages.submit}
+              </Button>
+              {saved && (
+                <Button type="button" variant="outline" className="h-11" onClick={clean}>
+                  {messages.clean}
+                </Button>
+              )}
+            </div>
+          </form>
+        </CardContent>
+      </Card>
       {analyse.isPending && (
         <div role="status" aria-label={messages.loading} className="flex flex-col gap-6">
           <Skeleton className="h-24" />
@@ -59,7 +86,14 @@ export function ModelAnalysisPage() {
         </div>
       )}
       {analyse.isError && <Message text={analyse.error.message} />}
-      {analyse.isSuccess && <Results analysis={analyse.data} />}
+      {saved && (
+        <>
+          <p role="status" className="text-sm text-muted-foreground">
+            {messages.resultsFor(saved.fileName)}
+          </p>
+          <Results analysis={saved.analysis} />
+        </>
+      )}
     </section>
   )
 }
@@ -73,44 +107,19 @@ function Results({ analysis: { total, overall, byLevel, byType, byWord } }: { an
   return (
     <>
       {/* Same columns and gutters as GridOverlay. Three equal cards do not fit 8 columns, so they stack until desktop. */}
-      <dl className="grid grid-cols-4 gap-4 md:grid-cols-8 md:gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-4 gap-4 md:grid-cols-8 md:gap-6 lg:grid-cols-12">
         {figures.map(([label, value]) => (
-          <div key={label} className="col-span-4 flex flex-col gap-2 rounded-xl border bg-card p-6 text-card-foreground md:col-span-8 lg:col-span-4">
-            <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
-          </div>
+          <Card key={label} className="col-span-4 shadow-none md:col-span-8 lg:col-span-4">
+            <CardHeader>
+              <CardDescription>{label}</CardDescription>
+              <CardTitle className="text-2xl tabular-nums">{value}</CardTitle>
+            </CardHeader>
+          </Card>
         ))}
-      </dl>
+      </div>
       <StatsTable id="by-level" title={messages.byLevel} column={messages.colLevel} rows={byLevel} />
       <StatsTable id="by-type" title={messages.byType} column={messages.colType} rows={byType} />
-      <StatsTable id="by-word" title={messages.byWord} column={messages.colWord} rows={byWord} />
+      <StatsTable id="by-word" title={messages.byWord} column={messages.colWord} rows={byWord} searchable />
     </>
-  )
-}
-
-function StatsTable({ id, title, column, rows }: { id: string; title: string; column: string; rows: Stats[] }) {
-  return (
-    <Card id={id} title={title}>
-      <Table aria-labelledby={`${id}-heading`}>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{column}</TableHead>
-            <TableHead className="text-right">{messages.colMedian}</TableHead>
-            <TableHead className="text-right">{messages.colStd}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((row) => (
-            <TableRow key={row.name}>
-              <th scope="row" className="p-2 text-left font-medium">
-                {row.name}
-              </th>
-              <TableCell className="text-right tabular-nums">{format(row.median)}</TableCell>
-              <TableCell className="text-right tabular-nums">{format(row.std)}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </Card>
   )
 }
