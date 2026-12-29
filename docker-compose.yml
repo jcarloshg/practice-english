@@ -52,14 +52,3 @@ services:
       timeout: 5s
       retries: 20
     restart: unless-stopped
-
-  # One-shot job: downloads the model if model/data/ does not have it, then exits.
-  ollama-pull:
-    image: ollama/ollama:latest
-    depends_on:
-      ollama:
-        condition: service_healthy
-    environment:
-      OLLAMA_HOST: http://ollama:11434
-    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-llama3.2:3b}"]
-    restart: "no"
