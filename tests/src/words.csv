@@ -1,19 +1,19 @@
-word,type,spanish,category,example,example_spanish
-always,adverb,siempre,easy,She is always happy.,Ella siempre está feliz.
-always,adverb,siempre,medium,He has always wanted to visit another country.,Él siempre ha querido visitar otro país.
-always,adverb,siempre,hard,"Had I always known the truth, I would have acted differently.","Si siempre hubiera sabido la verdad, habría actuado de otra manera."
-usually,adverb,usualmente,easy,I usually walk to school.,Usualmente camino a la escuela.
-usually,adverb,usualmente,medium,We usually have dinner before the news starts.,Usualmente cenamos antes de que empiecen las noticias.
-usually,adverb,usualmente,hard,"She would usually have finished the report by now, but the system has been down all day.","Usualmente ya habría terminado el informe a esta hora, pero el sistema ha estado caído todo el día."
-often,adverb,a menudo,easy,They often play soccer.,A menudo juegan fútbol.
-often,adverb,a menudo,medium,I have often thought about learning another language.,A menudo he pensado en aprender otro idioma.
-often,adverb,a menudo,hard,"Not only does he often arrive late, but he also forgets to apologize.","No solo llega tarde a menudo, sino que además olvida disculparse."
-sometimes,adverb,a veces,easy,Sometimes I read at night.,A veces leo por la noche.
-sometimes,adverb,a veces,medium,"He sometimes forgets his keys when he is in a hurry.",A veces olvida sus llaves cuando tiene prisa.
-sometimes,adverb,a veces,hard,"However careful you may be, things sometimes go wrong for reasons beyond your control.","Por muy cuidadoso que seas, a veces las cosas salen mal por razones que escapan a tu control."
-rarely,adverb,rara vez,easy,He rarely watches TV.,Él rara vez ve la televisión.
-rarely,adverb,rara vez,medium,We have rarely seen such a beautiful sunset.,Rara vez hemos visto un atardecer tan bonito.
-rarely,adverb,rara vez,hard,"Rarely have I met anyone who listens as carefully as she does.",Rara vez he conocido a alguien que escuche con tanta atención como ella.
-never,adverb,nunca,easy,I never eat meat.,Nunca como carne.
-never,adverb,nunca,medium,She has never been to London.,Ella nunca ha estado en Londres.
-never,adverb,nunca,hard,"Never before had we faced a problem that demanded so much patience.",Nunca antes nos habíamos enfrentado a un problema que exigiera tanta paciencia.
+word,type,spanish,category,example,example_spanish,ex_eng_model,similarity
+always,adverb,siempre,easy,She is always happy.,Ella siempre está feliz.,She is always happy.,100.0
+always,adverb,siempre,medium,He has always wanted to visit another country.,Él siempre ha querido visitar otro país.,He always wanted to visit another country.,95.45
+always,adverb,siempre,hard,"Had I always known the truth, I would have acted differently.","Si siempre hubiera sabido la verdad, habría actuado de otra manera.","If I had always known the truth, I would have acted differently.",94.4
+usually,adverb,usualmente,easy,I usually walk to school.,Usualmente camino a la escuela.,I usually walk to school.,100.0
+usually,adverb,usualmente,medium,We usually have dinner before the news starts.,Usualmente cenamos antes de que empiecen las noticias.,We usually eat before the news start.,84.34
+usually,adverb,usualmente,hard,"She would usually have finished the report by now, but the system has been down all day.","Usualmente ya habría terminado el informe a esta hora, pero el sistema ha estado caído todo el día.","Usually I would have finished the report by now, but the system has been down all day.",89.66
+often,adverb,a menudo,easy,They often play soccer.,A menudo juegan fútbol.,They often play soccer.,100.0
+often,adverb,a menudo,medium,I have often thought about learning another language.,A menudo he pensado en aprender otro idioma.,I often think about learning another language.,86.87
+often,adverb,a menudo,hard,"Not only does he often arrive late, but he also forgets to apologize.","No solo llega tarde a menudo, sino que además olvida disculparse.","He only arrives late often, but also forgets to apologize.",75.59
+sometimes,adverb,a veces,easy,Sometimes I read at night.,A veces leo por la noche.,I sometimes read at night.,92.31
+sometimes,adverb,a veces,medium,He sometimes forgets his keys when he is in a hurry.,A veces olvida sus llaves cuando tiene prisa.,I sometimes forget my keys when I'm in a hurry.,84.85
+sometimes,adverb,a veces,hard,"However careful you may be, things sometimes go wrong for reasons beyond your control.","Por muy cuidadoso que seas, a veces las cosas salen mal por razones que escapan a tu control.","Even though you're very careful, things sometimes go wrong for reasons that are beyond your control.",77.42
+rarely,adverb,rara vez,easy,He rarely watches TV.,Él rara vez ve la televisión.,He rarely watches television.,84.0
+rarely,adverb,rara vez,medium,We have rarely seen such a beautiful sunset.,Rara vez hemos visto un atardecer tan bonito.,We rarely see such a beautiful sunset.,92.68
+rarely,adverb,rara vez,hard,Rarely have I met anyone who listens as carefully as she does.,Rara vez he conocido a alguien que escuche con tanta atención como ella.,I rarely know someone who listens as attentively as she does.,74.8
+never,adverb,nunca,easy,I never eat meat.,Nunca como carne.,I never eat meat.,100.0
+never,adverb,nunca,medium,She has never been to London.,Ella nunca ha estado en Londres.,She has never been to London.,100.0
+never,adverb,nunca,hard,Never before had we faced a problem that demanded so much patience.,Nunca antes nos habíamos enfrentado a un problema que exigiera tanta paciencia.,We had never faced a problem that required so much patience before.,74.63
