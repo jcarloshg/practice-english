@@ -1,6 +1,5 @@
 import { Bot, ChartColumn, GraduationCap, House, ListMusic, PanelLeftClose, PanelLeftOpen, type LucideIcon } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
 import { Link, Outlet, useRouterState, type LinkProps } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
@@ -21,21 +20,23 @@ const nav: NavItem[] = [
 
 const base = 'flex h-8 w-full items-center gap-2 rounded-md px-2 text-sm font-medium'
 
-function NavLinkItem({ path, label, icon: Icon, children }: NavItem) {
+function NavLinkItem({ path, label, icon: Icon, children, collapsed }: NavItem & { collapsed: boolean }) {
+  const item = collapsed ? `${base} justify-center` : base
   return (
     <li>
       <Link
+        title={collapsed ? label : undefined}
         to={path as LinkProps['to']}
-        activeProps={{ className: `${base} bg-sidebar-accent text-sidebar-accent-foreground` }}
-        inactiveProps={{ className: `${base} text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground` }}
+        activeProps={{ className: `${item} bg-sidebar-accent text-sidebar-accent-foreground` }}
+        inactiveProps={{ className: `${item} text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground` }}
       >
         <Icon size={16} aria-hidden="true" className="shrink-0" />
-        {label}
+        <span className={collapsed ? 'sr-only' : undefined}>{label}</span>
       </Link>
       {children && (
-        <ul className="mt-1 ml-3.5 flex flex-col gap-1 border-l pl-2.5">
+        <ul className={collapsed ? 'mt-1 flex flex-col gap-1' : 'mt-1 ml-3.5 flex flex-col gap-1 border-l pl-2.5'}>
           {children.map((child) => (
-            <NavLinkItem key={child.path} {...child} />
+            <NavLinkItem key={child.path} {...child} collapsed={collapsed} />
           ))}
         </ul>
       )}
@@ -48,14 +49,7 @@ export default function App() {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const first = useRef(true)
   const [showGrid, setShowGrid] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(true)
-  const hideRef = useRef<HTMLButtonElement>(null)
-  const showRef = useRef<HTMLButtonElement>(null)
-  // The pressed button disappears, so the focus moves to the one that undoes it.
-  const toggleMenu = (open: boolean) => {
-    flushSync(() => setMenuOpen(open))
-    ;(open ? hideRef : showRef).current?.focus()
-  }
+  const [collapsed, setCollapsed] = useState(false)
   // After a navigation the focus moves to the content, so keyboard and screen-reader users start there.
   useEffect(() => {
     if (first.current) first.current = false
@@ -70,21 +64,13 @@ export default function App() {
       >
         Skip to content
       </a>
-      <aside id="menu" hidden={!menuOpen} className="flex flex-col gap-4 border-b bg-sidebar p-4 text-sidebar-foreground md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:self-start md:overflow-y-auto md:border-r md:border-b-0">
-        <div className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2 text-base font-semibold">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-              <GraduationCap size={20} aria-hidden="true" />
-            </span>
-            Practice English
+      <aside id="menu" className={`flex flex-col gap-4 border-b bg-sidebar p-4 text-sidebar-foreground md:sticky md:top-0 md:h-screen md:shrink-0 md:self-start md:overflow-y-auto md:border-r md:border-b-0 ${collapsed ? 'md:w-16 md:px-2' : 'md:w-60'}`}>
+        <span className={`flex items-center gap-2 text-base font-semibold ${collapsed ? 'justify-center' : ''}`}>
+          <span className="flex size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+            <GraduationCap size={20} aria-hidden="true" />
           </span>
-          <div className="flex items-center gap-1">
-            <ThemeToggle />
-            <Button ref={hideRef} type="button" variant="ghost" size="icon" className="size-11" aria-label="Hide menu" aria-expanded="true" aria-controls="menu" onClick={() => toggleMenu(false)}>
-              <PanelLeftClose aria-hidden="true" />
-            </Button>
-          </div>
-        </div>
+          <span className={collapsed ? 'sr-only' : undefined}>Practice English</span>
+        </span>
         <nav aria-label="Skills">
           <ul className="flex flex-wrap gap-1 md:flex-col">
             {nav.map((item, index) => (
@@ -93,22 +79,26 @@ export default function App() {
                 {(index === 1 || item.path === '/analysis') && (
                   <li aria-hidden="true" className="h-6 w-px self-center bg-border md:my-2 md:h-px md:w-full" />
                 )}
-                <NavLinkItem {...item} />
+                <NavLinkItem {...item} collapsed={collapsed} />
               </Fragment>
             ))}
           </ul>
         </nav>
-        <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 border-t px-2 pt-2 text-sm font-medium">
-          Grid columns
-          <Switch checked={showGrid} onCheckedChange={setShowGrid} />
-        </label>
+        {/* Display controls, pinned to the bottom of the menu. */}
+        <div className="mt-auto flex flex-col gap-2 border-t pt-2">
+          <label title={collapsed ? 'Grid columns' : undefined} className={`flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium ${collapsed ? 'justify-center' : 'justify-between px-2'}`}>
+            <span className={collapsed ? 'sr-only' : undefined}>Grid columns</span>
+            <Switch checked={showGrid} onCheckedChange={setShowGrid} />
+          </label>
+          <div className={`flex items-center gap-2 ${collapsed ? 'flex-col' : 'justify-between px-2'}`}>
+            <ThemeToggle />
+            <Button type="button" variant="ghost" size="icon" className="size-11" aria-label={collapsed ? 'Expand menu' : 'Collapse menu'} title={collapsed ? 'Expand menu' : 'Collapse menu'} aria-expanded={!collapsed} aria-controls="menu" onClick={() => setCollapsed(!collapsed)}>
+              {collapsed ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
+            </Button>
+          </div>
+        </div>
       </aside>
       <main ref={mainRef} id="content" tabIndex={-1} className="relative min-w-0 flex-1 p-4 outline-none md:p-8">
-        {!menuOpen && (
-          <Button ref={showRef} type="button" variant="outline" size="icon" className="mb-4 size-11" aria-label="Show menu" aria-expanded="false" aria-controls="menu" onClick={() => toggleMenu(true)}>
-            <PanelLeftOpen aria-hidden="true" />
-          </Button>
-        )}
         <div className="mx-auto max-w-5xl">
           <Outlet />
         </div>

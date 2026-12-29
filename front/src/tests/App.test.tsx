@@ -147,16 +147,16 @@ test('shows and hides the grid columns with the sidebar switch', async () => {
   expect(screen.queryByTestId('grid-overlay')).toBeNull()
 })
 
-test('hides and shows the navigation menu, keeping the focus on the button', async () => {
+test('collapses the menu to icons and expands it again, keeping every link named', async () => {
   // Arrange
   await renderAt('/home')
+  const toggle = screen.getByRole('button', { name: 'Collapse menu' })
   // Act
-  fireEvent.click(screen.getByRole('button', { name: 'Hide menu' }))
+  fireEvent.click(toggle)
   // Assert
-  expect(screen.queryByRole('navigation', { name: 'Skills' })).toBeNull()
-  const show = screen.getByRole('button', { name: 'Show menu' })
-  expect(document.activeElement).toBe(show)
-  fireEvent.click(show)
-  expect(screen.getByRole('navigation', { name: 'Skills' })).toBeTruthy()
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Hide menu' }))
+  expect(toggle.getAttribute('aria-expanded')).toBe('false')
+  expect(screen.getByRole('link', { name: 'Listening' }).getAttribute('title')).toBe('Listening')
+  fireEvent.click(screen.getByRole('button', { name: 'Expand menu' }))
+  expect(toggle.getAttribute('aria-expanded')).toBe('true')
+  expect(screen.getByRole('link', { name: 'Listening' }).getAttribute('title')).toBeNull()
 })

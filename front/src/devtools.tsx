@@ -6,8 +6,8 @@ import type { AnyRouter } from '@tanstack/react-router'
 export default function Devtools({ router }: { router: AnyRouter }) {
   return (
     <>
-      <ReactQueryDevtools buttonPosition="bottom-left" />
-      <TanStackRouterDevtools router={router} position="bottom-right" />
+      <ReactQueryDevtools buttonPosition="top-right" />
+      <TanStackRouterDevtools router={router} position="top-right" toggleButtonProps={{ style: { marginRight: 64 } }} />
     </>
   )
 }
