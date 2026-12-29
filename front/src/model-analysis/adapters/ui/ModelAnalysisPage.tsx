@@ -99,7 +99,7 @@ export function ModelAnalysisPage() {
   )
 }
 
-function Results({ analysis: { total, overall, byLevel, byType, byWord } }: { analysis: ModelAnalysis }) {
+function Results({ analysis: { total, overall, byLevel, byType, byWord, levelScores = [] } }: { analysis: ModelAnalysis }) {
   const figures = [
     [messages.median, format(overall.median)],
     [messages.std, format(overall.std)],
@@ -121,7 +121,7 @@ function Results({ analysis: { total, overall, byLevel, byType, byWord } }: { an
       {/* Half of the 12 columns each on wide screens; narrower than that, the three table columns do not fit. */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:[&>*:only-child]:col-span-2">
         <StatsTable id="by-level" title={messages.byLevel} column={messages.colLevel} rows={byLevel} withCount />
-        <LevelStatsChart levels={byLevel} />
+        <LevelStatsChart levels={byLevel} scores={levelScores} />
       </div>
       <StatsTable id="by-type" title={messages.byType} column={messages.colType} rows={byType} />
       <StatsTable id="by-word" title={messages.byWord} column={messages.colWord} rows={byWord} searchable />

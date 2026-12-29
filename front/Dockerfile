@@ -5,7 +5,7 @@ RUN npm install -g pnpm@12.29.0
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
-# Development: Vite dev server with live reload (docker-compose.dev.yml).
+# Development: Vite dev server with live reload (build with --target dev).
 FROM deps AS dev
 COPY . .
 CMD ["pnpm", "exec", "vite", "--host", "0.0.0.0", "--port", "5173", "--strictPort"]
