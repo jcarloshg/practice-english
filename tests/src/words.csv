@@ -20,3 +20,15 @@ never,adverb,Frequency,nunca,hard,Never before had we faced a problem that deman
 already,adverb,Time and sequence,ya,easy,I have already eaten.,Ya he comido.,I've already eaten.,90.0
 already,adverb,Time and sequence,ya,medium,The train had already left when we arrived at the station.,El tren ya se había ido cuando llegamos a la estación.,The train had already left when we arrived at the station.,100.0
 already,adverb,Time and sequence,ya,hard,"Had she not already signed the contract, we could still have changed the terms.","Si ella no hubiera firmado ya el contrato, todavía habríamos podido cambiar las condiciones.","If she hadn't signed the contract already, we would still have been able to change the conditions.",70.06
+still,adverb,Time and sequence,todavía,easy,She is still sleeping.,Ella todavía está durmiendo.,,
+still,adverb,Time and sequence,todavía,medium,We have been waiting for an hour and the bus still has not arrived.,Hemos estado esperando una hora y el autobús todavía no ha llegado.,,
+still,adverb,Time and sequence,todavía,hard,"Even if he were still working there, he would not be able to approve your request.","Aunque todavía trabajara allí, no podría aprobar tu solicitud.",,
+yet,adverb,Time and sequence,todavía,easy,I am not ready yet.,Todavía no estoy listo.,,
+yet,adverb,Time and sequence,ya,medium,Have you finished your homework yet?,¿Ya terminaste tu tarea?,,
+yet,adverb,Time and sequence,todavía,hard,"The committee has yet to decide whether the project will receive more funding.",El comité todavía tiene que decidir si el proyecto recibirá más fondos.,,
+now,adverb,Time and sequence,ahora,easy,I am busy now.,Estoy ocupado ahora.,,
+now,adverb,Time and sequence,ahora,medium,She used to live in a small town, but now she works in the capital.,"Ella vivía en un pueblo pequeño, pero ahora trabaja en la capital.",,
+now,adverb,Time and sequence,ahora,hard,"Now that the deadline has passed, there is little we can do to change the outcome.","Ahora que el plazo ha vencido, poco podemos hacer para cambiar el resultado.",,
+then,adverb,Time and sequence,luego,easy,"I eat breakfast, and then I go to work.",Desayuno y luego voy al trabajo.,,
+then,adverb,Time and sequence,entonces,medium,I was living in Madrid then and had not yet met my wife.,Entonces vivía en Madrid y todavía no había conocido a mi esposa.,,
+then,adverb,Time and sequence,entonces,hard,"Only if the results are confirmed will the team then be allowed to publish them.",Solo si se confirman los resultados se le permitirá entonces al equipo publicarlos.,,
