@@ -23,6 +23,7 @@ def test_returns_median_and_sample_standard_deviation():
     assert [(s["name"], s["count"]) for s in body["by_level"]] == [("easy", 2), ("hard", 1)]
     assert [(s["name"], s["median"], s["std"]) for s in body["by_type"]][1] == ("Time", 90, None)
     assert [s["name"] for s in body["by_word"]] == ["always", "never"]
+    assert [(s["level"], s["similarity"]) for s in body["level_scores"]] == [("easy", 100), ("easy", 90), ("hard", 80)]
 
 
 def test_rejects_unusable_files():

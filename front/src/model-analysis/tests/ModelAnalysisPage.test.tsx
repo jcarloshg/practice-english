@@ -16,7 +16,7 @@ afterEach(() => {
 })
 
 const row = (name: string) => ({ name, count: 7, median: 90, std: null })
-const result: ModelAnalysis = { total: 1, overall: row('all sentences'), byLevel: [row('easy')], byType: [row('Frequency')], byWord: [row('always')] }
+const result: ModelAnalysis = { total: 1, overall: row('all sentences'), byLevel: [row('easy')], byType: [row('Frequency')], byWord: [row('always')], levelScores: [{ level: 'easy', similarity: 90 }] }
 const file = new File(['x'], 'words.csv', { type: 'text/csv' })
 
 function renderPage(analyse: (file: File) => Promise<ModelAnalysis>) {
@@ -112,14 +112,12 @@ test('keeps the results until another file is chosen or the analysis is cleaned'
   expect(localStorage.length).toBe(0)
 })
 
-test('charts the words that have a deviation', async () => {
+test('charts the sentence scores by level', async () => {
   // Arrange
-  const byWord = [{ name: 'always', count: 3, median: 90, std: 4 }, { name: 'never', count: 3, median: 80, std: 9 }]
-  const { container } = renderPage(async () => ({ ...result, byWord, byLevel: byWord }))
+  const { container } = renderPage(async () => result)
   // Act
   send()
   // Assert
-  expect(await screen.findByRole('region', { name: 'Median and deviation by word' })).toBeTruthy()
-  expect(screen.getByRole('region', { name: 'Median and deviation by level' })).toBeTruthy()
+  expect(await screen.findByRole('region', { name: 'Similarity by level' })).toBeTruthy()
   expect(await axe(container)).toHaveNoViolations()
 })

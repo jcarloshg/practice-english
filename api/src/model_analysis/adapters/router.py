@@ -17,12 +17,18 @@ class StatsOut(BaseModel):
     std: float | None
 
 
+class LevelScoreOut(BaseModel):
+    level: str
+    similarity: float
+
+
 class AnalysisOut(BaseModel):
     total: int
     overall: StatsOut
     by_level: list[StatsOut]
     by_type: list[StatsOut]
     by_word: list[StatsOut]
+    level_scores: list[LevelScoreOut]
 
 
 def _error(status: int, message: str) -> JSONResponse:

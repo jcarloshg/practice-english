@@ -7,12 +7,19 @@ export interface Stats {
   std: number | null
 }
 
+export interface LevelScore {
+  level: string
+  similarity: number
+}
+
 export interface ModelAnalysis {
   total: number
   overall: Stats
   byLevel: Stats[]
   byType: Stats[]
   byWord: Stats[]
+  /** Every sentence with a known level. */
+  levelScores: LevelScore[]
 }
 
 /** The last analysis and the file it came from. */

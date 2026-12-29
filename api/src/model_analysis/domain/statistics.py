@@ -24,12 +24,19 @@ class Stats:
 
 
 @dataclass(frozen=True)
+class LevelScore:
+    level: str
+    similarity: float
+
+
+@dataclass(frozen=True)
 class Analysis:
     total: int
     overall: Stats
     by_level: list[Stats]  # easy, medium, hard
     by_type: list[Stats]  # highest median first
     by_word: list[Stats]  # highest median first
+    level_scores: list[LevelScore]  # every sentence with a known level: easy, medium, hard
 
 
 class NoScores(Exception):
@@ -62,4 +69,5 @@ def analyse(scores: list[TranslationScore]) -> Analysis:
         by_level=[levels[level] for level in LEVELS if level in levels],
         by_type=_by_median(_group(scores, lambda s: s.kind)),
         by_word=_by_median(_group(scores, lambda s: s.word)),
+        level_scores=[LevelScore(level, s.similarity) for level in LEVELS for s in scores if s.level == level],
     )
