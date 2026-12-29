@@ -9,7 +9,7 @@ import { Message } from '../../../audio-practice/adapters/ui/Message'
 import type { ModelAnalysis } from '../../domain/model-analysis'
 import { useAnalyseFile } from '../query/use-analyse-file'
 import { format } from './format'
-import { LevelStripPlot } from './LevelStripPlot'
+import { LevelStatsChart } from './LevelStatsChart'
 import { messages } from './messages'
 import { StatsTable } from './StatsTable'
 
@@ -99,7 +99,7 @@ export function ModelAnalysisPage() {
   )
 }
 
-function Results({ analysis: { total, overall, byLevel, byType, byWord, levelScores = [] } }: { analysis: ModelAnalysis }) {
+function Results({ analysis: { total, overall, byLevel, byType, byWord } }: { analysis: ModelAnalysis }) {
   const figures = [
     [messages.median, format(overall.median)],
     [messages.std, format(overall.std)],
@@ -121,7 +121,7 @@ function Results({ analysis: { total, overall, byLevel, byType, byWord, levelSco
       {/* Half of the 12 columns each on wide screens; narrower than that, the three table columns do not fit. */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:[&>*:only-child]:col-span-2">
         <StatsTable id="by-level" title={messages.byLevel} column={messages.colLevel} rows={byLevel} withCount />
-        <LevelStripPlot scores={levelScores} />
+        <LevelStatsChart levels={byLevel} />
       </div>
       <StatsTable id="by-type" title={messages.byType} column={messages.colType} rows={byType} />
       <StatsTable id="by-word" title={messages.byWord} column={messages.colWord} rows={byWord} searchable />

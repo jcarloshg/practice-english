@@ -112,12 +112,12 @@ test('keeps the results until another file is chosen or the analysis is cleaned'
   expect(localStorage.length).toBe(0)
 })
 
-test('charts the sentence scores by level', async () => {
+test('charts the median and deviation by level', async () => {
   // Arrange
   const { container } = renderPage(async () => result)
   // Act
   send()
   // Assert
-  expect(await screen.findByRole('region', { name: 'Similarity by level' })).toBeTruthy()
+  expect(await screen.findByRole('region', { name: 'Median and deviation by level' })).toBeTruthy()
   expect(await axe(container)).toHaveNoViolations()
 })
