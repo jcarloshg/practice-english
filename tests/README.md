@@ -35,6 +35,8 @@ docker compose -f tests/docker-compose.yml exec ollama ollama pull llama3.2:3b
 
 ### Model from Hugging Face
 
+**Does not run yet (December 2026):** the download works, but Ollama fails with `unknown model architecture: 'dory2'`. Support is still pending in llama.cpp.
+
 Download (first time only) and chat with NVIDIA Nemotron Labs Dory 2.0 4B:
 
 ```sh

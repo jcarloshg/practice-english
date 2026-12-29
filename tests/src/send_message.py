@@ -24,7 +24,7 @@ def load_env(path: Path) -> None:
 load_env(ENV_FILE)
 
 URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
-MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
+MODEL = os.getenv("OLLAMA_MODEL", "hf.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF:BF16")
 TIMEOUT = float(os.getenv("OLLAMA_TIMEOUT_SECONDS", "120"))
 MESSAGE = "you are english teacher"
 
