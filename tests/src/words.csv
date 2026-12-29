@@ -17,3 +17,6 @@ rarely,adverb,Frequency,rara vez,hard,Rarely have I met anyone who listens as ca
 never,adverb,Frequency,nunca,easy,I never eat meat.,Nunca como carne.,I never eat meat.,100.0,0
 never,adverb,Frequency,nunca,medium,She has never been to London.,Ella nunca ha estado en Londres.,She has never been to London.,100.0,0
 never,adverb,Frequency,nunca,hard,Never before had we faced a problem that demanded so much patience.,Nunca antes nos habíamos enfrentado a un problema que exigiera tanta paciencia.,We had never faced a problem that required so much patience before.,74.63,0
+already,adverb,Time and sequence,ya,easy,I have already eaten.,Ya he comido.,,,
+already,adverb,Time and sequence,ya,medium,The train had already left when we arrived at the station.,El tren ya se había ido cuando llegamos a la estación.,,,
+already,adverb,Time and sequence,ya,hard,"Had she not already signed the contract, we could still have changed the terms.","Si ella no hubiera firmado ya el contrato, todavía habríamos podido cambiar las condiciones.",,,
