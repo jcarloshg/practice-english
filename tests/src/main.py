@@ -7,7 +7,7 @@ import pandas as pd
 from loguru import logger
 from tqdm import tqdm
 
-from analyze import similarity
+from similarity import similarity
 from request_to_model import translate_to_english
 
 WORDS_FILE = Path(__file__).resolve().parent / "words.csv"
