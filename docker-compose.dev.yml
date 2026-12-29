@@ -1,0 +1,23 @@
+# Live reload for the front. Use together with docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build --watch
+services:
+  front:
+    image: practice-english-front-dev
+    build:
+      target: dev
+    environment:
+      VITE_API_URL: http://localhost:${API_PORT:-8000}
+    ports: !override
+      - "127.0.0.1:5173:5173"
+    develop:
+      watch:
+        - action: sync
+          path: ./front
+          target: /app
+          ignore:
+            - node_modules/
+            - dist/
+        - action: rebuild
+          path: ./front/package.json
+        - action: rebuild
+          path: ./front/pnpm-lock.yaml

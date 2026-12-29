@@ -2,6 +2,7 @@ import { createContext, useContext, type ReactNode } from 'react'
 import type { AudioManagementUseCases } from './audio-management/ports/inbound/use-cases'
 import type { AudioPracticeUseCases } from './audio-practice/ports/inbound/use-cases'
 import type { HomeUseCases } from './home/ports/inbound/use-cases'
+import type { ModelAnalysisUseCases } from './model-analysis/ports/model-analysis'
 import type { WritingUseCases } from './writing/ports/inbound/use-cases'
 
 export interface AppUseCases {
@@ -9,6 +10,7 @@ export interface AppUseCases {
   audioPractice: AudioPracticeUseCases
   audioManagement: AudioManagementUseCases
   writing: WritingUseCases
+  modelAnalysis: ModelAnalysisUseCases
 }
 
 const UseCasesContext = createContext<AppUseCases | undefined>(undefined)

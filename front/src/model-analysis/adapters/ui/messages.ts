@@ -1,0 +1,22 @@
+/** All text of the Analysis models page (UX-042). */
+export const messages = {
+  title: 'Analysis models',
+  subtitle: 'How close the model translations are to the expected sentences (0 to 100), from tests/src/words.csv.',
+  loading: 'Loading the model results',
+  error: 'We could not load the model results. Check that the API is running and try again.',
+  tryAgain: 'Try again',
+  emptyTitle: 'No model results yet',
+  emptyBody: 'Run tests/src/main.py to translate the sentences, then reload this page.',
+  median: 'Median similarity',
+  std: 'Standard deviation',
+  total: 'Sentences',
+  byLevel: 'By level',
+  byType: 'By type',
+  byWord: 'By word',
+  colLevel: 'Level',
+  colType: 'Type',
+  colWord: 'Word',
+  colMedian: 'Median',
+  colStd: 'Std. dev.',
+  noValue: '—',
+} as const

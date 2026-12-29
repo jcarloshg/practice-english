@@ -6,6 +6,7 @@ import './index.css'
 import { createAudioManagement } from './audio-management/composition'
 import { createAudioPractice } from './audio-practice/composition'
 import { createHome } from './home/composition'
+import { createModelAnalysis } from './model-analysis/composition'
 import { createQueryClient } from './query/create-query-client'
 import { createAppRouter } from './router/routes'
 import { ThemedToaster } from './theme/adapters/ui/ThemedToaster'
@@ -20,6 +21,7 @@ const useCases = {
   audioPractice: createAudioPractice(),
   audioManagement: createAudioManagement(),
   writing: createWriting(),
+  modelAnalysis: createModelAnalysis(),
 }
 const theme = createTheme()
 const queryClient = createQueryClient()

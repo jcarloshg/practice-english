@@ -75,7 +75,7 @@ test('keeps the navigation and the toggle inside the sidebar', async () => {
   // Assert
   expect(sidebar.contains(screen.getByRole('navigation', { name: 'Skills' }))).toBe(true)
   expect(sidebar.contains(screen.getByRole('button', { name: 'Dark theme' }))).toBe(true)
-  expect(within(sidebar).getAllByRole('link')).toHaveLength(7)
+  expect(within(sidebar).getAllByRole('link')).toHaveLength(8)
 })
 
 test('puts the skip link first and points it at the main region', async () => {
@@ -110,7 +110,7 @@ test('gives every navigation link an icon', async () => {
   await renderAt('/home')
   // Assert
   const links = within(screen.getByRole('navigation', { name: 'Skills' })).getAllByRole('link')
-  expect(links.map((l) => l.textContent)).toEqual(['Home', 'Listening', 'Manage audios', 'Write', 'Read', 'Speak', 'Analysis'])
+  expect(links.map((l) => l.textContent)).toEqual(['Home', 'Listening', 'Manage audios', 'Write', 'Read', 'Speak', 'Analysis', 'Analysis models'])
   for (const link of links) expect(link.querySelector('svg[aria-hidden="true"]')).toBeTruthy()
 })
 
@@ -128,7 +128,7 @@ test('lists Manage audios as a child of Listening and opens its page', async () 
   const labels = within(screen.getByRole('navigation', { name: 'Skills' }))
     .getAllByRole('link')
     .map((link) => link.textContent)
-  expect(labels).toEqual(['Home', 'Listening', 'Manage audios', 'Write', 'Read', 'Speak', 'Analysis'])
+  expect(labels).toEqual(['Home', 'Listening', 'Manage audios', 'Write', 'Read', 'Speak', 'Analysis', 'Analysis models'])
   const listeningItem = screen.getByRole('link', { name: 'Listening' }).closest('li')!
   expect(within(listeningItem).getByRole('link', { name: 'Manage audios' })).toBeTruthy()
   expect(screen.getByRole('heading', { level: 1, name: 'Manage audios' })).toBeTruthy()
@@ -145,4 +145,18 @@ test('shows and hides the grid columns with the sidebar switch', async () => {
   expect(screen.getByTestId('grid-overlay').firstElementChild!.children).toHaveLength(12)
   fireEvent.click(toggle)
   expect(screen.queryByTestId('grid-overlay')).toBeNull()
+})
+
+test('hides and shows the navigation menu, keeping the focus on the button', async () => {
+  // Arrange
+  await renderAt('/home')
+  // Act
+  fireEvent.click(screen.getByRole('button', { name: 'Hide menu' }))
+  // Assert
+  expect(screen.queryByRole('navigation', { name: 'Skills' })).toBeNull()
+  const show = screen.getByRole('button', { name: 'Show menu' })
+  expect(document.activeElement).toBe(show)
+  fireEvent.click(show)
+  expect(screen.getByRole('navigation', { name: 'Skills' })).toBeTruthy()
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Hide menu' }))
 })

@@ -4,6 +4,7 @@ import { ManageAudiosPage } from '../audio-management/adapters/ui/ManageAudiosPa
 import { ListeningPage } from '../audio-practice/adapters/ui/ListeningPage'
 import { HomePage } from '../home/adapters/ui/HomePage'
 import { AnalysisPage } from '../writing/adapters/ui/AnalysisPage'
+import { ModelAnalysisPage } from '../model-analysis/adapters/ui/ModelAnalysisPage'
 import { WriteHomePage } from '../writing/adapters/ui/WriteHomePage'
 import { parseParts } from '../writing/domain/parts-of-speech'
 import { WritePage } from '../writing/adapters/ui/WritePage'
@@ -42,6 +43,8 @@ const listeningRoute = createRoute({
 const manageAudiosRoute = createRoute({ getParentRoute: () => rootRoute, path: '/manage-audios', component: ManageAudiosPage })
 
 const analysisRoute = createRoute({ getParentRoute: () => rootRoute, path: '/analysis', component: AnalysisPage })
+
+const modelAnalysisRoute = createRoute({ getParentRoute: () => rootRoute, path: '/analysis-models', component: ModelAnalysisPage })
 
 // /write is the home (the list of practiced sentences); the chat lives at /write/practice (f14 ADR-001).
 const writeRoute = createRoute({
@@ -87,7 +90,7 @@ const placeholderRoutes = placeholderPaths.map((path) =>
   }),
 )
 
-const routeTree = rootRoute.addChildren([indexRoute, talkRoute, homeRoute, listeningRoute, manageAudiosRoute, writeRoute, writePracticeRoute, analysisRoute, ...placeholderRoutes])
+const routeTree = rootRoute.addChildren([indexRoute, talkRoute, homeRoute, listeningRoute, manageAudiosRoute, writeRoute, writePracticeRoute, analysisRoute, modelAnalysisRoute, ...placeholderRoutes])
 
 /** Builds the router. Only the composition root (and tests) call it; pass a memory history to test. */
 export function createAppRouter(history?: RouterHistory) {
