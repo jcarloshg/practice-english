@@ -15,7 +15,7 @@ afterEach(() => {
   localStorage.clear()
 })
 
-const row = (name: string) => ({ name, median: 90, std: null })
+const row = (name: string) => ({ name, count: 7, median: 90, std: null })
 const result: ModelAnalysis = { total: 1, overall: row('all sentences'), byLevel: [row('easy')], byType: [row('Frequency')], byWord: [row('always')] }
 const file = new File(['x'], 'words.csv', { type: 'text/csv' })
 
@@ -44,6 +44,9 @@ test('sends the chosen file and shows the results', async () => {
   // Assert
   expect(execute).toHaveBeenCalledWith(file)
   expect(within(table).getByRole('rowheader', { name: 'always' })).toBeTruthy()
+  const levels = screen.getByRole('table', { name: 'By level' })
+  expect(within(levels).getByRole('columnheader', { name: 'Items' })).toBeTruthy()
+  expect(within(levels).getByRole('cell', { name: '7' })).toBeTruthy()
   expect(await axe(container)).toHaveNoViolations()
 })
 
@@ -60,7 +63,7 @@ test('shows why the file was rejected', async () => {
 
 test('sorts, filters and pages a table', async () => {
   // Arrange
-  const byWord = Array.from({ length: 11 }, (_, index) => ({ name: `word${index + 1}`, median: index, std: null }))
+  const byWord = Array.from({ length: 11 }, (_, index) => ({ name: `word${index + 1}`, count: 1, median: index, std: null }))
   renderPage(async () => ({ ...result, byWord }))
   send()
   const table = await screen.findByRole('table', { name: 'By word' })
@@ -107,4 +110,16 @@ test('keeps the results until another file is chosen or the analysis is cleaned'
   fireEvent.change(screen.getByLabelText('CSV file with the results'), { target: { files: [new File(['y'], 'other.csv')] } })
   expect(screen.queryByRole('table')).toBeNull()
   expect(localStorage.length).toBe(0)
+})
+
+test('charts the words that have a deviation', async () => {
+  // Arrange
+  const byWord = [{ name: 'always', count: 3, median: 90, std: 4 }, { name: 'never', count: 3, median: 80, std: 9 }]
+  const { container } = renderPage(async () => ({ ...result, byWord, byLevel: byWord }))
+  // Act
+  send()
+  // Assert
+  expect(await screen.findByRole('region', { name: 'Median and deviation by word' })).toBeTruthy()
+  expect(screen.getByRole('region', { name: 'Median and deviation by level' })).toBeTruthy()
+  expect(await axe(container)).toHaveNoViolations()
 })

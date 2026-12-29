@@ -1,5 +1,7 @@
 export interface Stats {
   name: string
+  /** Sentences in the group. */
+  count: number
   median: number
   /** Sample standard deviation; null with a single score. */
   std: number | null

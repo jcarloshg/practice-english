@@ -19,8 +19,8 @@ def test_returns_median_and_sample_standard_deviation():
     body = post(HEADER + rows).json()
     # Assert
     assert body["total"] == 3
-    assert body["overall"] == {"name": "all sentences", "median": 90, "std": 10}
-    assert [s["name"] for s in body["by_level"]] == ["easy", "hard"]
+    assert body["overall"] == {"name": "all sentences", "count": 3, "median": 90, "std": 10}
+    assert [(s["name"], s["count"]) for s in body["by_level"]] == [("easy", 2), ("hard", 1)]
     assert [(s["name"], s["median"], s["std"]) for s in body["by_type"]][1] == ("Time", 90, None)
     assert [s["name"] for s in body["by_word"]] == ["always", "never"]
 

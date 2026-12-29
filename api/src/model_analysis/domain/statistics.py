@@ -18,6 +18,7 @@ class TranslationScore:
 @dataclass(frozen=True)
 class Stats:
     name: str
+    count: int  # sentences in the group
     median: float
     std: float | None  # None with a single score
 
@@ -36,7 +37,7 @@ class NoScores(Exception):
 
 
 def _stats(name: str, values: list[float]) -> Stats:
-    return Stats(name, statistics.median(values), statistics.stdev(values) if len(values) > 1 else None)
+    return Stats(name, len(values), statistics.median(values), statistics.stdev(values) if len(values) > 1 else None)
 
 
 def _group(scores: list[TranslationScore], key: Callable[[TranslationScore], str]) -> list[Stats]:

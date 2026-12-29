@@ -12,6 +12,7 @@ MAX_BYTES = 1_000_000
 
 class StatsOut(BaseModel):
     name: str
+    count: int
     median: float
     std: float | None
 

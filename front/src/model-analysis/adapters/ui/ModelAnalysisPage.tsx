@@ -11,6 +11,7 @@ import { useAnalyseFile } from '../query/use-analyse-file'
 import { format } from './format'
 import { messages } from './messages'
 import { StatsTable } from './StatsTable'
+import { StatsChart } from './StatsChart'
 
 /**
  * Analysis models. Task: the learner sends a results file to see how well the model translates.
@@ -117,7 +118,12 @@ function Results({ analysis: { total, overall, byLevel, byType, byWord } }: { an
           </Card>
         ))}
       </div>
-      <StatsTable id="by-level" title={messages.byLevel} column={messages.colLevel} rows={byLevel} />
+      <StatsChart id="word-chart" title={messages.wordChartTitle} rows={byWord} />
+      {/* Half of the 12 columns each on wide screens; narrower than that, the three table columns do not fit. */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:[&>*:only-child]:col-span-2">
+        <StatsTable id="by-level" title={messages.byLevel} column={messages.colLevel} rows={byLevel} withCount />
+        <StatsChart id="level-chart" title={messages.levelChartTitle} rows={byLevel} />
+      </div>
       <StatsTable id="by-type" title={messages.byType} column={messages.colType} rows={byType} />
       <StatsTable id="by-word" title={messages.byWord} column={messages.colWord} rows={byWord} searchable />
     </>
