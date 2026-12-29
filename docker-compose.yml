@@ -1,0 +1,65 @@
+# The whole app: front (nginx), API (FastAPI) and the local model (Ollama).
+# Start:  docker compose up -d --build
+# Stop:   docker compose down
+name: practice-english
+
+services:
+  front:
+    build:
+      context: ./front
+      args:
+        # Baked into the build: the address the browser uses to reach the API.
+        VITE_API_URL: http://localhost:${API_PORT:-8000}
+    ports:
+      # Must stay 5173: the API only allows CORS from http://localhost:5173.
+      - "127.0.0.1:5173:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api:
+    build: ./api
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    environment:
+      AUDIOS_DIR: /data/storage/audios
+      DB_PATH: /data/audios.db
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-120}
+    volumes:
+      # The same database and audios as when the API runs on the host.
+      - ./api:/data
+    # No dependency on the model: Listening works without it.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/audios')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      # Reuses the models already downloaded into model/data/.
+      - ./model/data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # One-shot job: downloads the model if model/data/ does not have it, then exits.
+  ollama-pull:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-llama3.2:3b}"]
+    restart: "no"

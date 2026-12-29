@@ -1,0 +1,5 @@
+# Only what the image needs; data is mounted at run time.
+*
+!pyproject.toml
+!src
+**/__pycache__
