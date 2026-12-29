@@ -1,9 +1,7 @@
-"""Send one message to the local Ollama service and print the reply."""
+"""Translate Spanish sentences to English with the local Ollama service."""
 
 import json
 import os
-import sys
-import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -26,14 +24,25 @@ load_env(ENV_FILE)
 URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
 TIMEOUT = float(os.getenv("OLLAMA_TIMEOUT_SECONDS", "120"))
-MESSAGE = "you are english teacher"
+INSTRUCTIONS = (
+    "You are an English teacher. Translate the user's Spanish sentence into "
+    "English. Reply with the English sentence only, without quotes or notes."
+)
 
 
-def send_message(message: str) -> str:
+def translate_to_english(example_spanish: str) -> str:
+    """Return the English translation of a Spanish sentence.
+
+    Raises urllib.error.URLError if Ollama cannot be reached or rejects the request.
+    """
     payload = {
         "model": MODEL,
-        "messages": [{"role": "user", "content": message}],
+        "messages": [
+            {"role": "system", "content": INSTRUCTIONS},
+            {"role": "user", "content": example_spanish},
+        ],
         "stream": False,
+        "options": {"temperature": 0},
     }
     request = urllib.request.Request(
         f"{URL}/api/chat",
@@ -41,13 +50,4 @@ def send_message(message: str) -> str:
         headers={"Content-Type": "application/json"},
     )
     with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
-        return json.load(response)["message"]["content"]
-
-
-if __name__ == "__main__":
-    try:
-        print(send_message(MESSAGE))
-    except urllib.error.HTTPError as error:
-        sys.exit(f"Ollama returned {error.code}: {error.read().decode()}")
-    except (urllib.error.URLError, TimeoutError) as error:
-        sys.exit(f"Could not reach Ollama at {URL}: {error}")
+        return json.load(response)["message"]["content"].strip()
