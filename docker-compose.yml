@@ -1,4 +1,4 @@
-# The whole app: front (nginx), API (FastAPI) and the local model (Ollama).
+# The whole app: front (Vite preview), API (FastAPI) and the local model (Ollama).
 # Start:  docker compose up -d --build
 # Stop:   docker compose down
 name: practice-english
@@ -12,7 +12,7 @@ services:
         VITE_API_URL: http://localhost:${API_PORT:-8000}
     ports:
       # Must stay 5173: the API only allows CORS from http://localhost:5173.
-      - "127.0.0.1:5173:80"
+      - "127.0.0.1:5173:5173"
     depends_on:
       api:
         condition: service_healthy

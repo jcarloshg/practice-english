@@ -16,6 +16,10 @@ ARG VITE_API_URL=http://localhost:8000
 ENV VITE_API_URL=$VITE_API_URL
 RUN pnpm build
 
-FROM nginx:alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/dist /usr/share/nginx/html
+# Default target: serves the build. vite preview falls back to index.html for
+# client-side routes (/write, /write/practice).
+FROM build AS serve
+# Cookies are shared by every app on localhost, whatever the port, so they can
+# exceed Node's 16k header default and get a 431.
+ENV NODE_OPTIONS=--max-http-header-size=32768
+CMD ["pnpm", "exec", "vite", "preview", "--host", "0.0.0.0", "--port", "5173", "--strictPort"]
