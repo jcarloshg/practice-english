@@ -1,5 +1,5 @@
-import { Bot, ChartColumn, GraduationCap, House, ListMusic, PanelLeftClose, PanelLeftOpen, type LucideIcon } from 'lucide-react'
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Bot, ChartColumn, ChartSpline, GraduationCap, House, ListMusic, PanelLeftClose, PanelLeftOpen, type LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useRouterState, type LinkProps } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
@@ -10,12 +10,18 @@ import { ThemeToggle } from './theme/adapters/ui/ThemeToggle'
 type NavItem = { path: string; label: string; icon: LucideIcon; children?: NavItem[] }
 
 const manageAudios: NavItem = { path: '/manage-audios', label: 'Manage audios', icon: ListMusic }
-// Manage audios is a child of Listening.
-const nav: NavItem[] = [
-  { path: '/home', label: 'Home', icon: House },
-  ...skills.map(({ path, label, icon, key }): NavItem => ({ path, label, icon, ...(key === 'listening' ? { children: [manageAudios] } : {}) })),
-  { path: '/analysis', label: 'Analysis', icon: ChartColumn },
-  { path: '/analysis-models', label: 'Analysis models', icon: Bot },
+// Manage audios is a child of Listening. A section without a title (Home) has no heading.
+const sections: { title?: string; items: NavItem[] }[] = [
+  { items: [{ path: '/home', label: 'Home', icon: House }] },
+  {
+    title: 'English',
+    items: [
+      ...skills.map(({ path, label, icon, key }): NavItem => ({ path, label, icon, ...(key === 'listening' ? { children: [manageAudios] } : {}) })),
+      { path: '/analysis', label: 'Analysis', icon: ChartColumn },
+    ],
+  },
+  { title: 'AI', items: [{ path: '/analysis-models', label: 'Analysis models', icon: Bot }] },
+  { title: 'Probability & Statistics', items: [{ path: '/distributions', label: 'Distributions', icon: ChartSpline }] },
 ]
 
 const base = 'flex h-8 w-full items-center gap-2 rounded-md px-2 text-sm font-medium'
@@ -72,16 +78,24 @@ export default function App() {
           <span className={collapsed ? 'sr-only' : undefined}>Practice English</span>
         </span>
         <nav aria-label="Skills">
-          <ul className="flex flex-wrap gap-1 md:flex-col">
-            {nav.map((item, index) => (
-              <Fragment key={item.path}>
-                {/* Separators set Home and Analysis apart from the skills. */}
-                {(index === 1 || item.path === '/analysis') && (
-                  <li aria-hidden="true" className="h-6 w-px self-center bg-border md:my-2 md:h-px md:w-full" />
-                )}
-                <NavLinkItem {...item} collapsed={collapsed} />
-              </Fragment>
-            ))}
+          <ul className="flex flex-col gap-4">
+            {sections.map(({ title, items }) => {
+              const headingId = title && `nav-${items[0].path.slice(1)}`
+              return (
+                <li key={items[0].path} className={title && collapsed ? 'border-t pt-4' : undefined}>
+                  {title && (
+                    <h2 id={headingId} className={collapsed ? 'sr-only' : 'mb-1 px-2 text-xs font-semibold text-muted-foreground'}>
+                      {title}
+                    </h2>
+                  )}
+                  <ul aria-labelledby={headingId} className="flex flex-wrap gap-1 md:flex-col">
+                    {items.map((item) => (
+                      <NavLinkItem key={item.path} {...item} collapsed={collapsed} />
+                    ))}
+                  </ul>
+                </li>
+              )
+            })}
           </ul>
         </nav>
         {/* Display controls, pinned to the bottom of the menu. */}

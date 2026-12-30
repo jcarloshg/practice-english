@@ -1,0 +1,17 @@
+# Development override: live reload for the front (Vite) and the API (uvicorn).
+# Start:  docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+services:
+  front:
+    build:
+      target: dev
+    environment:
+      VITE_API_URL: http://localhost:${API_PORT:-8000}
+    volumes:
+      - ./front/src:/app/src
+      - ./front/public:/app/public
+      - ./front/index.html:/app/index.html
+
+  api:
+    command: ["uvicorn", "src.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/src"]
+    volumes:
+      - ./api/src:/app/src

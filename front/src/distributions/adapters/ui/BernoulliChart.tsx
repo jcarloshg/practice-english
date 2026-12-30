@@ -1,0 +1,41 @@
+import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts'
+import { ChartContainer, ChartLegend, ChartLegendContent, type ChartConfig } from '@/components/ui/chart'
+
+const config = {
+  theory: { label: 'Theory', color: 'var(--chart-2)' },
+  observed: { label: 'Observed', color: 'var(--foreground)' },
+} satisfies ChartConfig
+
+const fixed = (value: number) => value.toFixed(2)
+
+/** Probability of each outcome. Theory is filled and observed is a dashed outline, so color is not the only cue. */
+export function BernoulliChart({ p, observed }: { p: number; observed?: number }) {
+  const data = [
+    { outcome: 'Success (X = 1)', theory: p, observed },
+    { outcome: 'Failure (X = 0)', theory: 1 - p, observed: observed === undefined ? undefined : 1 - observed },
+  ]
+  const summary = data
+    .map((row) => `${row.outcome}: theory ${fixed(row.theory)}${row.observed === undefined ? '' : `, observed ${fixed(row.observed)}`}`)
+    .join('; ')
+
+  return (
+    <div role="img" aria-label={summary}>
+      <ChartContainer config={config} className="aspect-auto h-64 w-full">
+        <BarChart accessibilityLayer={false} data={data} margin={{ top: 24, right: 8, bottom: 0, left: 0 }}>
+          <CartesianGrid vertical={false} />
+          <XAxis dataKey="outcome" tickLine={false} axisLine={false} />
+          <YAxis domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} width={40} tickLine={false} axisLine={false} />
+          <ChartLegend content={<ChartLegendContent />} />
+          <Bar dataKey="theory" fill="var(--color-theory)" radius={4} isAnimationActive={false}>
+            <LabelList position="top" formatter={(value) => fixed(Number(value))} className="fill-foreground" />
+          </Bar>
+          {observed !== undefined && (
+            <Bar dataKey="observed" fill="transparent" stroke="var(--color-observed)" strokeWidth={2} strokeDasharray="4 4" radius={4} isAnimationActive={false}>
+              <LabelList position="top" formatter={(value) => fixed(Number(value))} className="fill-foreground" />
+            </Bar>
+          )}
+        </BarChart>
+      </ChartContainer>
+    </div>
+  )
+}
