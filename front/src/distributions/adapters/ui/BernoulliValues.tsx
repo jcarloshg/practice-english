@@ -15,7 +15,7 @@ export function BernoulliValues({ p }: { p: number }) {
   ]
 
   return (
-    <dl aria-label="Formulas with values" className="grid grid-cols-2 gap-4 text-sm xl:grid-cols-3">
+    <dl aria-label="Formulas with values" className="grid grid-cols-2 gap-6 text-base md:grid-cols-3 xl:grid-cols-5">
       {items.map(({ name, formula, values }) => (
         <div key={name} className="flex flex-col gap-1">
           <dt className="font-bold">{name}</dt>

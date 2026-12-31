@@ -26,7 +26,7 @@ export function TrialsTable({ history }: { history: ReadonlyArray<Trial> }) {
       role="region"
       aria-label="All trials"
       tabIndex={0}
-      className="aspect-4/3 w-full overflow-auto rounded-md border outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_[data-slot=table-container]]:overflow-visible"
+      className="h-64 w-full overflow-auto rounded-md border outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_[data-slot=table-container]]:overflow-visible"
     >
       <Table className="min-w-80 table-fixed">
         <TableCaption className="sr-only">All trials</TableCaption>

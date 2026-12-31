@@ -10,7 +10,9 @@ export function BernoulliPage() {
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link to="/distributions">Distributions</Link>
+                <Link to="/distributions" className="inline-flex min-h-11 items-center">
+                  Distributions
+                </Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />

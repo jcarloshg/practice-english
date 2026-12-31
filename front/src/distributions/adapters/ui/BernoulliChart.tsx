@@ -60,8 +60,8 @@ export function BernoulliChart({ p, trials }: { p: number; trials: Trials }) {
     .join('; ')
 
   return (
-    <div role="img" aria-label={summary} className="flex aspect-4/3 w-full flex-col">
-      <ChartContainer config={config} className="aspect-auto min-h-0 w-full flex-1 text-base">
+    <div role="img" aria-label={summary} className="flex h-64 w-full flex-col">
+      <ChartContainer config={config} className="aspect-auto min-h-0 w-full flex-1 text-base [&_.recharts-cartesian-axis-tick-value]:fill-foreground">
         <BarChart accessibilityLayer={false} data={data} margin={{ top: 48, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} />
           <XAxis dataKey="outcome" tickLine={false} axisLine={false} />

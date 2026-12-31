@@ -25,6 +25,7 @@ test('runs the chosen number of trials, clears them when p changes, and cleans',
   expect(within(screen.getByRole('region', { name: 'All trials' })).getAllByRole('row')).toHaveLength(4)
   expect(screen.getByRole('img').getAttribute('aria-label')).toContain('observed 1.00, 3 of 3 trials')
   fireEvent.click(screen.getByRole('button', { name: 'Clean' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Clear trials' }))
   expect(screen.getByRole('status').textContent).toContain('No trials yet')
 })
 
@@ -108,6 +109,17 @@ test('beats only the values that changed', () => {
   expect(beating()).toContain('1 / 1 = 1')
   expect(beating()).toContain('0 / 1 = 0')
   expect(beating()).not.toContain('μ = 0.5')
+})
+
+test('Clean asks first, and Cancel keeps the trials', () => {
+  // Arrange
+  render(<BernoulliExample />)
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+  // Act
+  fireEvent.click(screen.getByRole('button', { name: 'Clean' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+  // Assert
+  expect(screen.getByRole('status').textContent).toContain('in 1 trial')
 })
 
 test('has no accessibility violations', async () => {
