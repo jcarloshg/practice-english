@@ -1,6 +1,7 @@
 import { Check, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { short } from './format'
 
 // Green for success, red for failure. The icon and the word carry the same information without color.
 const rowColor = {
@@ -9,7 +10,7 @@ const rowColor = {
 }
 
 /** Every trial in the order it ran. It scrolls inside its own box, which the keyboard can reach. */
-export function TrialsTable({ outcomes }: { outcomes: ReadonlyArray<0 | 1> }) {
+export function TrialsTable({ outcomes, p }: { outcomes: ReadonlyArray<0 | 1>; p: number }) {
   const box = useRef<HTMLDivElement>(null)
   // Keep the newest trial in view.
   useEffect(() => {
@@ -30,13 +31,14 @@ export function TrialsTable({ outcomes }: { outcomes: ReadonlyArray<0 | 1> }) {
           <TableRow>
             <TableHead scope="col">Trial</TableHead>
             <TableHead scope="col">X</TableHead>
+            <TableHead scope="col">p</TableHead>
             <TableHead scope="col">Outcome</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody className="tabular-nums">
           {outcomes.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={3} className="whitespace-normal text-muted-foreground">
+              <TableCell colSpan={4} className="whitespace-normal text-muted-foreground">
                 No trials yet.
               </TableCell>
             </TableRow>
@@ -45,6 +47,7 @@ export function TrialsTable({ outcomes }: { outcomes: ReadonlyArray<0 | 1> }) {
               <TableRow key={index} className={rowColor[outcome]}>
                 <TableCell>{index + 1}</TableCell>
                 <TableCell>{outcome}</TableCell>
+                <TableCell>{short(p)}</TableCell>
                 <TableCell>
                   <span className="flex items-center gap-1">
                     {outcome === 1 ? <Check size={16} aria-hidden="true" /> : <X size={16} aria-hidden="true" />}

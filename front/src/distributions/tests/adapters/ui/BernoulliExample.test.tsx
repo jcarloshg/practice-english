@@ -42,7 +42,7 @@ test('applies the formula to the typed p and rejects invalid input', () => {
   expect((screen.getByRole('button', { name: 'Run instantly' }) as HTMLButtonElement).disabled).toBe(true)
 })
 
-test('Run adds one trial every half second, and Prev and Next step through them', () => {
+test('Run adds one trial every second, and Prev and Next step through them', () => {
   // Arrange
   vi.useFakeTimers()
   render(<BernoulliExample />)
@@ -52,9 +52,9 @@ test('Run adds one trial every half second, and Prev and Next step through them'
   fireEvent.click(screen.getByRole('button', { name: 'Run' }))
   // Assert
   expect(status()).toContain('in 1 trial.')
-  act(() => vi.advanceTimersByTime(500))
+  act(() => vi.advanceTimersByTime(1000))
   expect(status()).toContain('in 2 trials')
-  act(() => vi.advanceTimersByTime(500))
+  act(() => vi.advanceTimersByTime(1000))
   expect(status()).toContain('in 3 trials')
   const all = status()
   fireEvent.click(screen.getByRole('button', { name: 'Prev' }))

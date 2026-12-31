@@ -11,7 +11,7 @@ import { short } from './format'
 import { TrialsTable } from './TrialsTable'
 
 const MAX_TRIES = 10000
-const STEP_MS = 500
+const STEP_MS = 1000
 // Five equal columns. From lg, each one covers 2 of the page's 12 columns: a sixth of (width + one 24px gutter),
 // so every column starts where a grid column starts. All share one padding and alignment, to look equal too.
 const gridColumns =
@@ -94,7 +94,7 @@ export function BernoulliExample() {
             onSubmit={(event) => {
               event.preventDefault()
               if (!pValid || !triesValid || running) return
-              // The first trial shows at once, the rest every half second.
+              // The first trial shows at once, the rest every second.
               next()
               setRemaining(tries - 1)
             }}
@@ -225,7 +225,7 @@ export function BernoulliExample() {
 
             <div className="grid gap-4 lg:grid-cols-12">
               <div className="min-w-0 lg:col-span-4">
-                <TrialsTable outcomes={trials.outcomes} />
+                <TrialsTable outcomes={trials.outcomes} p={p} />
               </div>
               <div className="min-w-0 lg:col-span-8">
                 <BernoulliChart p={p} trials={trials} />
