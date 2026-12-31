@@ -60,9 +60,9 @@ export function BernoulliChart({ p, trials }: { p: number; trials: Trials }) {
     .join('; ')
 
   return (
-    <div role="img" aria-label={summary}>
-      <ChartContainer config={config} className="aspect-auto h-64 w-full">
-        <BarChart accessibilityLayer={false} data={data} margin={{ top: 40, right: 8, bottom: 0, left: 0 }}>
+    <div role="img" aria-label={summary} className="flex aspect-4/3 w-full flex-col">
+      <ChartContainer config={config} className="aspect-auto min-h-0 w-full flex-1 text-base">
+        <BarChart accessibilityLayer={false} data={data} margin={{ top: 48, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} />
           <XAxis dataKey="outcome" tickLine={false} axisLine={false} />
           <YAxis domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} width={40} tickLine={false} axisLine={false} />
@@ -79,10 +79,10 @@ export function BernoulliChart({ p, trials }: { p: number; trials: Trials }) {
                   const center = Number(x) + Number(width) / 2
                   return (
                     <text textAnchor="middle" className="fill-foreground tabular-nums">
-                      <tspan x={center} y={Number(y) - 20}>
+                      <tspan x={center} y={Number(y) - 26}>
                         {fixed(row.observed)}
                       </tspan>
-                      <tspan x={center} y={Number(y) - 6}>
+                      <tspan x={center} y={Number(y) - 8}>
                         {tries(row.tries)}
                       </tspan>
                     </text>
@@ -94,7 +94,7 @@ export function BernoulliChart({ p, trials }: { p: number; trials: Trials }) {
         </BarChart>
       </ChartContainer>
       {/* The legend tells theory and observed apart by their look, whatever the color of the pair. */}
-      <ul aria-hidden="true" className="flex justify-center gap-4 text-xs">
+      <ul aria-hidden="true" className="flex justify-center gap-4 text-base">
         <li className="flex items-center gap-1">
           <span className="size-3 rounded-sm bg-muted-foreground" />
           {config.theory.label}
