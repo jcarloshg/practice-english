@@ -17,7 +17,7 @@ export function BernoulliChart({ p, trials }: { p: number; trials: Trials }) {
     { outcome: 'Success (X = 1)', theory: p, observed, tries: successes },
     { outcome: 'Failure (X = 0)', theory: 1 - p, observed: observed === undefined ? undefined : 1 - observed, tries: total - successes },
   ]
-  const tries = (count: number) => `${count} of ${total} ${total === 1 ? 'try' : 'tries'}`
+  const tries = (count: number) => `${count} of ${total} ${total === 1 ? 'trial' : 'trials'}`
   const summary = data
     .map((row) => `${row.outcome}: theory ${fixed(row.theory)}${row.observed === undefined ? '' : `, observed ${fixed(row.observed)}, ${tries(row.tries)}`}`)
     .join('; ')
