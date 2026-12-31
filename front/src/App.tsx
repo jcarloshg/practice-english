@@ -56,6 +56,8 @@ export default function App() {
   const first = useRef(true)
   const [showGrid, setShowGrid] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
+  // Distributions uses the whole width; the other pages keep a centered column.
+  const width = pathname === '/distributions' ? 'w-full' : 'mx-auto max-w-5xl'
   // After a navigation the focus moves to the content, so keyboard and screen-reader users start there.
   useEffect(() => {
     if (first.current) first.current = false
@@ -113,10 +115,10 @@ export default function App() {
         </div>
       </aside>
       <main ref={mainRef} id="content" tabIndex={-1} className="relative min-w-0 flex-1 p-4 outline-none md:p-8">
-        <div className="mx-auto max-w-5xl">
+        <div className={width}>
           <Outlet />
         </div>
-        {showGrid && <GridOverlay />}
+        {showGrid && <GridOverlay width={width} />}
       </main>
     </div>
   )

@@ -5,7 +5,7 @@ test('gives the probabilities, mean and variance', () => {
   // Arrange / Act
   const result = bernoulli(0.25)
   // Assert
-  expect(result).toEqual({ failure: 0.75, success: 0.25, mean: 0.25, variance: 0.1875 })
+  expect(result).toEqual({ failure: 0.75, success: 0.25, mean: 0.25, median: 0, variance: 0.1875, std: Math.sqrt(0.1875) })
 })
 
 test('accumulates successes and keeps the last outcome', () => {

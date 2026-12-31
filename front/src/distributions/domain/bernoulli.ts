@@ -1,6 +1,9 @@
 /** Bernoulli(p): one trial with outcome 1 (success, probability p) or 0 (failure, probability 1 - p). */
 export function bernoulli(p: number) {
-  return { failure: 1 - p, success: p, mean: p, variance: p * (1 - p) }
+  const variance = p * (1 - p)
+  // At p = 0.5 every value in [0, 1] is a median; 0.5 is the usual choice.
+  const median = p < 0.5 ? 0 : p > 0.5 ? 1 : 0.5
+  return { failure: 1 - p, success: p, mean: p, median, variance, std: Math.sqrt(variance) }
 }
 
 export interface Trials {
