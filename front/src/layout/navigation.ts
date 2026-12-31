@@ -1,4 +1,4 @@
-import { Bot, ChartColumn, ChartColumnBig, ChartSpline, House, ListMusic, Shapes, type LucideIcon } from 'lucide-react'
+import { BookOpen, Bot, ChartColumn, ChartColumnBig, ChartSpline, House, ListMusic, Shapes, type LucideIcon } from 'lucide-react'
 import { distributions } from '../distributions/adapters/ui/catalog'
 import { skills } from '../skills'
 
@@ -24,7 +24,7 @@ export const sections: { title?: string; items: NavItem[] }[] = [
     ],
   },
   { title: 'AI', items: [{ path: '/analysis-models', label: 'Analysis models', icon: Bot }] },
-  { title: 'Probability & Statistics', items: [distributionsNav, { path: '/combinations', label: 'Combinations', icon: Shapes }] },
+  { title: 'Probability & Statistics', items: [distributionsNav, { path: '/combinations', label: 'Combinations', icon: Shapes }, { path: '/glossary', label: 'Glossary', icon: BookOpen }] },
 ]
 
 const all = (items: NavItem[]): NavItem[] => items.flatMap((item) => [item, ...all(item.children ?? [])])
