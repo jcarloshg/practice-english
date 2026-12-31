@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 import { axe } from 'vitest-axe'
 import * as matchers from 'vitest-axe/matchers'
@@ -8,7 +8,7 @@ import { BernoulliExample } from '../../../adapters/ui/BernoulliExample'
 expect.extend(matchers)
 afterEach(cleanup)
 
-test('runs the chosen number of trials, clears them when p changes, and resets', () => {
+test('runs the chosen number of trials, clears them when p changes, and cleans', () => {
   // Arrange
   render(<BernoulliExample />)
   const tries = screen.getByLabelText('Number of trials')
@@ -17,13 +17,15 @@ test('runs the chosen number of trials, clears them when p changes, and resets',
   // Assert
   expect(screen.getByRole('status').textContent).toContain('in 100 trials')
   fireEvent.change(screen.getByLabelText('Probability of success (p)'), { target: { value: '1' } })
-  expect(screen.getByRole('status').textContent).toContain('Trials cleared')
+  expect(screen.getByRole('status').textContent).toContain('No trials yet')
   fireEvent.change(tries, { target: { value: '3' } })
   fireEvent.click(screen.getByRole('button', { name: 'Run trials' }))
   expect(screen.getByRole('status').textContent).toContain('3 successes in 3 trials')
+  // one header row and one row per trial
+  expect(within(screen.getByRole('region', { name: 'All trials' })).getAllByRole('row')).toHaveLength(4)
   expect(screen.getByRole('img').getAttribute('aria-label')).toContain('observed 1.00, 3 of 3 trials')
-  fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
-  expect(screen.getByRole('status').textContent).toContain('Trials cleared')
+  fireEvent.click(screen.getByRole('button', { name: 'Clean' }))
+  expect(screen.getByRole('status').textContent).toContain('No trials yet')
 })
 
 test('applies the formula to the typed p and rejects invalid input', () => {
@@ -38,24 +40,6 @@ test('applies the formula to the typed p and rejects invalid input', () => {
   fireEvent.change(p, { target: { value: '2' } })
   expect(screen.getByRole('alert').textContent).toContain('from 0 to 1')
   expect((screen.getByRole('button', { name: 'Run trials' }) as HTMLButtonElement).disabled).toBe(true)
-})
-
-test('undoes a reset and a change of p', () => {
-  // Arrange
-  render(<BernoulliExample />)
-  const p = screen.getByLabelText('Probability of success (p)') as HTMLInputElement
-  fireEvent.click(screen.getByRole('button', { name: 'Run trials' }))
-  const before = screen.getByRole('status').textContent
-  // Act
-  fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
-  // Assert
-  expect(screen.getByRole('status').textContent).toBe(before)
-  fireEvent.change(p, { target: { value: '0' } })
-  fireEvent.change(p, { target: { value: '0.2' } })
-  fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
-  expect(p.value).toBe('0.5')
-  expect(screen.getByRole('status').textContent).toBe(before)
 })
 
 test('has no accessibility violations', async () => {

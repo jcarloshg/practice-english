@@ -4,10 +4,11 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { TriangleAlert } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { noTrials, runTrials } from '../../domain/bernoulli'
 import { BernoulliChart } from './BernoulliChart'
 import { short } from './format'
+import { TrialsTable } from './TrialsTable'
 
 const MAX_TRIES = 10000
 // Five equal columns. From lg, each one covers 2 of the page's 12 columns: a sixth of (width + one 24px gutter),
@@ -29,9 +30,6 @@ export function BernoulliExample() {
   const [pText, setPText] = useState('0.5')
   const [triesText, setTriesText] = useState('100')
   const [trials, setTrials] = useState(noTrials)
-  // What the last clearing threw away, so it can be brought back.
-  const [cleared, setCleared] = useState<{ p: number; trials: typeof noTrials }>()
-  const runButton = useRef<HTMLButtonElement>(null)
 
   const observed = trials.total > 0 ? trials.successes / trials.total : undefined
 
@@ -40,22 +38,10 @@ export function BernoulliExample() {
   const triesValid = Number.isInteger(tries) && tries >= 1 && tries <= MAX_TRIES
 
   // Old trials were drawn with another p, so they no longer compare.
-  const clearTrials = () => {
-    if (trials.total > 0) setCleared({ p, trials })
-    setTrials(noTrials)
-  }
+  const clearTrials = () => setTrials(noTrials)
   const changeP = (value: number) => {
     setP(value)
     clearTrials()
-  }
-  const undo = () => {
-    if (!cleared) return
-    setP(cleared.p)
-    setPText(short(cleared.p))
-    setTrials(cleared.trials)
-    setCleared(undefined)
-    // The Undo button goes away, so keep the keyboard focus on the form.
-    runButton.current?.focus()
   }
 
   return (
@@ -72,7 +58,6 @@ export function BernoulliExample() {
             onSubmit={(event) => {
               event.preventDefault()
               if (!pValid || !triesValid) return
-              setCleared(undefined)
               setTrials((current) => runTrials(current, p, tries))
             }}
           >
@@ -156,11 +141,11 @@ export function BernoulliExample() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <Button ref={runButton} type="submit" className="h-11" disabled={!pValid || !triesValid}>
+              <Button type="submit" className="h-11" disabled={!pValid || !triesValid}>
                 Run trials
               </Button>
               <Button type="button" variant="ghost" className="h-11" disabled={trials.total === 0} onClick={clearTrials}>
-                Reset
+                Clean
               </Button>
             </div>
           </form>
@@ -170,19 +155,19 @@ export function BernoulliExample() {
             <div className={trials.total > 0 ? 'sr-only' : 'flex min-h-11 flex-wrap items-center gap-4'}>
               <p role="status" className="text-base">
                 {trials.total === 0
-                  ? cleared
-                    ? 'Trials cleared.'
-                    : 'No trials yet. Run some to compare them with the theory.'
+                  ? 'No trials yet. Run some to compare them with the theory.'
                   : `Last outcome: ${trials.last} (${trials.last === 1 ? 'success' : 'failure'}). ${trials.successes} ${trials.successes === 1 ? 'success' : 'successes'} in ${trials.total} ${trials.total === 1 ? 'trial' : 'trials'}.`}
               </p>
-              {cleared && trials.total === 0 && (
-                <Button type="button" variant="outline" className="h-11" onClick={undo}>
-                  Undo
-                </Button>
-              )}
             </div>
 
-            <BernoulliChart p={p} trials={trials} />
+            <div className="grid gap-4 lg:grid-cols-12">
+              <div className="min-w-0 lg:col-span-4">
+                <TrialsTable outcomes={trials.outcomes} />
+              </div>
+              <div className="min-w-0 lg:col-span-8">
+                <BernoulliChart p={p} trials={trials} />
+              </div>
+            </div>
           </div>
         </div>
       </CardContent>

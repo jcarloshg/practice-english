@@ -10,16 +10,20 @@ export interface Trials {
   total: number
   successes: number
   last?: 0 | 1
+  /** Every outcome, oldest first. */
+  outcomes: ReadonlyArray<0 | 1>
 }
 
-export const noTrials: Trials = { total: 0, successes: 0 }
+export const noTrials: Trials = { total: 0, successes: 0, outcomes: [] }
 
 /** Adds `count` random trials. `random` returns a number in [0, 1). */
 export function runTrials(trials: Trials, p: number, count: number, random: () => number = Math.random): Trials {
   let { successes, last } = trials
+  const outcomes = [...trials.outcomes]
   for (let i = 0; i < count; i++) {
     last = random() < p ? 1 : 0
     successes += last
+    outcomes.push(last)
   }
-  return { total: trials.total + count, successes, last }
+  return { total: trials.total + count, successes, last, outcomes }
 }
