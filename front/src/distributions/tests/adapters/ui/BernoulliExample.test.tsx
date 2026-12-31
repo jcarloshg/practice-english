@@ -35,8 +35,8 @@ test('applies the formula to the typed p and rejects invalid input', () => {
   // Act
   fireEvent.change(p, { target: { value: '0.2' } })
   // Assert
-  expect(screen.getByRole('cell', { name: '0.2¹ · 0.8⁰ = 0.2' })).toBeTruthy()
-  expect(screen.getByRole('cell', { name: '0.2⁰ · 0.8¹ = 0.8' })).toBeTruthy()
+  expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toContain('P(X = x) = pˣ · (1 − p)¹⁻ˣ\np¹ · (1 − p)⁰\n= 0.2¹ · 0.8⁰\n= 0.2 · 1\n= 0.2')
+  expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toContain('P(X = x) = pˣ · (1 − p)¹⁻ˣ\np⁰ · (1 − p)¹\n= 0.2⁰ · 0.8¹\n= 1 · 0.8\n= 0.8')
   fireEvent.change(p, { target: { value: '2' } })
   expect(screen.getByRole('alert').textContent).toContain('from 0 to 1')
   expect((screen.getByRole('button', { name: 'Run instantly' }) as HTMLButtonElement).disabled).toBe(true)
@@ -81,6 +81,33 @@ test('each trial shows the random number behind its result', () => {
     const [, x, draw] = within(row).getAllByRole('cell')
     expect(Number(draw.textContent) < 0.3).toBe(x.textContent === '1')
   }
+})
+
+test('shows the observed probability as count over trials', () => {
+  // Arrange
+  render(<BernoulliExample />)
+  fireEvent.change(screen.getByLabelText('Probability of success (p)'), { target: { value: '1' } })
+  fireEvent.change(screen.getByLabelText('Number of trials'), { target: { value: '4' } })
+  // Act
+  fireEvent.click(screen.getByRole('button', { name: 'Run instantly' }))
+  // Assert
+  expect(screen.getByRole('cell', { name: '4 / 4 = 1' })).toBeTruthy()
+  expect(screen.getByRole('cell', { name: '0 / 4 = 0' })).toBeTruthy()
+  expect(screen.getByText('1 · 0 = 0')).toBeTruthy()
+})
+
+test('beats only the values that changed', () => {
+  // Arrange
+  const { container } = render(<BernoulliExample />)
+  fireEvent.change(screen.getByLabelText('Probability of success (p)'), { target: { value: '1' } })
+  const beating = () => [...container.querySelectorAll('[data-beat]')].map((element) => element.textContent)
+  expect(beating()).not.toContain('—')
+  // Act
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+  // Assert
+  expect(beating()).toContain('1 / 1 = 1')
+  expect(beating()).toContain('0 / 1 = 0')
+  expect(beating()).not.toContain('μ = 0.5')
 })
 
 test('has no accessibility violations', async () => {

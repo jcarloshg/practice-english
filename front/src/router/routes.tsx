@@ -1,6 +1,7 @@
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, redirect, type RouterHistory } from '@tanstack/react-router'
 import App from '../App'
 import { ManageAudiosPage } from '../audio-management/adapters/ui/ManageAudiosPage'
+import { BernoulliPage } from '../distributions/adapters/ui/BernoulliPage'
 import { DistributionsPage } from '../distributions/adapters/ui/DistributionsPage'
 import { ListeningPage } from '../audio-practice/adapters/ui/ListeningPage'
 import { HomePage } from '../home/adapters/ui/HomePage'
@@ -48,6 +49,7 @@ const analysisRoute = createRoute({ getParentRoute: () => rootRoute, path: '/ana
 const modelAnalysisRoute = createRoute({ getParentRoute: () => rootRoute, path: '/analysis-models', component: ModelAnalysisPage })
 
 const distributionsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/distributions', component: DistributionsPage })
+const bernoulliRoute = createRoute({ getParentRoute: () => rootRoute, path: '/distributions/bernoulli', component: BernoulliPage })
 
 // /write is the home (the list of practiced sentences); the chat lives at /write/practice (f14 ADR-001).
 const writeRoute = createRoute({
@@ -93,7 +95,7 @@ const placeholderRoutes = placeholderPaths.map((path) =>
   }),
 )
 
-const routeTree = rootRoute.addChildren([indexRoute, talkRoute, homeRoute, listeningRoute, manageAudiosRoute, writeRoute, writePracticeRoute, analysisRoute, modelAnalysisRoute, distributionsRoute, ...placeholderRoutes])
+const routeTree = rootRoute.addChildren([indexRoute, talkRoute, homeRoute, listeningRoute, manageAudiosRoute, writeRoute, writePracticeRoute, analysisRoute, modelAnalysisRoute, distributionsRoute, bernoulliRoute, ...placeholderRoutes])
 
 /** Builds the router. Only the composition root (and tests) call it; pass a memory history to test. */
 export function createAppRouter(history?: RouterHistory) {

@@ -47,7 +47,7 @@ export function TrialsTable({ history }: { history: ReadonlyArray<Trial> }) {
             </TableRow>
           ) : (
             history.map(({ outcome, draw }, index) => (
-              <TableRow key={index} className={rowColor[outcome]}>
+              <TableRow key={index} className={`${rowColor[outcome]} ${index === history.length - 1 ? 'motion-safe:animate-[row-beat_500ms_ease-out]' : ''}`}>
                 <TableCell>{index + 1}</TableCell>
                 <TableCell>{outcome}</TableCell>
                 <TableCell>{drawText(draw)}</TableCell>

@@ -1,15 +1,24 @@
-import { Bot, ChartColumn, ChartSpline, GraduationCap, House, ListMusic, PanelLeftClose, PanelLeftOpen, type LucideIcon } from 'lucide-react'
+import { Bot, ChartColumn, ChartColumnBig, ChartSpline, GraduationCap, House, ListMusic, PanelLeftClose, PanelLeftOpen, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useRouterState, type LinkProps } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
+import { distributions } from './distributions/adapters/ui/catalog'
 import { GridOverlay } from './layout/GridOverlay'
 import { skills } from './skills'
 import { ThemeToggle } from './theme/adapters/ui/ThemeToggle'
 
-type NavItem = { path: string; label: string; icon: LucideIcon; children?: NavItem[] }
+type NavItem = { path: string; label: string; icon: LucideIcon; children?: NavItem[]; exact?: boolean }
 
 const manageAudios: NavItem = { path: '/manage-audios', label: 'Manage audios', icon: ListMusic }
+// Each distribution is a child of Distributions, which is current only on its own page.
+const distributionsNav: NavItem = {
+  path: '/distributions',
+  label: 'Distributions',
+  icon: ChartSpline,
+  exact: true,
+  children: distributions.map(({ path, name }) => ({ path, label: name.replace(' distribution', ''), icon: ChartColumnBig })),
+}
 // Manage audios is a child of Listening. A section without a title (Home) has no heading.
 const sections: { title?: string; items: NavItem[] }[] = [
   { items: [{ path: '/home', label: 'Home', icon: House }] },
@@ -21,18 +30,19 @@ const sections: { title?: string; items: NavItem[] }[] = [
     ],
   },
   { title: 'AI', items: [{ path: '/analysis-models', label: 'Analysis models', icon: Bot }] },
-  { title: 'Probability & Statistics', items: [{ path: '/distributions', label: 'Distributions', icon: ChartSpline }] },
+  { title: 'Probability & Statistics', items: [distributionsNav] },
 ]
 
 const base = 'flex h-8 w-full items-center gap-2 rounded-md px-2 text-sm font-medium'
 
-function NavLinkItem({ path, label, icon: Icon, children, collapsed }: NavItem & { collapsed: boolean }) {
+function NavLinkItem({ path, label, icon: Icon, children, exact = false, collapsed }: NavItem & { collapsed: boolean }) {
   const item = collapsed ? `${base} justify-center` : base
   return (
     <li>
       <Link
         title={collapsed ? label : undefined}
         to={path as LinkProps['to']}
+        activeOptions={{ exact }}
         activeProps={{ className: `${item} bg-sidebar-accent text-sidebar-accent-foreground` }}
         inactiveProps={{ className: `${item} text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground` }}
       >
@@ -56,8 +66,8 @@ export default function App() {
   const first = useRef(true)
   const [showGrid, setShowGrid] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
-  // Distributions uses the whole width; the other pages keep a centered column.
-  const width = pathname === '/distributions' ? 'w-full' : 'mx-auto max-w-5xl'
+  // Each distribution's page uses the whole width; the other pages keep a centered column.
+  const width = pathname.startsWith('/distributions/') ? 'w-full' : 'mx-auto max-w-5xl'
   // After a navigation the focus moves to the content, so keyboard and screen-reader users start there.
   useEffect(() => {
     if (first.current) first.current = false

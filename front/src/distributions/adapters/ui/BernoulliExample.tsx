@@ -1,21 +1,22 @@
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { fromHistory, noTrials, runTrials, type Trial } from '../../domain/bernoulli'
+import { Beat } from './Beat'
 import { BernoulliChart } from './BernoulliChart'
+import { BernoulliValues } from './BernoulliValues'
 import { short } from './format'
 import { TrialsTable } from './TrialsTable'
 
 const MAX_TRIES = 10000
 const STEP_MS = 1000
-// Five equal columns. From lg, each one covers 2 of the page's 12 columns: a sixth of (width + one 24px gutter),
-// so every column starts where a grid column starts. All share one padding and alignment, to look equal too.
+// Five equal columns inside the table's half of the page. Narrow halves scroll sideways.
 const gridColumns =
-  'min-w-xl table-fixed lg:w-[calc((100%+1.5rem)*5/6)] lg:min-w-0 [&_td]:pr-2 [&_td]:pl-6 [&_td]:whitespace-normal [&_th]:pr-2 [&_th]:pl-6 [&_th]:whitespace-normal'
+  'min-w-120 table-fixed [&_td]:px-2 [&_td]:whitespace-normal [&_th]:px-2 [&_th]:whitespace-normal [&_tr>*:first-child]:pl-0'
 
 function Hint({ id, error, children }: { id: string; error: boolean; children: string }) {
   return (
@@ -81,104 +82,98 @@ export function BernoulliExample() {
     clearTrials()
   }
 
+  // Cards in two halves of 6 grid columns each.
   return (
-    <Card className="shadow-none">
-      <CardContent className="flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <h2 className="text-xl font-bold">Bernoulli distribution</h2>
-        </div>
-
-        <div className="flex flex-col gap-8">
-          <form
-            noValidate
-            className="flex min-w-0 flex-col gap-4"
-            onSubmit={(event) => {
-              event.preventDefault()
-              if (!pValid || !triesValid || running) return
-              // The first trial shows at once, the rest every second.
-              next()
-              setRemaining(tries - 1)
-            }}
-          >
-            <div className="flex flex-col gap-4">
-              <div className="flex max-w-72 flex-col gap-2">
-                <Label htmlFor="bernoulli-tries">Number of trials</Label>
-                <Input
-                  id="bernoulli-tries"
-                  type="number"
-                  inputMode="numeric"
-                  className="h-11"
-                  min={1}
-                  max={MAX_TRIES}
-                  step={1}
-                  value={triesText}
-                  aria-invalid={!triesValid}
-                  aria-describedby="bernoulli-tries-hint"
-                  onChange={(event) => setTriesText(event.target.value)}
-                />
-                <Hint id="bernoulli-tries-hint" error={!triesValid}>
-                  {triesValid ? `A whole number from 1 to ${MAX_TRIES}.` : `Enter a whole number from 1 to ${MAX_TRIES}.`}
-                </Hint>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <div className="lg:-mx-[25px]">
-                  <Table className={gridColumns}>
-                    <TableCaption className="sr-only">Outcomes of one Bernoulli trial and the simulation results</TableCaption>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead scope="col">Outcome</TableHead>
-                        <TableHead scope="col">Probability</TableHead>
-                        <TableHead scope="col">Formula pˣ · (1 − p)¹⁻ˣ</TableHead>
-                        <TableHead scope="col">Count</TableHead>
-                        <TableHead scope="col">Observed</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      <TableRow className="h-14">
-                        <TableHead scope="row">Success (X = 1)</TableHead>
-                        <TableCell>
-                          <Input
-                            type="number"
-                            inputMode="decimal"
-                            className="h-11 w-24"
-                            min={0}
-                            max={1}
-                            step="any"
-                            value={pText}
-                            aria-label="Probability of success (p)"
-                            aria-invalid={!pValid}
-                            aria-describedby={pValid ? undefined : 'bernoulli-p-hint'}
-                            onChange={(event) => {
-                              const text = event.target.value
-                              setPText(text)
-                              const value = Number(text)
-                              if (text.trim() !== '' && value >= 0 && value <= 1 && value !== p) changeP(value)
-                            }}
-                          />
-                        </TableCell>
-                        <TableCell className="tabular-nums">{`${short(p)}¹ · ${short(1 - p)}⁰ = ${short(p)}`}</TableCell>
-                        <TableCell className="tabular-nums">{observed === undefined ? '—' : trials.successes}</TableCell>
-                        <TableCell className="tabular-nums">{observed === undefined ? '—' : short(observed)}</TableCell>
-                      </TableRow>
-                      <TableRow className="h-14">
-                        <TableHead scope="row">Failure (X = 0)</TableHead>
-                        <TableCell className="tabular-nums">{short(1 - p)}</TableCell>
-                        <TableCell className="tabular-nums">{`${short(p)}⁰ · ${short(1 - p)}¹ = ${short(1 - p)}`}</TableCell>
-                        <TableCell className="tabular-nums">{observed === undefined ? '—' : trials.total - trials.successes}</TableCell>
-                        <TableCell className="tabular-nums">{observed === undefined ? '—' : short(1 - observed)}</TableCell>
-                      </TableRow>
-                    </TableBody>
-                  </Table>
-                </div>
-                {!pValid && (
-                  <Hint id="bernoulli-p-hint" error>
-                    {`Enter a number from 0 to 1. Still using p = ${short(p)}.`}
-                  </Hint>
-                )}
-              </div>
+    <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+      <form
+        noValidate
+        className="contents"
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (!pValid || !triesValid || running) return
+          // The first trial shows at once, the rest every second.
+          next()
+          setRemaining(tries - 1)
+        }}
+      >
+        <Card className="min-w-0 shadow-none">
+          <CardHeader>
+            <CardTitle>
+              <h2 className="text-base font-bold">Outcomes</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="flex max-w-72 flex-col gap-2">
+              <Label htmlFor="bernoulli-tries">Number of trials</Label>
+              <Input
+                id="bernoulli-tries"
+                type="number"
+                inputMode="numeric"
+                className="h-11"
+                min={1}
+                max={MAX_TRIES}
+                step={1}
+                value={triesText}
+                aria-invalid={!triesValid}
+                aria-describedby="bernoulli-tries-hint"
+                onChange={(event) => setTriesText(event.target.value)}
+              />
+              <Hint id="bernoulli-tries-hint" error={!triesValid}>
+                {triesValid ? `A whole number from 1 to ${MAX_TRIES}.` : `Enter a whole number from 1 to ${MAX_TRIES}.`}
+              </Hint>
             </div>
-
+            <Table className={gridColumns}>
+              <TableCaption className="sr-only">Outcomes of one Bernoulli trial and the simulation results</TableCaption>
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Outcome</TableHead>
+                  <TableHead scope="col">Probability</TableHead>
+                  <TableHead scope="col">Bernoulli distribution</TableHead>
+                  <TableHead scope="col">Count</TableHead>
+                  <TableHead scope="col">Observed (count / trials)</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow className="h-14">
+                  <TableHead scope="row">Success (X = 1)</TableHead>
+                  <TableCell>
+                    <Input
+                      type="number"
+                      inputMode="decimal"
+                      className="h-11 w-full max-w-24"
+                      min={0}
+                      max={1}
+                      step="any"
+                      value={pText}
+                      aria-label="Probability of success (p)"
+                      aria-invalid={!pValid}
+                      aria-describedby={pValid ? undefined : 'bernoulli-p-hint'}
+                      onChange={(event) => {
+                        const text = event.target.value
+                        setPText(text)
+                        const value = Number(text)
+                        if (text.trim() !== '' && value >= 0 && value <= 1 && value !== p) changeP(value)
+                      }}
+                    />
+                  </TableCell>
+                  <TableCell className="tabular-nums"><Beat>{`P(X = x) = pˣ · (1 − p)¹⁻ˣ\np¹ · (1 − p)⁰\n= ${short(p)}¹ · ${short(1 - p)}⁰\n= ${short(p)} · 1\n= ${short(p)}`}</Beat></TableCell>
+                  <TableCell className="tabular-nums"><Beat>{observed === undefined ? '—' : trials.successes}</Beat></TableCell>
+                  <TableCell className="tabular-nums"><Beat>{observed === undefined ? '—' : `${trials.successes} / ${trials.total} = ${short(observed)}`}</Beat></TableCell>
+                </TableRow>
+                <TableRow className="h-14">
+                  <TableHead scope="row">Failure (X = 0)</TableHead>
+                  <TableCell className="tabular-nums"><Beat>{short(1 - p)}</Beat></TableCell>
+                  <TableCell className="tabular-nums"><Beat>{`P(X = x) = pˣ · (1 − p)¹⁻ˣ\np⁰ · (1 − p)¹\n= ${short(p)}⁰ · ${short(1 - p)}¹\n= 1 · ${short(1 - p)}\n= ${short(1 - p)}`}</Beat></TableCell>
+                  <TableCell className="tabular-nums"><Beat>{observed === undefined ? '—' : trials.total - trials.successes}</Beat></TableCell>
+                  <TableCell className="tabular-nums"><Beat>{observed === undefined ? '—' : `${trials.total - trials.successes} / ${trials.total} = ${short(1 - observed)}`}</Beat></TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+            {!pValid && (
+              <Hint id="bernoulli-p-hint" error>
+                {`Enter a number from 0 to 1. Still using p = ${short(p)}.`}
+              </Hint>
+            )}
             <div className="flex flex-wrap gap-2">
               {/* Separate keys, so a click on Pause can never turn into a submit. */}
               {running ? (
@@ -212,9 +207,6 @@ export function BernoulliExample() {
                 Clean
               </Button>
             </div>
-          </form>
-
-          <div className="flex min-w-0 flex-col gap-4">
             {/* With results, the table and chart show them; the sentence is only read aloud. */}
             <div className={trials.total > 0 ? 'sr-only' : 'flex min-h-11 flex-wrap items-center gap-4'}>
               <p role="status" aria-live={running ? 'off' : 'polite'} className="text-base">
@@ -223,18 +215,39 @@ export function BernoulliExample() {
                   : `Last outcome: ${trials.last} (${trials.last === 1 ? 'success' : 'failure'}). ${trials.successes} ${trials.successes === 1 ? 'success' : 'successes'} in ${trials.total} ${trials.total === 1 ? 'trial' : 'trials'}.`}
               </p>
             </div>
-
-            <div className="grid gap-4 lg:grid-cols-12">
-              <div className="min-w-0 lg:col-span-6">
-                <TrialsTable history={trials.history} />
-              </div>
-              <div className="min-w-0 lg:col-span-6">
-                <BernoulliChart p={p} trials={trials} />
-              </div>
-            </div>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+          </CardContent>
+        </Card>
+      </form>
+      <Card className="min-w-0 shadow-none">
+        <CardHeader>
+          <CardTitle>
+            <h2 className="text-base font-bold">Formulas</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <BernoulliValues p={p} />
+        </CardContent>
+      </Card>
+      <Card className="min-w-0 shadow-none">
+        <CardHeader>
+          <CardTitle>
+            <h2 className="text-base font-bold">All trials</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <TrialsTable history={trials.history} />
+        </CardContent>
+      </Card>
+      <Card className="min-w-0 shadow-none">
+        <CardHeader>
+          <CardTitle>
+            <h2 className="text-base font-bold">Probability of each outcome</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <BernoulliChart p={p} trials={trials} />
+        </CardContent>
+      </Card>
+    </div>
   )
 }

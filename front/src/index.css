@@ -141,3 +141,16 @@
     opacity: 1;
   }
 }
+
+/* A changed value grows a little and lights up once; a new trial row brightens. */
+@keyframes value-beat {
+  50% {
+    transform: scale(1.08);
+    background-color: color-mix(in oklab, var(--foreground) 25%, transparent);
+  }
+}
+@keyframes row-beat {
+  50% {
+    filter: brightness(1.6);
+  }
+}
