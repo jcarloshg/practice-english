@@ -6,30 +6,37 @@ export function bernoulli(p: number) {
   return { failure: 1 - p, success: p, mean: p, median, variance, std: Math.sqrt(variance) }
 }
 
+export interface Trial {
+  outcome: 0 | 1
+  /** The random number in [0, 1) behind the outcome: below p is a success. */
+  draw: number
+}
+
 export interface Trials {
   total: number
   successes: number
   last?: 0 | 1
-  /** Every outcome, oldest first. */
-  outcomes: ReadonlyArray<0 | 1>
+  /** Every trial, oldest first. */
+  history: ReadonlyArray<Trial>
 }
 
-export const noTrials: Trials = { total: 0, successes: 0, outcomes: [] }
+export const noTrials: Trials = { total: 0, successes: 0, history: [] }
 
 /** Adds `count` random trials. `random` returns a number in [0, 1). */
 export function runTrials(trials: Trials, p: number, count: number, random: () => number = Math.random): Trials {
   let { successes, last } = trials
-  const outcomes = [...trials.outcomes]
+  const history = [...trials.history]
   for (let i = 0; i < count; i++) {
-    last = random() < p ? 1 : 0
+    const draw = random()
+    last = draw < p ? 1 : 0
     successes += last
-    outcomes.push(last)
+    history.push({ outcome: last, draw })
   }
-  return { total: trials.total + count, successes, last, outcomes }
+  return { total: trials.total + count, successes, last, history }
 }
 
-/** The trials that a list of outcomes adds up to. */
-export function fromOutcomes(outcomes: ReadonlyArray<0 | 1>): Trials {
-  const successes = outcomes.reduce<number>((sum, outcome) => sum + outcome, 0)
-  return { total: outcomes.length, successes, last: outcomes.at(-1), outcomes }
+/** The trials that a list of single trials adds up to. */
+export function fromHistory(history: ReadonlyArray<Trial>): Trials {
+  const successes = history.reduce((sum, trial) => sum + trial.outcome, 0)
+  return { total: history.length, successes, last: history.at(-1)?.outcome, history }
 }

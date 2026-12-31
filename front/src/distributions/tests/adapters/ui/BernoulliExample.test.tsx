@@ -68,6 +68,21 @@ test('Run adds one trial every second, and Prev and Next step through them', () 
   vi.useRealTimers()
 })
 
+test('each trial shows the random number behind its result', () => {
+  // Arrange
+  render(<BernoulliExample />)
+  fireEvent.change(screen.getByLabelText('Probability of success (p)'), { target: { value: '0.3' } })
+  fireEvent.change(screen.getByLabelText('Number of trials'), { target: { value: '50' } })
+  // Act
+  fireEvent.click(screen.getByRole('button', { name: 'Run instantly' }))
+  // Assert
+  const rows = within(screen.getByRole('region', { name: 'All trials' })).getAllByRole('row').slice(1)
+  for (const row of rows) {
+    const [, x, draw] = within(row).getAllByRole('cell')
+    expect(Number(draw.textContent) < 0.3).toBe(x.textContent === '1')
+  }
+})
+
 test('has no accessibility violations', async () => {
   // Arrange
   const { container } = render(<BernoulliExample />)

@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { fromOutcomes, noTrials, runTrials } from '../../domain/bernoulli'
+import { fromHistory, noTrials, runTrials, type Trial } from '../../domain/bernoulli'
 import { BernoulliChart } from './BernoulliChart'
 import { short } from './format'
 import { TrialsTable } from './TrialsTable'
@@ -39,8 +39,8 @@ export function BernoulliExample() {
   const triesValid = Number.isInteger(tries) && tries >= 1 && tries <= MAX_TRIES
 
   // Old trials were drawn with another p, so they no longer compare.
-  // Outcomes that Prev took back, latest first to return. Next brings them back before drawing new ones.
-  const [undone, setUndone] = useState<ReadonlyArray<0 | 1>>([])
+  // Trials that Prev took back, latest first to return. Next brings them back before drawing new ones.
+  const [undone, setUndone] = useState<ReadonlyArray<Trial>>([])
   // How many trials Run still has to add.
   const [remaining, setRemaining] = useState(0)
   const running = remaining > 0
@@ -51,18 +51,19 @@ export function BernoulliExample() {
     setRemaining(0)
   }
   const next = () => {
-    const outcome = undone.at(-1)
-    if (outcome === undefined) {
+    const trial = undone.at(-1)
+    if (trial === undefined) {
       setTrials((current) => runTrials(current, p, 1))
     } else {
-      setTrials((current) => fromOutcomes([...current.outcomes, outcome]))
+      setTrials((current) => fromHistory([...current.history, trial]))
       setUndone(undone.slice(0, -1))
     }
   }
   const prev = () => {
-    if (trials.last === undefined) return
-    setUndone([...undone, trials.last])
-    setTrials(fromOutcomes(trials.outcomes.slice(0, -1)))
+    const last = trials.history.at(-1)
+    if (last === undefined) return
+    setUndone([...undone, last])
+    setTrials(fromHistory(trials.history.slice(0, -1)))
   }
 
   useEffect(() => {
@@ -224,10 +225,10 @@ export function BernoulliExample() {
             </div>
 
             <div className="grid gap-4 lg:grid-cols-12">
-              <div className="min-w-0 lg:col-span-4">
-                <TrialsTable outcomes={trials.outcomes} p={p} />
+              <div className="min-w-0 lg:col-span-5">
+                <TrialsTable history={trials.history} />
               </div>
-              <div className="min-w-0 lg:col-span-8">
+              <div className="min-w-0 lg:col-span-7">
                 <BernoulliChart p={p} trials={trials} />
               </div>
             </div>

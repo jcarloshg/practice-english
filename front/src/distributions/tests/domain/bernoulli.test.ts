@@ -12,9 +12,9 @@ test('accumulates successes and keeps the last outcome', () => {
   // Arrange
   const values = [0.1, 0.9]
   // Act
-  const result = runTrials({ total: 1, successes: 1, last: 1, outcomes: [1] }, 0.5, 2, () => values.shift()!)
+  const result = runTrials({ total: 1, successes: 1, last: 1, history: [{ outcome: 1, draw: 0.2 }] }, 0.5, 2, () => values.shift()!)
   // Assert
-  expect(result).toEqual({ total: 3, successes: 2, last: 0, outcomes: [1, 1, 0] })
+  expect(result).toEqual({ total: 3, successes: 2, last: 0, history: [{ outcome: 1, draw: 0.2 }, { outcome: 1, draw: 0.1 }, { outcome: 0, draw: 0.9 }] })
 })
 
 test('never succeeds at p = 0 and always succeeds at p = 1', () => {

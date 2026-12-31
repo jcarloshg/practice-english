@@ -1,7 +1,7 @@
 import { Check, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { short } from './format'
+import type { Trial } from '../../domain/bernoulli'
 
 // Green for success, red for failure. The icon and the word carry the same information without color.
 const rowColor = {
@@ -10,12 +10,15 @@ const rowColor = {
 }
 
 /** Every trial in the order it ran. It scrolls inside its own box, which the keyboard can reach. */
-export function TrialsTable({ outcomes, p }: { outcomes: ReadonlyArray<0 | 1>; p: number }) {
+// Cut, not rounded, so a success never reads as equal to p.
+const drawText = (draw: number) => (Math.floor(draw * 10000) / 10000).toFixed(4)
+
+export function TrialsTable({ history }: { history: ReadonlyArray<Trial> }) {
   const box = useRef<HTMLDivElement>(null)
   // Keep the newest trial in view.
   useEffect(() => {
     if (box.current) box.current.scrollTop = box.current.scrollHeight
-  }, [outcomes.length])
+  }, [history.length])
 
   return (
     <div
@@ -23,31 +26,31 @@ export function TrialsTable({ outcomes, p }: { outcomes: ReadonlyArray<0 | 1>; p
       role="region"
       aria-label="All trials"
       tabIndex={0}
-      className="h-64 overflow-y-auto rounded-md border outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_[data-slot=table-container]]:overflow-visible"
+      className="h-64 overflow-auto rounded-md border outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_[data-slot=table-container]]:overflow-visible"
     >
-      <Table className="table-fixed">
+      <Table className="min-w-80 table-fixed">
         <TableCaption className="sr-only">All trials</TableCaption>
         <TableHeader className="sticky top-0 bg-card">
           <TableRow>
             <TableHead scope="col">Trial</TableHead>
             <TableHead scope="col">X</TableHead>
-            <TableHead scope="col">p</TableHead>
+            <TableHead scope="col" className="whitespace-normal">Random number</TableHead>
             <TableHead scope="col">Outcome</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody className="tabular-nums">
-          {outcomes.length === 0 ? (
+          {history.length === 0 ? (
             <TableRow>
               <TableCell colSpan={4} className="whitespace-normal text-muted-foreground">
                 No trials yet.
               </TableCell>
             </TableRow>
           ) : (
-            outcomes.map((outcome, index) => (
+            history.map(({ outcome, draw }, index) => (
               <TableRow key={index} className={rowColor[outcome]}>
                 <TableCell>{index + 1}</TableCell>
                 <TableCell>{outcome}</TableCell>
-                <TableCell>{short(p)}</TableCell>
+                <TableCell>{drawText(draw)}</TableCell>
                 <TableCell>
                   <span className="flex items-center gap-1">
                     {outcome === 1 ? <Check size={16} aria-hidden="true" /> : <X size={16} aria-hidden="true" />}
