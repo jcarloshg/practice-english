@@ -122,6 +122,19 @@ test('Clean asks first, and Cancel keeps the trials', () => {
   expect(screen.getByRole('status').textContent).toContain('in 1 trial')
 })
 
+test('works out both outcomes step by step', () => {
+  // Arrange
+  render(<BernoulliExample />)
+  // Act
+  fireEvent.change(screen.getByLabelText('Probability of success (p)'), { target: { value: '0.3' } })
+  // Assert
+  const steps = screen.getByRole('list', { name: 'Step by step' }).textContent
+  expect(steps).toContain('1 − p = 1 − 0.3 = 0.7')
+  expect(steps).toContain('P(X = 1) = 0.3')
+  expect(steps).toContain('P(X = 0) = 0.7')
+  expect(steps).toContain('0.3 + 0.7 = 1')
+})
+
 test('has no accessibility violations', async () => {
   // Arrange
   const { container } = render(<BernoulliExample />)

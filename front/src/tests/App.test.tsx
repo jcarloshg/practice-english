@@ -75,7 +75,7 @@ test('keeps the navigation and the toggle inside the sidebar', async () => {
   // Assert
   expect(sidebar.contains(screen.getByRole('navigation', { name: 'Skills' }))).toBe(true)
   expect(sidebar.contains(screen.getByRole('button', { name: 'Dark theme' }))).toBe(true)
-  expect(within(sidebar).getAllByRole('link')).toHaveLength(10)
+  expect(within(sidebar).getAllByRole('link')).toHaveLength(11)
 })
 
 test('puts the skip link first and points it at the main region', async () => {
@@ -110,7 +110,7 @@ test('gives every navigation link an icon', async () => {
   await renderAt('/home')
   // Assert
   const links = within(screen.getByRole('navigation', { name: 'Skills' })).getAllByRole('link')
-  expect(links.map((l) => l.textContent)).toEqual(['Home', 'Listening', 'Manage audios', 'Write', 'Read', 'Speak', 'Analysis', 'Analysis models', 'Distributions', 'Bernoulli'])
+  expect(links.map((l) => l.textContent)).toEqual(['Home', 'Listening', 'Manage audios', 'Write', 'Read', 'Speak', 'Analysis', 'Analysis models', 'Distributions', 'Bernoulli', 'Binomial'])
   for (const link of links) expect(link.querySelector('svg[aria-hidden="true"]')).toBeTruthy()
 })
 
@@ -121,7 +121,7 @@ test('groups the navigation links under named sections', async () => {
   const names = (section: string) => within(screen.getByRole('list', { name: section })).getAllByRole('link').map((l) => l.textContent)
   expect(names('English')).toEqual(['Listening', 'Manage audios', 'Write', 'Read', 'Speak', 'Analysis'])
   expect(names('AI')).toEqual(['Analysis models'])
-  expect(names('Probability & Statistics')).toEqual(['Distributions', 'Bernoulli'])
+  expect(names('Probability & Statistics')).toEqual(['Distributions', 'Bernoulli', 'Binomial'])
 })
 
 test('redirects the old /talk address to Speak', async () => {
@@ -138,7 +138,7 @@ test('lists Manage audios as a child of Listening and opens its page', async () 
   const labels = within(screen.getByRole('navigation', { name: 'Skills' }))
     .getAllByRole('link')
     .map((link) => link.textContent)
-  expect(labels).toEqual(['Home', 'Listening', 'Manage audios', 'Write', 'Read', 'Speak', 'Analysis', 'Analysis models', 'Distributions', 'Bernoulli'])
+  expect(labels).toEqual(['Home', 'Listening', 'Manage audios', 'Write', 'Read', 'Speak', 'Analysis', 'Analysis models', 'Distributions', 'Bernoulli', 'Binomial'])
   const listeningItem = screen.getByRole('link', { name: 'Listening' }).closest('li')!
   expect(within(listeningItem).getByRole('link', { name: 'Manage audios' })).toBeTruthy()
   expect(screen.getByRole('heading', { level: 1, name: 'Manage audios' })).toBeTruthy()
