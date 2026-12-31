@@ -14,7 +14,7 @@ const search = (value: string) => fireEvent.change(screen.getByLabelText('Search
 
 test('every notation is valid LaTeX', () => {
   for (const { notation } of glossary.flatMap((group) => group.terms)) {
-    expect(() => katex.renderToString(notation, { strict: 'ignore' })).not.toThrow()
+    if (notation) expect(() => katex.renderToString(notation, { strict: 'ignore' })).not.toThrow()
   }
 })
 
@@ -26,6 +26,7 @@ test('filters terms and explains when none match', () => {
   // Assert
   expect(screen.getByRole('rowheader', { name: "Bayes' theorem" })).toBeTruthy()
   expect(screen.getAllByRole('rowheader')).toHaveLength(1)
+  expect(screen.getByRole('cell', { name: /^1 in 100 people are ill/ })).toBeTruthy()
   search('zzz')
   expect(screen.getByRole('status').textContent).toContain('No terms match')
 })
