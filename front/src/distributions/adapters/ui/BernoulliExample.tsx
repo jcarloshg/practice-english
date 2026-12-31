@@ -15,7 +15,7 @@ import { TrialsTable } from './TrialsTable'
 
 const MAX_TRIES = 10000
 const STEP_MS = 1000
-// Five equal columns. They scroll sideways when the page is narrow.
+// Four equal columns. They scroll sideways when the page is narrow.
 const gridColumns =
   'min-w-120 table-fixed text-base [&_td]:px-2 [&_td]:whitespace-normal [&_th]:px-2 [&_th]:whitespace-normal [&_tr>*:first-child]:pl-0'
 
@@ -113,7 +113,7 @@ export function BernoulliExample() {
           setRemaining(tries - 1)
         }}
       >
-        <Section title="Set up and run" icon={Settings2} className="lg:col-span-6">
+        <Section title="Set up and run" icon={Settings2} className="lg:col-span-4">
           <div className="flex flex-wrap items-start gap-6">
             <div className="flex w-full max-w-72 flex-col gap-2">
               <Label htmlFor="bernoulli-p">Probability of success (p)</Label>
@@ -226,13 +226,12 @@ export function BernoulliExample() {
         </Section>
       </form>
 
-      <Section title="Outcomes" icon={Table2} className="lg:col-span-6">
+      <Section title="Outcomes" icon={Table2} className="lg:col-span-8">
         <Table className={gridColumns}>
           <TableCaption className="sr-only">Outcomes of one Bernoulli trial and the simulation results</TableCaption>
           <TableHeader>
             <TableRow>
               <TableHead scope="col">Outcome</TableHead>
-              <TableHead scope="col">Probability</TableHead>
               <TableHead scope="col">Bernoulli distribution</TableHead>
               <TableHead scope="col">Count</TableHead>
               <TableHead scope="col">Observed (count / trials)</TableHead>
@@ -241,9 +240,6 @@ export function BernoulliExample() {
           <TableBody>
             <TableRow>
               <TableHead scope="row">Success (X = 1)</TableHead>
-              <TableCell className="tabular-nums">
-                <Beat>{short(p)}</Beat>
-              </TableCell>
               <TableCell className="tabular-nums">
                 <Beat>{`P(X = x) = pˣ · (1 − p)¹⁻ˣ\np¹ · (1 − p)⁰\n= ${short(p)}¹ · ${short(1 - p)}⁰\n= ${short(p)} · 1\n= ${short(p)}`}</Beat>
               </TableCell>
@@ -256,9 +252,6 @@ export function BernoulliExample() {
             </TableRow>
             <TableRow>
               <TableHead scope="row">Failure (X = 0)</TableHead>
-              <TableCell className="tabular-nums">
-                <Beat>{short(1 - p)}</Beat>
-              </TableCell>
               <TableCell className="tabular-nums">
                 <Beat>{`P(X = x) = pˣ · (1 − p)¹⁻ˣ\np⁰ · (1 − p)¹\n= ${short(p)}⁰ · ${short(1 - p)}¹\n= 1 · ${short(1 - p)}\n= ${short(1 - p)}`}</Beat>
               </TableCell>
