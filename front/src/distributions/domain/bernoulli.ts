@@ -27,3 +27,9 @@ export function runTrials(trials: Trials, p: number, count: number, random: () =
   }
   return { total: trials.total + count, successes, last, outcomes }
 }
+
+/** The trials that a list of outcomes adds up to. */
+export function fromOutcomes(outcomes: ReadonlyArray<0 | 1>): Trials {
+  const successes = outcomes.reduce<number>((sum, outcome) => sum + outcome, 0)
+  return { total: outcomes.length, successes, last: outcomes.at(-1), outcomes }
+}

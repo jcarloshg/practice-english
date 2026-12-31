@@ -4,13 +4,14 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { TriangleAlert } from 'lucide-react'
-import { useState } from 'react'
-import { noTrials, runTrials } from '../../domain/bernoulli'
+import { useEffect, useState } from 'react'
+import { fromOutcomes, noTrials, runTrials } from '../../domain/bernoulli'
 import { BernoulliChart } from './BernoulliChart'
 import { short } from './format'
 import { TrialsTable } from './TrialsTable'
 
 const MAX_TRIES = 10000
+const STEP_MS = 500
 // Five equal columns. From lg, each one covers 2 of the page's 12 columns: a sixth of (width + one 24px gutter),
 // so every column starts where a grid column starts. All share one padding and alignment, to look equal too.
 const gridColumns =
@@ -38,7 +39,42 @@ export function BernoulliExample() {
   const triesValid = Number.isInteger(tries) && tries >= 1 && tries <= MAX_TRIES
 
   // Old trials were drawn with another p, so they no longer compare.
-  const clearTrials = () => setTrials(noTrials)
+  // Outcomes that Prev took back, latest first to return. Next brings them back before drawing new ones.
+  const [undone, setUndone] = useState<ReadonlyArray<0 | 1>>([])
+  // How many trials Run still has to add.
+  const [remaining, setRemaining] = useState(0)
+  const running = remaining > 0
+
+  const clearTrials = () => {
+    setTrials(noTrials)
+    setUndone([])
+    setRemaining(0)
+  }
+  const next = () => {
+    const outcome = undone.at(-1)
+    if (outcome === undefined) {
+      setTrials((current) => runTrials(current, p, 1))
+    } else {
+      setTrials((current) => fromOutcomes([...current.outcomes, outcome]))
+      setUndone(undone.slice(0, -1))
+    }
+  }
+  const prev = () => {
+    if (trials.last === undefined) return
+    setUndone([...undone, trials.last])
+    setTrials(fromOutcomes(trials.outcomes.slice(0, -1)))
+  }
+
+  useEffect(() => {
+    if (remaining === 0) return
+    const timer = setTimeout(() => {
+      next()
+      setRemaining(remaining - 1)
+    }, STEP_MS)
+    return () => clearTimeout(timer)
+    // One timer per step: each change of `remaining` schedules the following trial with fresh state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [remaining])
   const changeP = (value: number) => {
     setP(value)
     clearTrials()
@@ -57,8 +93,10 @@ export function BernoulliExample() {
             className="flex min-w-0 flex-col gap-4"
             onSubmit={(event) => {
               event.preventDefault()
-              if (!pValid || !triesValid) return
-              setTrials((current) => runTrials(current, p, tries))
+              if (!pValid || !triesValid || running) return
+              // The first trial shows at once, the rest every half second.
+              next()
+              setRemaining(tries - 1)
             }}
           >
             <div className="flex flex-col gap-4">
@@ -141,10 +179,35 @@ export function BernoulliExample() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <Button type="submit" className="h-11" disabled={!pValid || !triesValid}>
-                Run trials
+              {/* Separate keys, so a click on Pause can never turn into a submit. */}
+              {running ? (
+                <Button key="pause" type="button" className="h-11" onClick={() => setRemaining(0)}>
+                  Pause
+                </Button>
+              ) : (
+                <Button key="run" type="submit" className="h-11" disabled={!pValid || !triesValid}>
+                  Run
+                </Button>
+              )}
+              <Button type="button" variant="outline" className="h-11" disabled={running || trials.total === 0} onClick={prev}>
+                Prev
               </Button>
-              <Button type="button" variant="ghost" className="h-11" disabled={trials.total === 0} onClick={clearTrials}>
+              <Button type="button" variant="outline" className="h-11" disabled={running || !pValid} onClick={next}>
+                Next
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11"
+                disabled={running || !pValid || !triesValid}
+                onClick={() => {
+                  setUndone([])
+                  setTrials((current) => runTrials(current, p, tries))
+                }}
+              >
+                Run instantly
+              </Button>
+              <Button type="button" variant="ghost" className="h-11" disabled={trials.total === 0 && undone.length === 0} onClick={clearTrials}>
                 Clean
               </Button>
             </div>
@@ -153,7 +216,7 @@ export function BernoulliExample() {
           <div className="flex min-w-0 flex-col gap-4">
             {/* With results, the table and chart show them; the sentence is only read aloud. */}
             <div className={trials.total > 0 ? 'sr-only' : 'flex min-h-11 flex-wrap items-center gap-4'}>
-              <p role="status" className="text-base">
+              <p role="status" aria-live={running ? 'off' : 'polite'} className="text-base">
                 {trials.total === 0
                   ? 'No trials yet. Run some to compare them with the theory.'
                   : `Last outcome: ${trials.last} (${trials.last === 1 ? 'success' : 'failure'}). ${trials.successes} ${trials.successes === 1 ? 'success' : 'successes'} in ${trials.total} ${trials.total === 1 ? 'trial' : 'trials'}.`}

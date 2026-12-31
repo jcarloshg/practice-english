@@ -1,9 +1,24 @@
+import { Check, X } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+
+// Green for success, red for failure. The icon and the word carry the same information without color.
+const rowColor = {
+  1: 'bg-[#DCFCE7] text-[#14532D] hover:bg-[#DCFCE7] dark:bg-[#052E16] dark:text-[#BBF7D0] dark:hover:bg-[#052E16]',
+  0: 'bg-[#FEE2E2] text-[#7F1D1D] hover:bg-[#FEE2E2] dark:bg-[#450A0A] dark:text-[#FECACA] dark:hover:bg-[#450A0A]',
+}
 
 /** Every trial in the order it ran. It scrolls inside its own box, which the keyboard can reach. */
 export function TrialsTable({ outcomes }: { outcomes: ReadonlyArray<0 | 1> }) {
+  const box = useRef<HTMLDivElement>(null)
+  // Keep the newest trial in view.
+  useEffect(() => {
+    if (box.current) box.current.scrollTop = box.current.scrollHeight
+  }, [outcomes.length])
+
   return (
     <div
+      ref={box}
       role="region"
       aria-label="All trials"
       tabIndex={0}
@@ -27,10 +42,15 @@ export function TrialsTable({ outcomes }: { outcomes: ReadonlyArray<0 | 1> }) {
             </TableRow>
           ) : (
             outcomes.map((outcome, index) => (
-              <TableRow key={index}>
+              <TableRow key={index} className={rowColor[outcome]}>
                 <TableCell>{index + 1}</TableCell>
                 <TableCell>{outcome}</TableCell>
-                <TableCell>{outcome === 1 ? 'Success' : 'Failure'}</TableCell>
+                <TableCell>
+                  <span className="flex items-center gap-1">
+                    {outcome === 1 ? <Check size={16} aria-hidden="true" /> : <X size={16} aria-hidden="true" />}
+                    {outcome === 1 ? 'Success' : 'Failure'}
+                  </span>
+                </TableCell>
               </TableRow>
             ))
           )}
