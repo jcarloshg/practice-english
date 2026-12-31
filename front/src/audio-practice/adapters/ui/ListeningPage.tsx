@@ -18,6 +18,7 @@ import { PlayerStatus } from './PlayerStatus'
 import { Waveform } from './Waveform'
 import { ScriptView } from './ScriptView'
 import { PracticeSettingsForm, type SettingsValues } from './PracticeSettingsForm'
+import { PageTitle } from '../../../layout/PageTitle'
 
 // Text of the NoAudios error from the application layer.
 const emptyMessage = 'Not audios available'
@@ -132,7 +133,7 @@ export function ListeningPage({ requestedId }: { requestedId?: string }) {
     <section className="flex flex-col gap-6">
       <header className="z-10 flex flex-col gap-4 border-b border-border bg-background py-4 md:sticky md:top-0">
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">Listening</h1>
+          <PageTitle path="/listening">Listening</PageTitle>
           <p className="max-w-2xl text-foreground">
             Pick an audio, read its script and replay it. Click the words you could not understand.
           </p>

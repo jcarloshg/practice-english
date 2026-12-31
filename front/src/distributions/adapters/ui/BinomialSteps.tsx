@@ -1,23 +1,28 @@
 import { choose } from '../../domain/binomial'
-import { product, short, superscript, tiny } from './format'
+import { short } from './format'
 import { StepList } from './StepList'
+import { texNumber, texProduct } from './texFormat'
 
 /** P(X = k) worked out one step at a time. */
 export function BinomialSteps({ n, k, p, probability }: { n: number; k: number; p: number; probability: number }) {
   const [P, Q] = [short(p), short(1 - p)]
-  const [power, rest] = [superscript(k), superscript(n - k)]
   // C(n, k) = C(n, n − k), so the shorter product is enough.
   const m = Math.min(k, n - k)
-  const ways = tiny(choose(n, k))
-  const combinations = m === 0 ? [`C(${n}, ${k}) = 1`] : [`C(${n}, ${k}) = ${n}! / (${k}! · ${n - k}!)`, `= (${product(n, n - m + 1)}) / (${product(m, 1)})`, `= ${ways}`]
+  const ways = texNumber(choose(n, k))
+  const successes = texNumber(p ** k)
+  const failures = texNumber((1 - p) ** (n - k))
 
   const steps = [
-    { title: 'Write the values', lines: [`n = ${n} trials`, `k = ${k} successes`, `p = ${P}, so 1 − p = ${Q}`] },
-    { title: 'Count the combinations', lines: ['C(n, k) = n! / (k! · (n − k)!)', ...combinations] },
-    { title: 'Probability of the successes', lines: [`pᵏ = ${P}${power}`, `= ${tiny(p ** k)}`] },
-    { title: 'Probability of the failures', lines: [`(1 − p)ⁿ⁻ᵏ = ${Q}${rest}`, `= ${tiny((1 - p) ** (n - k))}`] },
-    { title: 'Multiply', lines: ['P(X = k) = C(n, k) · pᵏ · (1 − p)ⁿ⁻ᵏ', `= ${ways} · ${tiny(p ** k)} · ${tiny((1 - p) ** (n - k))}`, `P(X = ${k}) = ${tiny(probability)}`] },
+    { title: 'Write the values', lines: [`n &= ${n}`, `k &= ${k}`, `p &= ${P}`, `1 - p &= ${Q}`] },
+    {
+      title: 'Count the combinations',
+      lines: [`\\binom{n}{k} &= \\frac{n!}{k!\\,(n-k)!}`, `\\binom{${n}}{${k}} &= \\frac{${n}!}{${k}!\\;${n - k}!}`, ...(m === 0 ? [] : [`&= \\frac{${texProduct(n, n - m + 1)}}{${texProduct(m, 1)}}`])],
+      result: `\\binom{${n}}{${k}} = ${ways}`,
+    },
+    { title: 'Probability of the successes', lines: [`p^{k} &= ${P}^{${k}}`], result: `p^{k} = ${successes}` },
+    { title: 'Probability of the failures', lines: [`(1-p)^{n-k} &= ${Q}^{${n - k}}`], result: `(1-p)^{n-k} = ${failures}` },
+    { title: 'Multiply', lines: [`P(X = k) &= \\binom{n}{k} p^{k} (1-p)^{n-k}`, `&= ${ways}`, `&\\quad \\cdot ${successes}`, `&\\quad \\cdot ${failures}`], result: `P(X = ${k}) = ${texNumber(probability)}` },
   ]
 
-  return <StepList steps={steps} className="xl:grid-cols-5" />
+  return <StepList steps={steps} className="xl:grid-cols-3" />
 }

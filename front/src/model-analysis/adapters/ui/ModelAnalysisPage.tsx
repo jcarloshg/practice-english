@@ -12,6 +12,7 @@ import { format } from './format'
 import { LevelStatsChart } from './LevelStatsChart'
 import { messages } from './messages'
 import { StatsTable } from './StatsTable'
+import { PageTitle } from '../../../layout/PageTitle'
 
 /**
  * Analysis models. Task: the learner sends a results file to see how well the model translates.
@@ -47,7 +48,7 @@ export function ModelAnalysisPage() {
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{messages.title}</h1>
+        <PageTitle path="/analysis-models">{messages.title}</PageTitle>
         <p className="text-muted-foreground">{messages.subtitle}</p>
       </header>
       <Card className="shadow-none">

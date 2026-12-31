@@ -12,6 +12,7 @@ import { SkillCard } from './SkillCard'
 import { Button } from '@/components/ui/button'
 import { TopWordsCard, type Load } from './TopWordsCard'
 import { WordHero } from './WordHero'
+import { PageTitle } from '../../../layout/PageTitle'
 
 /** Maps a query to the page's Load states: pending -> loading, error -> message, data -> ready. */
 function toLoad<T>(query: UseQueryResult<T[]>): Load<T> {
@@ -38,7 +39,7 @@ export function HomePage() {
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Home</h1>
+        <PageTitle path="/home">Home</PageTitle>
         <p className="max-w-2xl text-foreground">Pick a word you struggle with, then practice it.</p>
         <p role="status" className="min-h-6 text-sm text-muted-foreground">
           {wordsQuery.isFetching && !wordsQuery.isPending ? 'Refreshing your words…' : ''}

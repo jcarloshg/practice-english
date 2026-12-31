@@ -1,11 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { distributions } from './catalog'
+import { PageTitle } from '../../../layout/PageTitle'
 
 export function DistributionsPage() {
   return (
     <section className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Distributions</h1>
+      <PageTitle path="/distributions">Distributions</PageTitle>
       {/* Each card covers 3 of the 12 columns on desktop. The whole card opens the distribution. */}
       <ul className="grid grid-cols-4 gap-4 md:grid-cols-8 md:gap-6 lg:grid-cols-12">
         {distributions.map(({ path, name, description, formula }) => (

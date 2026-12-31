@@ -15,6 +15,7 @@ import { useUpdateAudio } from '../query/use-update-audio'
 import { AudioForm } from './AudioForm'
 import { AudiosTable } from './AudiosTable'
 import { Modal } from './Modal'
+import { PageTitle } from '../../../layout/PageTitle'
 
 type Editor = { mode: 'create' } | { mode: 'edit'; audio: ManagedAudio }
 
@@ -70,7 +71,7 @@ export function ManageAudiosPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Manage audios</h1>
+        <PageTitle path="/manage-audios">Manage audios</PageTitle>
         <Button
           type="button"
           onClick={() => {

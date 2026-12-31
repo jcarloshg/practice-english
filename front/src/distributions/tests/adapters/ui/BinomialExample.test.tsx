@@ -8,6 +8,9 @@ import { BinomialExample } from '../../../adapters/ui/BinomialExample'
 expect.extend(matchers)
 afterEach(cleanup)
 
+/** The LaTeX source of the steps, which KaTeX keeps beside each typeset formula. */
+const stepsTex = () => [...screen.getByRole('list', { name: 'Step by step' }).querySelectorAll('annotation')].map((a) => a.textContent).join(' ')
+
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 const rows = () => within(screen.getByRole('region', { name: 'All experiments' })).getAllByRole('row').slice(1)
 
@@ -49,10 +52,10 @@ test('works out P(X = k) step by step', () => {
   // Act
   type('Successes to study (k)', '2')
   // Assert
-  const steps = screen.getByRole('list', { name: 'Step by step' }).textContent
-  expect(steps).toContain('C(4, 2) = 4! / (2! · 2!)')
-  expect(steps).toContain('= (4 · 3) / (2 · 1)')
-  expect(steps).toContain('= 6 · 0.25 · 0.25')
+  const steps = stepsTex()
+  expect(steps).toContain('\\binom{4}{2} &= \\frac{4!}{2!\\;2!}')
+  expect(steps).toContain('\\frac{4 \\cdot 3}{2 \\cdot 1}')
+  expect(steps).toContain('&= 6 \\\\[4pt] &\\quad \\cdot 0.25')
   expect(steps).toContain('P(X = 2) = 0.375')
 })
 

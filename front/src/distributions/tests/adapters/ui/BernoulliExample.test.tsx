@@ -8,6 +8,9 @@ import { BernoulliExample } from '../../../adapters/ui/BernoulliExample'
 expect.extend(matchers)
 afterEach(cleanup)
 
+/** The LaTeX source of the steps, which KaTeX keeps beside each typeset formula. */
+const stepsTex = () => [...screen.getByRole('list', { name: 'Step by step' }).querySelectorAll('annotation')].map((a) => a.textContent).join(' ')
+
 test('runs the chosen number of trials, clears them when p changes, and cleans', () => {
   // Arrange
   render(<BernoulliExample />)
@@ -128,11 +131,11 @@ test('works out both outcomes step by step', () => {
   // Act
   fireEvent.change(screen.getByLabelText('Probability of success (p)'), { target: { value: '0.3' } })
   // Assert
-  const steps = screen.getByRole('list', { name: 'Step by step' }).textContent
-  expect(steps).toContain('1 − p = 1 − 0.3 = 0.7')
+  const steps = stepsTex()
+  expect(steps).toContain('1 - p &= 0.7')
   expect(steps).toContain('P(X = 1) = 0.3')
   expect(steps).toContain('P(X = 0) = 0.7')
-  expect(steps).toContain('0.3 + 0.7 = 1')
+  expect(steps).toContain('\\boxed{0.3 + 0.7 = 1}')
 })
 
 test('has no accessibility violations', async () => {

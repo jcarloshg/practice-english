@@ -7,6 +7,7 @@ import { useSentences } from '../query/use-sentences'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { messages } from './messages'
+import { PageTitle } from '../../../layout/PageTitle'
 
 const format = (value: number | null) => (value === null ? messages.noValue : String(Math.round(value * 10) / 10))
 
@@ -21,7 +22,7 @@ export function AnalysisPage() {
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">{messages.analysisTitle}</h1>
+          <PageTitle path="/analysis">{messages.analysisTitle}</PageTitle>
           <p className="text-muted-foreground">{messages.analysisSubtitle}</p>
         </div>
         <Button asChild className="shrink-0">

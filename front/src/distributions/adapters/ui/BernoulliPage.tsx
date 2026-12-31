@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
 import { BernoulliExample } from './BernoulliExample'
+import { PageTitle } from '../../../layout/PageTitle'
 
 export function BernoulliPage() {
   return (
@@ -21,7 +22,7 @@ export function BernoulliPage() {
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
-        <h1 className="text-2xl font-semibold tracking-tight">Bernoulli distribution</h1>
+        <PageTitle path="/distributions/bernoulli">Bernoulli distribution</PageTitle>
       </div>
       <BernoulliExample />
     </section>

@@ -8,6 +8,9 @@ import { CombinationsPage } from '../../../adapters/ui/CombinationsPage'
 expect.extend(matchers)
 afterEach(cleanup)
 
+/** The LaTeX source of the steps, which KaTeX keeps beside each typeset formula. */
+const stepsTex = () => [...screen.getByRole('list', { name: 'Step by step' }).querySelectorAll('annotation')].map((a) => a.textContent).join(' ')
+
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 
 test('lists the combinations and marks the ones drawn', () => {
@@ -31,7 +34,7 @@ test('keeps k within n', () => {
   type('Items (n)', '1')
   // Assert
   expect((screen.getByLabelText('Items to choose (k)') as HTMLInputElement).value).toBe('1')
-  expect(screen.getByRole('list', { name: 'Step by step' }).textContent).toContain('1 possible combinations')
+  expect(stepsTex()).toContain('1 possible combinations')
 })
 
 test('has no accessibility violations', async () => {

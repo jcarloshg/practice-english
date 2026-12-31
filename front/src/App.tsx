@@ -1,37 +1,11 @@
-import { Bot, ChartColumn, ChartColumnBig, ChartSpline, GraduationCap, House, ListMusic, PanelLeftClose, PanelLeftOpen, Shapes, type LucideIcon } from 'lucide-react'
+import { GraduationCap, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useRouterState, type LinkProps } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
-import { distributions } from './distributions/adapters/ui/catalog'
 import { GridOverlay } from './layout/GridOverlay'
-import { skills } from './skills'
+import { sections, type NavItem } from './layout/navigation'
 import { ThemeToggle } from './theme/adapters/ui/ThemeToggle'
-
-type NavItem = { path: string; label: string; icon: LucideIcon; children?: NavItem[]; exact?: boolean }
-
-const manageAudios: NavItem = { path: '/manage-audios', label: 'Manage audios', icon: ListMusic }
-// Each distribution is a child of Distributions, which is current only on its own page.
-const distributionsNav: NavItem = {
-  path: '/distributions',
-  label: 'Distributions',
-  icon: ChartSpline,
-  exact: true,
-  children: distributions.map(({ path, name }) => ({ path, label: name.replace(' distribution', ''), icon: ChartColumnBig })),
-}
-// Manage audios is a child of Listening. A section without a title (Home) has no heading.
-const sections: { title?: string; items: NavItem[] }[] = [
-  { items: [{ path: '/home', label: 'Home', icon: House }] },
-  {
-    title: 'English',
-    items: [
-      ...skills.map(({ path, label, icon, key }): NavItem => ({ path, label, icon, ...(key === 'listening' ? { children: [manageAudios] } : {}) })),
-      { path: '/analysis', label: 'Analysis', icon: ChartColumn },
-    ],
-  },
-  { title: 'AI', items: [{ path: '/analysis-models', label: 'Analysis models', icon: Bot }] },
-  { title: 'Probability & Statistics', items: [distributionsNav, { path: '/combinations', label: 'Combinations', icon: Shapes }] },
-]
 
 const base = 'flex h-8 w-full items-center gap-2 rounded-md px-2 text-sm font-medium'
 

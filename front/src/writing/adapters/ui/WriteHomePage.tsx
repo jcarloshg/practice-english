@@ -14,6 +14,7 @@ import { SentenceFilters as SentenceFiltersForm } from './SentenceFilters'
 import { SentenceList } from './SentenceList'
 import { PartsOfSpeechCards } from './PartsOfSpeechCards'
 import { WriteHomeEmpty } from './WriteHomeEmpty'
+import { PageTitle } from '../../../layout/PageTitle'
 
 /**
  * The Write home. Task: the learner wants to see which sentences they practiced and what is still pending, then
@@ -37,7 +38,7 @@ export function WriteHomePage({
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">{messages.title}</h1>
+          <PageTitle path="/write">{messages.title}</PageTitle>
           <p className="text-muted-foreground">{messages.homeSubtitle}</p>
         </div>
         <Button asChild className="shrink-0">

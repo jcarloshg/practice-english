@@ -2,14 +2,16 @@ import { Check, Grid3x3, ListChecks, ListOrdered, Settings2, Shuffle } from 'luc
 import { useMemo, useState } from 'react'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Beat } from '../../../distributions/adapters/ui/Beat'
-import { product, tiny } from '../../../distributions/adapters/ui/format'
+import { tiny } from '../../../distributions/adapters/ui/format'
 import { NumberField } from '../../../distributions/adapters/ui/NumberField'
 import { RunControls } from '../../../distributions/adapters/ui/RunControls'
 import { Section } from '../../../distributions/adapters/ui/Section'
 import { StepList } from '../../../distributions/adapters/ui/StepList'
+import { texNumber, texProduct } from '../../../distributions/adapters/ui/texFormat'
 import { useSteps } from '../../../distributions/adapters/ui/useSteps'
 import { choose } from '../../../distributions/domain/binomial'
 import { allCombinations, randomCombination } from '../../domain/combinations'
+import { PageTitle } from '../../../layout/PageTitle'
 
 const MAX_N = 20
 const MAX_DRAWS = 10000
@@ -60,16 +62,16 @@ export function CombinationsPage() {
 
   const m = Math.min(k, n - k)
   const working = [
-    { title: 'Write the values', lines: [`n = ${n} items`, `k = ${k} chosen`] },
-    { title: 'Write the formula', lines: ['C(n, k) = n! / (k! · (n − k)!)', `C(${n}, ${k}) = ${n}! / (${k}! · ${n - k}!)`] },
-    { title: 'Cancel the factorials', lines: m === 0 ? [`C(${n}, ${k}) = 1`] : [`(${product(n, n - m + 1)}) / (${product(m, 1)})`, `C(${n}, ${k}) = ${tiny(total)}`] },
-    { title: 'Read the result', lines: [`${tiny(total)} possible combinations`, `each one has probability 1 / ${tiny(total)}`] },
+    { title: 'Write the values', lines: [`n &= ${n}`, `k &= ${k}`] },
+    { title: 'Write the formula', lines: [`\\binom{n}{k} &= \\frac{n!}{k!\\,(n-k)!}`, `\\binom{${n}}{${k}} &= \\frac{${n}!}{${k}!\\;${n - k}!}`] },
+    { title: 'Cancel the factorials', lines: m === 0 ? [] : [`\\binom{${n}}{${k}} &= \\frac{${texProduct(n, n - m + 1)}}{${texProduct(m, 1)}}`], result: `\\binom{${n}}{${k}} = ${texNumber(total)}` },
+    { title: 'Read the result', lines: [`&\\text{${tiny(total)} possible combinations}`], result: `P(\\text{each}) = \\frac{1}{${texNumber(total)}}` },
   ]
 
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Combinations</h1>
+        <PageTitle path="/combinations">Combinations</PageTitle>
         <p className="text-muted-foreground">Choose k of n items. The order does not matter.</p>
       </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

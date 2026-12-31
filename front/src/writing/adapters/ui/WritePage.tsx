@@ -20,6 +20,7 @@ import { messages } from './messages'
 import { ModelSelect } from './ModelSelect'
 import { WriteEmptyState } from './WriteEmptyState'
 import { WriteSkeleton } from './WriteSkeleton'
+import { PageTitle } from '../../../layout/PageTitle'
 
 /** A validation error belongs next to its field; anything else is a message above the buttons. */
 const fieldErrorOf = (error: unknown) => (errorKind(error) === 'validation' ? errorMessage(error) : undefined)
@@ -105,7 +106,7 @@ export function WritePage({
         >
           {messages.backToSentences}
         </a>
-        <h1 className="text-2xl font-semibold tracking-tight">{messages.title}</h1>
+        <PageTitle path="/write">{messages.title}</PageTitle>
         {pinned && <PinnedSentence text={pinned.text} />}
       </header>
       <p className="text-muted-foreground">{messages.subtitle}</p>

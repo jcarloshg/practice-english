@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb'
 import { BinomialExample } from './BinomialExample'
+import { PageTitle } from '../../../layout/PageTitle'
 
 export function BinomialPage() {
   return (
@@ -21,7 +22,7 @@ export function BinomialPage() {
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
-        <h1 className="text-2xl font-semibold tracking-tight">Binomial distribution</h1>
+        <PageTitle path="/distributions/binomial">Binomial distribution</PageTitle>
       </div>
       <BinomialExample />
     </section>
