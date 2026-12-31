@@ -1,13 +1,6 @@
 import { choose } from '../../domain/binomial'
-import { short, superscript, tiny } from './format'
+import { product, short, superscript, tiny } from './format'
 import { StepList } from './StepList'
-
-/** `from · (from − 1) · … · to`, cut in the middle when it is long. */
-function product(from: number, to: number) {
-  const length = from - to + 1
-  const factors = Array.from({ length }, (_, index) => from - index)
-  return length > 5 ? `${factors.slice(0, 3).join(' · ')} · … · ${to}` : factors.join(' · ')
-}
 
 /** P(X = k) worked out one step at a time. */
 export function BinomialSteps({ n, k, p, probability }: { n: number; k: number; p: number; probability: number }) {

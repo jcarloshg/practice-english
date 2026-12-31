@@ -1,4 +1,4 @@
-import { Bot, ChartColumn, ChartColumnBig, ChartSpline, GraduationCap, House, ListMusic, PanelLeftClose, PanelLeftOpen, type LucideIcon } from 'lucide-react'
+import { Bot, ChartColumn, ChartColumnBig, ChartSpline, GraduationCap, House, ListMusic, PanelLeftClose, PanelLeftOpen, Shapes, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useRouterState, type LinkProps } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
@@ -30,7 +30,7 @@ const sections: { title?: string; items: NavItem[] }[] = [
     ],
   },
   { title: 'AI', items: [{ path: '/analysis-models', label: 'Analysis models', icon: Bot }] },
-  { title: 'Probability & Statistics', items: [distributionsNav] },
+  { title: 'Probability & Statistics', items: [distributionsNav, { path: '/combinations', label: 'Combinations', icon: Shapes }] },
 ]
 
 const base = 'flex h-8 w-full items-center gap-2 rounded-md px-2 text-sm font-medium'
@@ -66,8 +66,8 @@ export default function App() {
   const first = useRef(true)
   const [showGrid, setShowGrid] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
-  // Each distribution's page uses the whole width; the other pages keep a centered column.
-  const width = pathname.startsWith('/distributions/') ? 'w-full' : 'mx-auto max-w-5xl'
+  // The simulation pages use the whole width; the other pages keep a centered column.
+  const width = pathname.startsWith('/distributions/') || pathname === '/combinations' ? 'w-full' : 'mx-auto max-w-5xl'
   // After a navigation the focus moves to the content, so keyboard and screen-reader users start there.
   useEffect(() => {
     if (first.current) first.current = false
