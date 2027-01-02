@@ -8,7 +8,8 @@ import { BinomialSteps } from './BinomialSteps'
 import { ExperimentsTable } from './ExperimentsTable'
 import { short, tiny } from './format'
 import { NumberField } from './NumberField'
-import { RunControls } from './RunControls'
+import { CleanButton } from './CleanButton'
+import { RunBar } from './RunBar'
 import { Section } from './Section'
 import { useSteps } from './useSteps'
 
@@ -44,6 +45,13 @@ export function BinomialExample() {
   const probability = probabilities[k]
   const matches = history.filter((successes) => successes === k).length
 
+  // Summed from each side, so that a very small tail keeps its size. Rounding can pass 1 by a hair.
+  const total = (values: number[]) => Math.min(1, values.reduce((sum, value) => sum + value, 0))
+  const atMost = total(probabilities.slice(0, k + 1))
+  const atLeast = total(probabilities.slice(k))
+  const other = total([...probabilities.slice(0, k), ...probabilities.slice(k + 1)])
+  const difference = experiments > 0 ? matches / experiments - probability : 0
+
   // The chart shows four standard deviations around the mean, plus anything observed or studied outside them.
   const times = new Map<number, number>()
   for (const successes of history) times.set(successes, (times.get(successes) ?? 0) + 1)
@@ -78,6 +86,7 @@ export function BinomialExample() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       <form
         noValidate
+        id="binomial-form"
         className="contents"
         onSubmit={(event) => {
           event.preventDefault()
@@ -89,22 +98,35 @@ export function BinomialExample() {
           <NumberField id="binomial-p" label="Probability of success (p)" decimal value={pText} valid={pValid} hint="Chance that one visitor buys, from 0 to 1." error={`Enter a number from 0 to 1. Still using p = ${short(p)}.`} onChange={(text) => change(text, setPText, inRange(text, 0, 1), p, setP)} />
           <NumberField id="binomial-k" label="Successes to study (k)" value={kText} valid={kValid} hint={`Buyers, from 0 to ${n}.`} error={`Enter a whole number from 0 to ${n}. Showing k = ${k}.`} onChange={setKText} />
           <NumberField id="binomial-count" label="Number of experiments" value={countText} valid={countValid} hint={`From 1 to ${MAX_EXPERIMENTS}.`} error={`Enter a whole number from 1 to ${MAX_EXPERIMENTS}.`} onChange={setCountText} />
-          <RunControls steps={steps} empty={experiments === 0} canStep={nValid && pValid} canRun={nValid && pValid && countValid} count={count} noun="experiments" />
+          <CleanButton steps={steps} empty={experiments === 0} noun="experiments" />
           <p role="status" aria-live={running ? 'off' : 'polite'} className={experiments > 0 ? 'sr-only' : 'text-base text-muted-foreground'}>
             {experiments === 0 ? 'No experiments yet. Run some to compare them with the theory.' : `Latest experiment: ${latest} of ${n} succeeded. ${experiments} ${experiments === 1 ? 'experiment' : 'experiments'} so far.`}
           </p>
         </Section>
       </form>
 
-      <Section title="Outcomes" icon={Table2} className="lg:col-span-8">
-        <Table className="min-w-120 table-fixed text-base [&_td]:px-2 [&_td]:whitespace-normal [&_th]:px-2 [&_th]:whitespace-normal [&_tr>*:first-child]:pl-0">
-          <TableCaption className="sr-only">Probability of exactly k successes and the simulation results</TableCaption>
+      <Section title="Probability of each outcome" icon={ChartColumnBig} className="lg:col-span-8">
+        <BinomialChart points={points} latest={latest} experiments={experiments} summary={`Probability of 0 to ${n} successes. Mean ${short(mean)}. Probability of exactly ${k}: ${tiny(probability)}${experiments === 0 ? '' : `, observed ${short(matches / experiments)}`}.`} />
+      </Section>
+
+      <Section title="Step by step" icon={ListChecks} className="lg:col-span-12">
+        <BinomialSteps n={n} k={k} p={p} probability={probability} />
+      </Section>
+
+      <Section title="Outcomes" icon={Table2} className="lg:col-span-12">
+        <Table className="min-w-240 table-fixed text-base [&_td]:px-2 [&_td]:whitespace-normal [&_th]:px-2 [&_th]:whitespace-normal [&_tr>*:first-child]:pl-0">
+          <TableCaption className="sr-only">Probability of exactly, at most, at least and other than k successes, and the simulation results</TableCaption>
           <TableHeader>
             <TableRow>
               <TableHead scope="col">Outcome</TableHead>
               <TableHead scope="col">Binomial distribution</TableHead>
+              <TableHead scope="col">At most k</TableHead>
+              <TableHead scope="col">At least k</TableHead>
+              <TableHead scope="col">Not k</TableHead>
+              <TableHead scope="col">Expected count (experiments · P)</TableHead>
               <TableHead scope="col">Count</TableHead>
               <TableHead scope="col">Observed (count / experiments)</TableHead>
+              <TableHead scope="col">Difference (observed − theory)</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -114,25 +136,32 @@ export function BinomialExample() {
                 <Beat>{`P(X = ${k}) = ${tiny(probability)}`}</Beat>
               </TableCell>
               <TableCell className="tabular-nums">
+                <Beat>{`P(X ≤ ${k}) = ${tiny(atMost)}`}</Beat>
+              </TableCell>
+              <TableCell className="tabular-nums">
+                <Beat>{`P(X ≥ ${k}) = ${tiny(atLeast)}`}</Beat>
+              </TableCell>
+              <TableCell className="tabular-nums">
+                <Beat>{`P(X ≠ ${k}) = ${tiny(other)}`}</Beat>
+              </TableCell>
+              <TableCell className="tabular-nums">
+                <Beat>{experiments === 0 ? '—' : tiny(experiments * probability)}</Beat>
+              </TableCell>
+              <TableCell className="tabular-nums">
                 <Beat>{experiments === 0 ? '—' : matches}</Beat>
               </TableCell>
               <TableCell className="tabular-nums">
                 <Beat>{experiments === 0 ? '—' : `${matches} / ${experiments} = ${short(matches / experiments)}`}</Beat>
               </TableCell>
+              <TableCell className="tabular-nums">
+                <Beat>{experiments === 0 ? '—' : `${difference > 0 ? '+' : ''}${tiny(difference)}`}</Beat>
+              </TableCell>
             </TableRow>
           </TableBody>
         </Table>
       </Section>
-
-      <Section title="Step by step" icon={ListChecks} className="lg:col-span-12">
-        <BinomialSteps n={n} k={k} p={p} probability={probability} />
-      </Section>
-
-      <Section title="Probability of each outcome" icon={ChartColumnBig} className="lg:col-span-6">
-        <BinomialChart points={points} latest={latest} experiments={experiments} summary={`Probability of 0 to ${n} successes. Mean ${short(mean)}. Probability of exactly ${k}: ${tiny(probability)}${experiments === 0 ? '' : `, observed ${short(matches / experiments)}`}.`} />
-      </Section>
-      <Section title="All experiments" icon={ListOrdered} className="lg:col-span-6">
-        <ExperimentsTable history={history} n={n} k={k} />
+      <Section title="All experiments" icon={ListOrdered} className="lg:col-span-12">
+        <ExperimentsTable history={history} n={n} k={k} probabilities={probabilities} mean={mean} />
       </Section>
 
       <Section title="Formulas" icon={Sigma} className="lg:col-span-12">
@@ -148,6 +177,8 @@ export function BinomialExample() {
           ))}
         </dl>
       </Section>
+
+      <RunBar form="binomial-form" steps={steps} empty={experiments === 0} canStep={nValid && pValid} canRun={nValid && pValid && countValid} count={count} className="lg:col-span-12" />
     </div>
   )
 }

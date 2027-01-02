@@ -25,6 +25,8 @@ test('runs experiments, steps through them and cleans them after confirming', ()
   fireEvent.click(screen.getByRole('button', { name: 'Run instantly' }))
   // Assert
   expect(rows()).toHaveLength(3)
+  // Number, x, failures, share, P(X = x), x − mean, equals k, times k, share of k, mean so far.
+  expect(within(rows()[2]).getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['3', '5', '0', '1', '1', '0', '✓ Yes', '3', '1', '5'])
   expect(screen.getByRole('cell', { name: '3 / 3 = 1' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Prev' }))
   expect(rows()).toHaveLength(2)
@@ -57,6 +59,35 @@ test('works out P(X = k) step by step', () => {
   expect(steps).toContain('\\frac{4 \\cdot 3}{2 \\cdot 1}')
   expect(steps).toContain('&= 6 \\\\[4pt] &\\quad \\cdot 0.25')
   expect(steps).toContain('P(X = 2) = 0.375')
+})
+
+test('details the chances around k and compares them with the experiments', () => {
+  // Arrange
+  render(<BinomialExample />)
+  type('Probability of success (p)', '0.5')
+  type('Trials per experiment (n)', '4')
+  // Act
+  type('Successes to study (k)', '2')
+  // Assert
+  for (const name of ['P(X ≤ 2) = 0.6875', 'P(X ≥ 2) = 0.6875', 'P(X ≠ 2) = 0.625']) expect(screen.getByRole('cell', { name })).toBeTruthy()
+  type('Probability of success (p)', '1')
+  type('Successes to study (k)', '4')
+  type('Number of experiments', '3')
+  fireEvent.click(screen.getByRole('button', { name: 'Run instantly' }))
+  const row = within(screen.getByRole('row', { name: /^Exactly 4 of 4/ }))
+  expect(row.getAllByRole('cell').map((cell) => cell.textContent).slice(-4)).toEqual(['3', '3', '3 / 3 = 1', '0'])
+})
+
+test('keeps the run buttons together in the bar, and Run submits the set-up form', () => {
+  // Arrange
+  render(<BinomialExample />)
+  const bar = within(screen.getByRole('group', { name: 'Run controls' }))
+  type('Number of experiments', '1')
+  // Act
+  fireEvent.click(bar.getByRole('button', { name: 'Run' }))
+  // Assert
+  expect(bar.getAllByRole('button').map((button) => button.textContent)).toEqual(['Run', 'Prev', 'Next', 'Run instantly'])
+  expect(rows()).toHaveLength(1)
 })
 
 test('has no accessibility violations', async () => {

@@ -120,6 +120,11 @@
   }
 }
 
+/* Keep a focused element from scrolling behind the sticky run bar. */
+html:has([data-run-bar]) {
+  scroll-padding-bottom: 10rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

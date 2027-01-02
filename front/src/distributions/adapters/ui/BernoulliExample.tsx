@@ -9,7 +9,8 @@ import { BernoulliChart } from './BernoulliChart'
 import { BernoulliSteps } from './BernoulliSteps'
 import { BernoulliValues } from './BernoulliValues'
 import { short } from './format'
-import { RunControls } from './RunControls'
+import { CleanButton } from './CleanButton'
+import { RunBar } from './RunBar'
 import { Section } from './Section'
 import { TrialsTable } from './TrialsTable'
 import { useSteps } from './useSteps'
@@ -52,6 +53,7 @@ export function BernoulliExample() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       <form
         noValidate
+        id="bernoulli-form"
         className="contents"
         onSubmit={(event) => {
           event.preventDefault()
@@ -106,7 +108,7 @@ export function BernoulliExample() {
             </div>
           </div>
 
-          <RunControls steps={steps} empty={trials.total === 0} canStep={pValid} canRun={pValid && triesValid} count={tries} noun="trials" />
+          <CleanButton steps={steps} empty={trials.total === 0} noun="trials" />
 
           {/* With results, the chart and tables show them; the sentence is only read aloud. */}
           <p role="status" aria-live={running ? 'off' : 'polite'} className={trials.total > 0 ? 'sr-only' : 'text-base text-muted-foreground'}>
@@ -171,6 +173,8 @@ export function BernoulliExample() {
       <Section title="Formulas" icon={Sigma} className="lg:col-span-12">
         <BernoulliValues p={p} />
       </Section>
+
+      <RunBar form="bernoulli-form" steps={steps} empty={trials.total === 0} canStep={pValid} canRun={pValid && triesValid} count={tries} className="lg:col-span-12" />
     </div>
   )
 }
