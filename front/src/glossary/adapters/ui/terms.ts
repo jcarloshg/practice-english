@@ -14,6 +14,7 @@ export const glossary: { title: string; terms: Term[] }[] = [
     title: 'Probability basics',
     terms: [
       t('Experiment', undefined, 'An action whose result is not known in advance, such as tossing a coin.', 'You roll a fair six-sided die once. Before it lands you cannot know which face will come up, only which faces are possible.'),
+      t('Trial', undefined, 'One run of an experiment. Repeating it gives more trials.', 'Each visitor who opens your shop page is one trial. With 100 visitors you have 100 trials, and each ends in its own outcome.'),
       t('Outcome', r`\omega`, 'One possible result of an experiment.', 'You roll the die and it shows 4. That single result is the outcome, ω = 4. Rolling again may give a different one.'),
       t('Sample space', r`\Omega`, 'The set of all possible outcomes.', 'For one die, Ω = {1, 2, 3, 4, 5, 6}. For two coin tosses, Ω = {HH, HT, TH, TT}, with H for heads and T for tails.'),
       t('Event', r`A \subseteq \Omega`, 'A set of outcomes we care about.', 'In a game you win with an even number. The event is A = {2, 4, 6}: it happens if the die shows any of those three.'),
@@ -42,6 +43,7 @@ export const glossary: { title: string; terms: Term[] }[] = [
       t('Probability mass function', r`P(X = x)`, 'Probability of each value of a variable that takes separate values.', 'With X = heads in 2 tosses: P(X = 0) = 0.25, P(X = 1) = 0.5 and P(X = 2) = 0.25. Together they add up to 1.'),
       t('Probability density function', r`f(x)`, 'For a continuous variable: the area under it over an interval is the probability of that interval.', 'A bus arrives at any moment within 2 minutes, all equally likely, so f(x) = 0.5. The chance of waiting under 1 minute is the area 1 · 0.5 = 0.5.'),
       t('Cumulative distribution function', r`F(x) = P(X \le x)`, 'Probability that X is at most x.', 'For a die, F(2) = P(X ≤ 2) = 2/6, the chance of rolling 1 or 2. F(6) = 1 because every roll is at most 6.'),
+      t('Uniform distribution', r`U \sim \mathrm{Uniform}(0, 1)`, 'Every value in an interval is equally likely. A simulation uses it to decide each outcome: success when U is below p.', 'With p = 0.3, a program picks U between 0 and 1. U = 0.12 is below 0.3, so it is a success. U = 0.85 is not, so it is a failure.'),
       t('Bernoulli distribution', r`X \sim \mathrm{Bernoulli}(p)`, 'One trial: 1 (success) with probability p, or 0 (failure).', 'A visitor opens your shop page. X = 1 if they buy, with probability 0.1, and X = 0 if they leave without buying, with probability 0.9.'),
       t('Binomial distribution', r`X \sim \mathrm{Bin}(n, p)`, 'Number of successes in n independent trials with the same p.', '100 visitors each buy independently with p = 0.1. The number of buyers is Bin(100, 0.1): 10 on average, and exactly 10 with probability ≈ 0.13.'),
       t('Probability of success', r`p,\quad q = 1 - p`, 'p is the chance of success in one trial and q the chance of failure.', 'If 1 in 10 visitors buys, success means buying: p = 0.1. Failure is leaving without buying: q = 1 − 0.1 = 0.9.'),

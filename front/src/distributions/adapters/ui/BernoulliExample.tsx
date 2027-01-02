@@ -158,7 +158,7 @@ export function BernoulliExample() {
       </Section>
 
       <Section title="Step by step" icon={ListChecks} className="lg:col-span-12">
-        <BernoulliSteps p={p} />
+        <BernoulliSteps p={p} trials={trials} />
       </Section>
 
       <Section title="Probability of each outcome" icon={ChartColumnBig} className="lg:col-span-6">

@@ -138,6 +138,18 @@ test('works out both outcomes step by step', () => {
   expect(steps).toContain('\\boxed{0.3 + 0.7 = 1}')
 })
 
+test('compares the observed share with p in the steps', () => {
+  // Arrange
+  render(<BernoulliExample />)
+  fireEvent.change(screen.getByLabelText('Probability of success (p)'), { target: { value: '1' } })
+  fireEvent.change(screen.getByLabelText('Number of trials'), { target: { value: '4' } })
+  // Act
+  fireEvent.click(screen.getByRole('button', { name: 'Run instantly' }))
+  // Assert
+  expect(stepsTex()).toContain('\\hat{p} &= \\frac{4}{4} = 1')
+  expect(stepsTex()).toContain('s^2 &=')
+})
+
 test('has no accessibility violations', async () => {
   // Arrange
   const { container } = render(<BernoulliExample />)
