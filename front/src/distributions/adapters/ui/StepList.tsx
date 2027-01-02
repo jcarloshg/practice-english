@@ -3,6 +3,8 @@ import { Tex } from './Tex'
 
 export interface Step {
   title: string
+  /** Plain sentences shown above the formulas. */
+  text?: string[]
   /** LaTeX, one line each, aligned on the `&`. */
   lines: string[]
   /** LaTeX of what the step finds, shown in a box. */
@@ -10,7 +12,7 @@ export interface Step {
 }
 
 // The result sits on its own centred line, so it does not widen the aligned lines above it.
-const typeset = ({ lines, result }: Step) => {
+const typeset = ({ lines, result }: Pick<Step, 'lines' | 'result'>) => {
   const working = lines.length > 0 ? [`\\begin{aligned} ${lines.join(' \\\\[4pt] ')} \\end{aligned}`] : []
   return `\\begin{gathered} ${[...working, ...(result ? [`\\boxed{${result}}`] : [])].join(' \\\\[8pt] ')} \\end{gathered}`
 }
@@ -24,6 +26,7 @@ export function StepList({ steps, className }: { steps: Step[]; className: strin
           <h3 className="font-bold">
             {index + 1}. {step.title}
           </h3>
+          {step.text?.map((sentence) => <p key={sentence}>{sentence}</p>)}
           {/* A formula wider than its box scrolls inside it. */}
           <div className="overflow-x-auto overflow-y-hidden [&_.katex-display]:my-1">
             <Beat render={(source) => <Tex>{String(source)}</Tex>}>{typeset(step)}</Beat>

@@ -1,6 +1,6 @@
 import { BookOpen, ChartColumnBig, ListChecks, ListOrdered, Settings2, } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { binomial, tails } from '../../domain/binomial'
+import { binomial, choose, tails } from '../../domain/binomial'
 import { BinomialChart, type Point } from './BinomialChart'
 import { BinomialFormulaReference } from './BinomialFormulaReference'
 import { BinomialSteps } from './BinomialSteps'
@@ -8,6 +8,8 @@ import { short, tiny } from './format'
 import { NumberField } from './NumberField'
 import { RunBar } from './RunBar'
 import { Section } from './Section'
+import { Tex } from './Tex'
+import { texNumber } from './texFormat'
 import { useWalk } from './useWalk'
 import { ValuesTable } from './ValuesTable'
 
@@ -47,6 +49,8 @@ export function BinomialExample() {
   const points: Point[] = probabilities.map((theory, value) => ({ k: value, theory }))
   const canRun = nValid && pValid
   const shown = `P(X = ${viewed}) = ${tiny(probability)}`
+  // The formula, then the same with this set up's numbers, then the result.
+  const formula = `\\begin{aligned} P(X = k) &= \\binom{n}{k} p^{k} (1-p)^{n-k} \\\\[4pt] P(X = ${viewed}) &= \\binom{${n}}{${viewed}} \\, ${short(p)}^{${viewed}} \\, ${short(1 - p)}^{${n - viewed}} \\\\[4pt] &= ${texNumber(choose(n, viewed))} \\cdot ${texNumber(p ** viewed)} \\cdot ${texNumber((1 - p) ** (n - viewed))} \\\\[4pt] &= ${texNumber(probability)} \\end{aligned}`
 
   // New values make other probabilities: the run stops, and the page recalculates where it is.
   const change = (text: string, setText: (text: string) => void, valid: boolean, current: number, set: (value: number) => void) => {
@@ -68,9 +72,9 @@ export function BinomialExample() {
           if (canRun && !running) move(walk.run)()
         }}
       >
-        <Section title="Set up and run" icon={Settings2} className="lg:col-span-12">
-          {/* Side by side, now that the card has the whole width. */}
-          <div className="flex flex-wrap items-start gap-6">
+        <Section title="Set up and run" icon={Settings2} className="lg:col-span-12 xl:col-span-5">
+          {/* Beside the chart on wide screens, so the fields stack there; between sm and xl they share a row. */}
+          <div className="flex flex-col items-start gap-6 sm:flex-row xl:flex-col">
             <NumberField id="binomial-n" label="Trials per experiment (n)" value={nText} valid={nValid} hint={`Visitors, from 1 to ${MAX_N}.`} error={`Enter a whole number from 1 to ${MAX_N}. Still using n = ${n}.`} onChange={(text) => change(text, setNText, whole(text, 1, MAX_N), n, setN)} />
             <NumberField id="binomial-p" label="Probability of success (p)" decimal value={pText} valid={pValid} hint="Chance that one visitor buys, from 0 to 1." error={`Enter a number from 0 to 1. Still using p = ${short(p)}.`} onChange={(text) => change(text, setPText, inRange(text, 0, 1), p, setP)} />
             <NumberField id="binomial-k" label="Successes to show (k)" value={kText} valid={kValid} hint={`Buyers, from 0 to ${n}. Run covers every k up to ${n}.`} error={`Enter a whole number from 0 to ${n}. Still showing k = ${viewed}.`} onChange={(text) => {
@@ -78,17 +82,22 @@ export function BinomialExample() {
                 if (whole(text, 0, n)) move(() => walk.goTo(Number(text)))()
               }} />
           </div>
-          <p role="status" aria-live={running ? 'off' : 'polite'} className="text-base text-muted-foreground">
+          {/* Not shown, as the formula below says it: screen readers still hear each change. */}
+          <p role="status" aria-live={running ? 'off' : 'polite'} className="sr-only">
             Showing k = {viewed} of {n}: {shown}
           </p>
+          {/* A formula wider than the card scrolls inside it. */}
+          <div className="overflow-x-auto overflow-y-hidden">
+            <Tex>{formula}</Tex>
+          </div>
         </Section>
       </form>
 
-      <Section title="Probability of each outcome" icon={ChartColumnBig} className="lg:col-span-12 xl:col-span-6">
+      <Section title="Probability of each outcome" icon={ChartColumnBig} className="lg:col-span-12 xl:col-span-7">
         <BinomialChart points={points} current={viewed} summary={`Probability of 0 to ${n} successes. Mean ${short(mean)}. Current: ${shown}.`} />
       </Section>
 
-      <Section title="All values of k" icon={ListOrdered} className="lg:col-span-12 xl:col-span-6">
+      <Section title="All values of k" icon={ListOrdered} className="lg:col-span-12">
         <ValuesTable current={current} selected={viewed} onSelect={select} n={n} probabilities={probabilities} mean={mean} />
       </Section>
 

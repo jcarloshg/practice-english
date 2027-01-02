@@ -54,7 +54,7 @@ export function DataTable<TData extends RowData>({ table, label, empty, rowClass
                   const { column } = header
                   if (!column.getCanSort())
                     return (
-                      <TableHead key={header.id} className="w-11">
+                      <TableHead key={header.id} scope="col" className={column.id === 'select' ? 'w-11' : ''}>
                         <table.FlexRender header={header} />
                       </TableHead>
                     )

@@ -1,7 +1,10 @@
+import { glossary } from '../../../glossary/adapters/ui/terms'
 import { choose } from '../../domain/binomial'
 import { short } from './format'
 import { StepList } from './StepList'
 import { texNumber, texProduct } from './texFormat'
+
+const sampleSpace = glossary.flatMap((group) => group.terms).find((term) => term.term === 'Sample space')!
 
 /** P(X = k) worked out one step at a time. */
 export function BinomialSteps({ n, k, p, probability, probabilities, mean, atMost, atLeast }: { n: number; k: number; p: number; probability: number; probabilities: ReadonlyArray<number>; mean: number; atMost: number; atLeast: number }) {
@@ -19,6 +22,12 @@ export function BinomialSteps({ n, k, p, probability, probabilities, mean, atMos
   }
 
   const steps = [
+    {
+      title: 'Sample space Ω',
+      text: [sampleSpace.meaning, `Your set up has n = ${n} trials, and each one is a success (S, probability ${P}) or a failure (F, probability ${Q}). One outcome is a sequence of ${n} letters, and Ω holds all of them.`, `You are looking at k = ${k}: the event X = ${k} is the part of Ω with exactly ${k} S and ${n - k} F.`],
+      lines: [`\\Omega &= \\{S, F\\}^{${n}}`, `|\\Omega| &= 2^{${n}} = ${texNumber(2 ** n)}`, `|X = ${k}| &= \\binom{${n}}{${k}} = ${ways}`],
+      result: `${ways} \\text{ of } ${texNumber(2 ** n)} \\text{ outcomes have } X = ${k}`,
+    },
     { title: 'Write the values', lines: [`n &= ${n}`, `k &= ${k}`, `p &= ${P}`, `1 - p &= ${Q}`, `n - k &= ${n} - ${k} = ${n - k}`] },
     {
       title: 'Count the combinations',
