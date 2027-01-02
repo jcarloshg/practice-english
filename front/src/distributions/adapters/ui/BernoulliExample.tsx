@@ -174,7 +174,18 @@ export function BernoulliExample() {
         <BernoulliValues p={p} />
       </Section>
 
-      <RunBar form="bernoulli-form" steps={steps} empty={trials.total === 0} canStep={pValid} canRun={pValid && triesValid} count={tries} className="lg:col-span-12" />
+      <RunBar
+        form="bernoulli-form"
+        running={steps.running}
+        canRun={pValid && triesValid}
+        canPrev={trials.total > 0}
+        canNext={pValid}
+        onPause={steps.pause}
+        onPrev={steps.prev}
+        onNext={steps.next}
+        onRunInstantly={() => steps.runInstantly(tries)}
+        className="lg:col-span-12"
+      />
     </div>
   )
 }

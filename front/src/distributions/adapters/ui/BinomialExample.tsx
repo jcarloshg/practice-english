@@ -1,19 +1,17 @@
 import { BookOpen, ChartColumnBig, ListChecks, ListOrdered, Settings2, } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { binomial, runExperiment } from '../../domain/binomial'
+import { binomial } from '../../domain/binomial'
 import { BinomialChart, type Point } from './BinomialChart'
 import { BinomialFormulaReference } from './BinomialFormulaReference'
 import { BinomialSteps } from './BinomialSteps'
-import { ExperimentsTable } from './ExperimentsTable'
 import { short, tiny } from './format'
 import { NumberField } from './NumberField'
-import { CleanButton } from './CleanButton'
 import { RunBar } from './RunBar'
 import { Section } from './Section'
-import { useSteps } from './useSteps'
+import { useWalk } from './useWalk'
+import { ValuesTable } from './ValuesTable'
 
 const MAX_N = 1000
-const MAX_EXPERIMENTS = 10000
 
 const inRange = (text: string, min: number, max: number) => text.trim() !== '' && Number(text) >= min && Number(text) <= max
 const whole = (text: string, min: number, max: number) => inRange(text, min, max) && Number.isInteger(Number(text))
@@ -25,40 +23,28 @@ export function BinomialExample() {
   const [nText, setNText] = useState('100')
   const [pText, setPText] = useState('0.1')
   const [kText, setKText] = useState('10')
-  const [countText, setCountText] = useState('100')
-
-  const steps = useSteps(() => runExperiment(n, p))
-  const { history, running } = steps
-  const experiments = history.length
-  const latest = history.at(-1)
 
   const nValid = whole(nText, 1, MAX_N)
   const pValid = inRange(pText, 0, 1)
   const kValid = whole(kText, 0, n)
-  const countValid = whole(countText, 1, MAX_EXPERIMENTS)
-  const count = Number(countText)
   // While the field is not valid, the page keeps using the nearest usable k.
   const k = kValid ? Number(kText) : Math.min(n, Math.max(0, Math.round(Number(kText)) || 0))
 
   const { probabilities, mean } = useMemo(() => binomial(n, p), [n, p])
-  const probability = probabilities[k]
-  const matches = history.filter((successes) => successes === k).length
+  // The run goes from 0 to k. The chart, the table and the steps follow the current value.
+  const walk = useWalk(k)
+  const { current, running } = walk
+  const probability = probabilities[current]
+  const points: Point[] = probabilities.map((theory, value) => ({ k: value, theory }))
+  const canRun = nValid && pValid && kValid
+  const shown = `P(X = ${current}) = ${tiny(probability)}`
 
-  // The chart has a column for every number of successes, from 0 to n.
-  const times = new Map<number, number>()
-  for (const successes of history) times.set(successes, (times.get(successes) ?? 0) + 1)
-  const points: Point[] = probabilities.map((theory, value) => ({
-    k: value,
-    theory,
-    observed: experiments > 0 ? (times.get(value) ?? 0) / experiments : undefined,
-  }))
-
-  // Old experiments were drawn with other values, so they no longer compare.
+  // New values make other probabilities, so the run starts again.
   const change = (text: string, setText: (text: string) => void, valid: boolean, current: number, set: (value: number) => void) => {
     setText(text)
     if (valid && Number(text) !== current) {
       set(Number(text))
-      steps.clear()
+      walk.reset()
     }
   }
 
@@ -70,38 +56,50 @@ export function BinomialExample() {
         className="contents"
         onSubmit={(event) => {
           event.preventDefault()
-          if (nValid && pValid && countValid && !running) steps.run(count)
+          if (canRun && !running) walk.run()
         }}
       >
-        <Section title="Set up and run" icon={Settings2} className="lg:col-span-4">
-          <NumberField id="binomial-n" label="Trials per experiment (n)" value={nText} valid={nValid} hint={`Visitors, from 1 to ${MAX_N}.`} error={`Enter a whole number from 1 to ${MAX_N}. Still using n = ${n}.`} onChange={(text) => change(text, setNText, whole(text, 1, MAX_N), n, setN)} />
-          <NumberField id="binomial-p" label="Probability of success (p)" decimal value={pText} valid={pValid} hint="Chance that one visitor buys, from 0 to 1." error={`Enter a number from 0 to 1. Still using p = ${short(p)}.`} onChange={(text) => change(text, setPText, inRange(text, 0, 1), p, setP)} />
-          <NumberField id="binomial-k" label="Successes to study (k)" value={kText} valid={kValid} hint={`Buyers, from 0 to ${n}.`} error={`Enter a whole number from 0 to ${n}. Showing k = ${k}.`} onChange={setKText} />
-          <NumberField id="binomial-count" label="Number of experiments" value={countText} valid={countValid} hint={`From 1 to ${MAX_EXPERIMENTS}.`} error={`Enter a whole number from 1 to ${MAX_EXPERIMENTS}.`} onChange={setCountText} />
-          <CleanButton steps={steps} empty={experiments === 0} noun="experiments" />
-          <p role="status" aria-live={running ? 'off' : 'polite'} className={experiments > 0 ? 'sr-only' : 'text-base text-muted-foreground'}>
-            {experiments === 0 ? 'No experiments yet. Run some to compare them with the theory.' : `Latest experiment: ${latest} of ${n} succeeded. ${experiments} ${experiments === 1 ? 'experiment' : 'experiments'} so far.`}
+        <Section title="Set up and run" icon={Settings2} className="lg:col-span-12">
+          {/* Side by side, now that the card has the whole width. */}
+          <div className="flex flex-wrap items-start gap-6">
+            <NumberField id="binomial-n" label="Trials per experiment (n)" value={nText} valid={nValid} hint={`Visitors, from 1 to ${MAX_N}.`} error={`Enter a whole number from 1 to ${MAX_N}. Still using n = ${n}.`} onChange={(text) => change(text, setNText, whole(text, 1, MAX_N), n, setN)} />
+            <NumberField id="binomial-p" label="Probability of success (p)" decimal value={pText} valid={pValid} hint="Chance that one visitor buys, from 0 to 1." error={`Enter a number from 0 to 1. Still using p = ${short(p)}.`} onChange={(text) => change(text, setPText, inRange(text, 0, 1), p, setP)} />
+            <NumberField id="binomial-k" label="Successes to reach (k)" value={kText} valid={kValid} hint={`The run goes from 0 to k. Buyers, from 0 to ${n}.`} error={`Enter a whole number from 0 to ${n}. Showing k = ${k}.`} onChange={setKText} />
+          </div>
+          <p role="status" aria-live={running ? 'off' : 'polite'} className="text-base text-muted-foreground">
+            Showing k = {current} of {k}: {shown}
           </p>
         </Section>
       </form>
 
-      <Section title="Probability of each outcome" icon={ChartColumnBig} className="lg:col-span-8">
-        <BinomialChart points={points} latest={latest} experiments={experiments} summary={`Theoretical probability of 0 to ${n} successes. Mean ${short(mean)}. Probability of exactly ${k}: ${tiny(probability)}.`} observedSummary={`Observed share of ${experiments} experiments. Exactly ${k} successes: ${short(matches / experiments)}.`} />
+      <Section title="Probability of each outcome" icon={ChartColumnBig} className="lg:col-span-12">
+        <BinomialChart points={points} current={current} summary={`Probability of 0 to ${n} successes. Mean ${short(mean)}. Current: ${shown}.`} />
       </Section>
 
-      <Section title="All experiments" icon={ListOrdered} className="lg:col-span-12">
-        <ExperimentsTable history={history} n={n} k={k} probabilities={probabilities} mean={mean} />
+      <Section title="All values of k" icon={ListOrdered} className="lg:col-span-12">
+        <ValuesTable current={current} n={n} probabilities={probabilities} mean={mean} />
       </Section>
 
       <Section title="Step by step" icon={ListChecks} className="lg:col-span-12">
-        <BinomialSteps n={n} k={k} p={p} probability={probability} />
+        <BinomialSteps n={n} k={current} p={p} probability={probability} />
       </Section>
 
       <Section title="Formulas used" icon={BookOpen} className="lg:col-span-12">
         <BinomialFormulaReference />
       </Section>
 
-      <RunBar form="binomial-form" steps={steps} empty={experiments === 0} canStep={nValid && pValid} canRun={nValid && pValid && countValid} count={count} className="lg:col-span-12" />
+      <RunBar
+        form="binomial-form"
+        running={running}
+        canRun={canRun}
+        canPrev={current > 0}
+        canNext={canRun && current < k}
+        onPause={walk.pause}
+        onPrev={walk.prev}
+        onNext={walk.next}
+        onRunInstantly={walk.runInstantly}
+        className="lg:col-span-12"
+      />
     </div>
   )
 }

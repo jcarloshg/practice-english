@@ -1,46 +1,69 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, expect, test } from 'vitest'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import * as matchers from 'vitest-axe/matchers'
 import { BinomialExample } from '../../../adapters/ui/BinomialExample'
 
 expect.extend(matchers)
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
 
 /** The LaTeX source of the steps, which KaTeX keeps beside each typeset formula. */
 const stepsTex = () => [...screen.getByRole('list', { name: 'Step by step' }).querySelectorAll('annotation')].map((a) => a.textContent).join(' ')
 
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
-const rows = () => within(screen.getByRole('region', { name: 'All experiments' })).getAllByRole('row').slice(1)
+const rows = () => within(screen.getByRole('region', { name: 'All values of k' })).getAllByRole('row').slice(1)
+const ks = () => rows().map((row) => within(row).getAllByRole('cell')[1].textContent)
+const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+const status = () => screen.getByRole('status').textContent
 
-test('runs experiments, steps through them and cleans them after confirming', () => {
+test('runs from 0 to k, one value at a time', () => {
+  // Arrange
+  vi.useFakeTimers()
+  render(<BinomialExample />)
+  type('Successes to reach (k)', '2')
+  // Act / Assert
+  press('Run')
+  expect(ks()).toEqual(['0'])
+  act(() => vi.advanceTimersByTime(1000))
+  expect(ks()).toEqual(['1', '0'])
+  act(() => vi.advanceTimersByTime(1000))
+  expect(ks()).toEqual(['2', '1', '0'])
+  expect(status()).toContain('k = 2 of 2')
+  expect(screen.getByRole('button', { name: 'Run' })).toBeTruthy()
+})
+
+test('steps back and forth between 0 and k', () => {
   // Arrange
   render(<BinomialExample />)
-  type('Probability of success (p)', '1')
-  type('Trials per experiment (n)', '5')
-  type('Successes to study (k)', '5')
-  type('Number of experiments', '3')
-  // Act
-  fireEvent.click(screen.getByRole('button', { name: 'Run instantly' }))
+  type('Successes to reach (k)', '2')
+  // Act / Assert
+  press('Next')
+  expect(status()).toContain('k = 1 of 2')
+  press('Prev')
+  expect(status()).toContain('k = 0 of 2')
+  press('Run instantly')
+  expect(ks()).toEqual(['2', '1', '0'])
+  expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(true)
+  type('Probability of success (p)', '0.5')
+  expect(status()).toContain('k = 0 of 2')
+})
+
+test('has no field for a number of experiments', () => {
+  // Arrange / Act
+  render(<BinomialExample />)
   // Assert
-  expect(rows()).toHaveLength(3)
-  // Newest first. Selection box, number, x, failures, share, P(X = x), x − mean, equals k, times k, share of k, mean so far.
-  expect(within(rows()[0]).getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['', '3', '5', '0', '1', '1', '0', '✓ Yes', '3', '1', '5'])
-  fireEvent.click(screen.getByRole('button', { name: 'Prev' }))
-  expect(rows()).toHaveLength(2)
-  fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-  expect(rows()).toHaveLength(3)
-  fireEvent.click(screen.getByRole('button', { name: 'Clean' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Clear experiments' }))
-  expect(screen.getByRole('status').textContent).toContain('No experiments yet')
+  expect(screen.queryByLabelText('Number of experiments')).toBeNull()
 })
 
 test('explains an invalid k', () => {
   // Arrange
   render(<BinomialExample />)
   // Act
-  type('Successes to study (k)', '101')
+  type('Successes to reach (k)', '101')
   // Assert
   expect(screen.getByRole('alert').textContent).toContain('from 0 to 100')
 })
@@ -51,7 +74,8 @@ test('works out P(X = k) step by step', () => {
   type('Probability of success (p)', '0.5')
   type('Trials per experiment (n)', '4')
   // Act
-  type('Successes to study (k)', '2')
+  type('Successes to reach (k)', '2')
+  press('Run instantly')
   // Assert
   const steps = stepsTex()
   expect(steps).toContain('\\binom{4}{2} &= \\frac{4!}{2!\\;2!}')
@@ -60,51 +84,15 @@ test('works out P(X = k) step by step', () => {
   expect(steps).toContain('P(X = 2) = 0.375')
 })
 
-const numbers = () => rows().map((row) => within(row).getAllByRole('cell')[1].textContent)
-const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
-
-test('pages and sorts the experiments, and selects rows', () => {
-  // Arrange
-  render(<BinomialExample />)
-  type('Number of experiments', '25')
-  press('Run instantly')
-  expect(rows()).toHaveLength(10)
-  expect(numbers()[0]).toBe('25')
-  // Act / Assert
-  press('Last page')
-  expect(numbers()).toEqual(['5', '4', '3', '2', '1'])
-  press('Experiment')
-  expect(screen.getByRole('columnheader', { name: 'Experiment' }).getAttribute('aria-sort')).toBe('ascending')
-  press('First page')
-  expect(numbers()[0]).toBe('1')
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Select experiment 1' }))
-  expect(screen.getByText('1 of 25 row(s) selected.')).toBeTruthy()
-  press('Clean')
-  press('Clear experiments')
-  press('Run instantly')
-  expect(screen.getByText('0 of 25 row(s) selected.')).toBeTruthy()
-})
-
 test('hides a column from the Columns menu, and has no search box', async () => {
   // Arrange
   render(<BinomialExample />)
   expect(screen.queryByRole('searchbox')).toBeNull()
   fireEvent.keyDown(screen.getByRole('button', { name: 'Columns' }), { key: 'Enter' })
   // Act
-  fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Mean so far' }))
+  fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'k − mean' }))
   // Assert
-  expect(screen.queryByRole('columnheader', { name: 'Mean so far', hidden: true })).toBeNull()
-})
-
-test('draws a theoretical chart and, after experiments, an observed one', () => {
-  // Arrange
-  render(<BinomialExample />)
-  expect(screen.getByRole('img', { name: /^Theoretical probability/ })).toBeTruthy()
-  expect(screen.queryByRole('img', { name: /^Observed share/ })).toBeNull()
-  // Act
-  press('Run instantly')
-  // Assert
-  expect(screen.getByRole('img', { name: /^Observed share of 100 experiments/ })).toBeTruthy()
+  expect(screen.queryByRole('columnheader', { name: 'k − mean', hidden: true })).toBeNull()
 })
 
 test('explains every formula it uses, as the glossary does', () => {
@@ -112,7 +100,7 @@ test('explains every formula it uses, as the glossary does', () => {
   render(<BinomialExample />)
   // Assert
   const names = within(screen.getByRole('table', { name: 'Formulas used on this page' })).getAllByRole('rowheader').map((cell) => cell.textContent)
-  expect(names).toHaveLength(13)
+  expect(names).toHaveLength(11)
   expect(names).toContain('Binomial probability')
 })
 

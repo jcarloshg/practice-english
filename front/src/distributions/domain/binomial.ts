@@ -25,10 +25,3 @@ export function binomial(n: number, p: number) {
   const variance = n * p * (1 - p)
   return { probabilities, mean: n * p, median, variance, std: Math.sqrt(variance) }
 }
-
-/** One experiment: the successes counted in n random trials. `random` returns a number in [0, 1). */
-export function runExperiment(n: number, p: number, random: () => number = Math.random) {
-  let successes = 0
-  for (let i = 0; i < n; i++) if (random() < p) successes++
-  return successes
-}

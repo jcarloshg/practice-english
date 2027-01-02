@@ -13,9 +13,7 @@ const USED = [
   'Binomial variance',
   'Standard deviation',
   'Number of failures',
-  'Relative frequency',
   'Deviation from the mean',
-  'Sample mean',
 ]
 
 const all = glossary.flatMap((group) => group.terms)

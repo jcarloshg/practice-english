@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { binomial, choose, runExperiment } from '../../domain/binomial'
+import { binomial, choose } from '../../domain/binomial'
 
 test('gives the probabilities, mean, median and variance', () => {
   // Arrange / Act
@@ -14,11 +14,4 @@ test('stays finite for a large n and handles certain outcomes', () => {
   expect(binomial(3, 0).probabilities).toEqual([1, 0, 0, 0])
   expect(binomial(3, 1).probabilities).toEqual([0, 0, 0, 1])
   expect(choose(100, 10)).toBe(17310309456440)
-})
-
-test('counts the successes of one experiment', () => {
-  // Arrange
-  const values = [0.1, 0.9, 0.2]
-  // Act / Assert
-  expect(runExperiment(3, 0.5, () => values.shift()!)).toBe(2)
 })
