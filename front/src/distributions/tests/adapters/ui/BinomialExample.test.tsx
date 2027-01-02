@@ -25,9 +25,8 @@ test('runs experiments, steps through them and cleans them after confirming', ()
   fireEvent.click(screen.getByRole('button', { name: 'Run instantly' }))
   // Assert
   expect(rows()).toHaveLength(3)
-  // Number, x, failures, share, P(X = x), x − mean, equals k, times k, share of k, mean so far.
-  expect(within(rows()[2]).getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['3', '5', '0', '1', '1', '0', '✓ Yes', '3', '1', '5'])
-  expect(screen.getByRole('cell', { name: '3 / 3 = 1' })).toBeTruthy()
+  // Newest first. Selection box, number, x, failures, share, P(X = x), x − mean, equals k, times k, share of k, mean so far.
+  expect(within(rows()[0]).getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['', '3', '5', '0', '1', '1', '0', '✓ Yes', '3', '1', '5'])
   fireEvent.click(screen.getByRole('button', { name: 'Prev' }))
   expect(rows()).toHaveLength(2)
   fireEvent.click(screen.getByRole('button', { name: 'Next' }))
@@ -61,33 +60,40 @@ test('works out P(X = k) step by step', () => {
   expect(steps).toContain('P(X = 2) = 0.375')
 })
 
-test('details the chances around k and compares them with the experiments', () => {
+const numbers = () => rows().map((row) => within(row).getAllByRole('cell')[1].textContent)
+const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+
+test('pages and sorts the experiments, and selects rows', () => {
   // Arrange
   render(<BinomialExample />)
-  type('Probability of success (p)', '0.5')
-  type('Trials per experiment (n)', '4')
-  // Act
-  type('Successes to study (k)', '2')
-  // Assert
-  for (const name of ['P(X ≤ 2) = 0.6875', 'P(X ≥ 2) = 0.6875', 'P(X ≠ 2) = 0.625']) expect(screen.getByRole('cell', { name })).toBeTruthy()
-  type('Probability of success (p)', '1')
-  type('Successes to study (k)', '4')
-  type('Number of experiments', '3')
-  fireEvent.click(screen.getByRole('button', { name: 'Run instantly' }))
-  const row = within(screen.getByRole('row', { name: /^Exactly 4 of 4/ }))
-  expect(row.getAllByRole('cell').map((cell) => cell.textContent).slice(-4)).toEqual(['3', '3', '3 / 3 = 1', '0'])
+  type('Number of experiments', '25')
+  press('Run instantly')
+  expect(rows()).toHaveLength(10)
+  expect(numbers()[0]).toBe('25')
+  // Act / Assert
+  press('Last page')
+  expect(numbers()).toEqual(['5', '4', '3', '2', '1'])
+  press('Experiment')
+  expect(screen.getByRole('columnheader', { name: 'Experiment' }).getAttribute('aria-sort')).toBe('ascending')
+  press('First page')
+  expect(numbers()[0]).toBe('1')
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select experiment 1' }))
+  expect(screen.getByText('1 of 25 row(s) selected.')).toBeTruthy()
+  press('Clean')
+  press('Clear experiments')
+  press('Run instantly')
+  expect(screen.getByText('0 of 25 row(s) selected.')).toBeTruthy()
 })
 
-test('keeps the run buttons together in the bar, and Run submits the set-up form', () => {
+test('hides a column from the Columns menu, and has no search box', async () => {
   // Arrange
   render(<BinomialExample />)
-  const bar = within(screen.getByRole('group', { name: 'Run controls' }))
-  type('Number of experiments', '1')
+  expect(screen.queryByRole('searchbox')).toBeNull()
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Columns' }), { key: 'Enter' })
   // Act
-  fireEvent.click(bar.getByRole('button', { name: 'Run' }))
+  fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Mean so far' }))
   // Assert
-  expect(bar.getAllByRole('button').map((button) => button.textContent)).toEqual(['Run', 'Prev', 'Next', 'Run instantly'])
-  expect(rows()).toHaveLength(1)
+  expect(screen.queryByRole('columnheader', { name: 'Mean so far', hidden: true })).toBeNull()
 })
 
 test('has no accessibility violations', async () => {
