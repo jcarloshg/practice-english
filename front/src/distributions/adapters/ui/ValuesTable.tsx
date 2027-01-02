@@ -1,6 +1,6 @@
 import { createColumnHelper, sortFn_basic, useTable } from '@tanstack/react-table'
 import { useMemo } from 'react'
-import { Checkbox } from '@/components/ui/checkbox'
+import { tails } from '../../domain/binomial'
 import { DataTable } from './DataTable'
 import { short, tiny } from './format'
 import { features } from './tableFeatures'
@@ -15,15 +15,9 @@ interface Value {
 const signed = (value: number) => `${value > 0 ? '+' : ''}${short(value)}`
 const column = createColumnHelper<typeof features, Value>()
 
-/** One row for each k from 0 to the current one, newest first. The current row is marked. */
-export function ValuesTable({ current, n, probabilities, mean }: { current: number; n: number; probabilities: ReadonlyArray<number>; mean: number }) {
-  const data = useMemo(() => {
-    // Summed from each side, so that a very small tail keeps its size. Rounding can pass 1 by a hair.
-    const above = [...probabilities]
-    for (let i = above.length - 2; i >= 0; i--) above[i] += above[i + 1]
-    let below = 0
-    return probabilities.slice(0, current + 1).map((probability, k): Value => ({ k, probability, atMost: Math.min(1, (below += probability)), atLeast: Math.min(1, above[k]) }))
-  }, [current, probabilities])
+/** One row for each k from 0 to the current one, newest first. Selecting a row shows its k on the whole page. */
+export function ValuesTable({ current, selected, onSelect, n, probabilities, mean }: { current: number; selected: number; onSelect: (k: number) => void; n: number; probabilities: ReadonlyArray<number>; mean: number }) {
+  const data = useMemo(() => probabilities.slice(0, current + 1).map((probability, k): Value => ({ k, probability, ...tails(probabilities, k) })), [current, probabilities])
 
   const columns = useMemo(() => {
     const value = (id: string, header: string, get: (row: Value) => number, show: (value: number) => string = String) =>
@@ -33,14 +27,8 @@ export function ValuesTable({ current, n, probabilities, mean }: { current: numb
         id: 'select',
         enableSorting: false,
         enableHiding: false,
-        header: ({ table }) => (
-          <Checkbox
-            aria-label="Select all rows on this page"
-            checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && 'indeterminate')}
-            onCheckedChange={(checked) => table.toggleAllPageRowsSelected(!!checked)}
-          />
-        ),
-        cell: ({ row }) => <Checkbox aria-label={`Select k = ${row.original.k}`} checked={row.getIsSelected()} onCheckedChange={(checked) => row.toggleSelected(!!checked)} />,
+        header: () => <span className="sr-only">Show</span>,
+        cell: ({ row }) => <input type="radio" name="binomial-row" className="size-4 accent-foreground" aria-label={`Show k = ${row.original.k}`} checked={row.original.k === selected} onChange={() => onSelect(row.original.k)} />,
       }),
       column.accessor('k', { header: 'k', sortFn: sortFn_basic, enableHiding: false }),
       value('failures', 'Failures (n − k)', (row) => n - row.k),
@@ -49,7 +37,7 @@ export function ValuesTable({ current, n, probabilities, mean }: { current: numb
       value('atLeast', 'P(X ≥ k)', (row) => row.atLeast, tiny),
       value('distance', 'k − mean', (row) => row.k - mean, signed),
     ])
-  }, [n, mean])
+  }, [n, mean, selected, onSelect])
 
   const table = useTable({
     features,
@@ -59,5 +47,5 @@ export function ValuesTable({ current, n, probabilities, mean }: { current: numb
     initialState: { sorting: [{ id: 'k', desc: true }], pagination: { pageIndex: 0, pageSize: 10 } },
   })
 
-  return <DataTable table={table} label="All values of k" empty="No values yet." rowClassName={(row) => (row.k === current ? 'bg-accent font-bold' : '')} />
+  return <DataTable table={table} label="All values of k" empty="No values yet." rowClassName={(row) => (row.k === selected ? 'bg-accent font-bold' : '')} onRowClick={(row) => onSelect(row.k)} />
 }

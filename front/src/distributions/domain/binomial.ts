@@ -25,3 +25,10 @@ export function binomial(n: number, p: number) {
   const variance = n * p * (1 - p)
   return { probabilities, mean: n * p, median, variance, std: Math.sqrt(variance) }
 }
+
+/** P(X ≤ k) and P(X ≥ k), each summed from its own side so that a very small tail keeps its size. */
+export function tails(probabilities: ReadonlyArray<number>, k: number) {
+  // Rounding can pass 1 by a hair.
+  const total = (values: ReadonlyArray<number>) => Math.min(1, values.reduce((sum, value) => sum + value, 0))
+  return { atMost: total(probabilities.slice(0, k + 1)), atLeast: total(probabilities.slice(k)) }
+}

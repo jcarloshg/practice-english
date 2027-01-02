@@ -20,11 +20,12 @@ const ks = () => rows().map((row) => within(row).getAllByRole('cell')[1].textCon
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 const status = () => screen.getByRole('status').textContent
 
-test('runs from 0 to k, one value at a time', () => {
+test('runs through every k from 0 to n, one value at a time', () => {
   // Arrange
   vi.useFakeTimers()
   render(<BinomialExample />)
-  type('Successes to reach (k)', '2')
+  type('Trials per experiment (n)', '2')
+  type('Successes to show (k)', '2')
   // Act / Assert
   press('Run')
   expect(ks()).toEqual(['0'])
@@ -36,20 +37,21 @@ test('runs from 0 to k, one value at a time', () => {
   expect(screen.getByRole('button', { name: 'Run' })).toBeTruthy()
 })
 
-test('steps back and forth between 0 and k', () => {
+test('starts at the k of the form, and reaches n whatever that k is', () => {
   // Arrange
   render(<BinomialExample />)
-  type('Successes to reach (k)', '2')
+  expect(status()).toContain('k = 5 of 30')
   // Act / Assert
   press('Next')
-  expect(status()).toContain('k = 1 of 2')
+  expect(status()).toContain('k = 6 of 30')
   press('Prev')
-  expect(status()).toContain('k = 0 of 2')
+  expect(status()).toContain('k = 5 of 30')
   press('Run instantly')
-  expect(ks()).toEqual(['2', '1', '0'])
+  expect(status()).toContain('k = 30 of 30')
+  expect(screen.getByText('31 rows')).toBeTruthy()
   expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(true)
-  type('Probability of success (p)', '0.5')
-  expect(status()).toContain('k = 0 of 2')
+  type('Successes to show (k)', '2')
+  expect(ks()).toEqual(['2', '1', '0'])
 })
 
 test('has no field for a number of experiments', () => {
@@ -63,9 +65,9 @@ test('explains an invalid k', () => {
   // Arrange
   render(<BinomialExample />)
   // Act
-  type('Successes to reach (k)', '101')
+  type('Successes to show (k)', '101')
   // Assert
-  expect(screen.getByRole('alert').textContent).toContain('from 0 to 100')
+  expect(screen.getByRole('alert').textContent).toContain('from 0 to 30')
 })
 
 test('works out P(X = k) step by step', () => {
@@ -74,14 +76,33 @@ test('works out P(X = k) step by step', () => {
   type('Probability of success (p)', '0.5')
   type('Trials per experiment (n)', '4')
   // Act
-  type('Successes to reach (k)', '2')
-  press('Run instantly')
+  type('Successes to show (k)', '2')
   // Assert
   const steps = stepsTex()
   expect(steps).toContain('\\binom{4}{2} &= \\frac{4!}{2!\\;2!}')
   expect(steps).toContain('\\frac{4 \\cdot 3}{2 \\cdot 1}')
   expect(steps).toContain('&= 6 \\\\[4pt] &\\quad \\cdot 0.25')
   expect(steps).toContain('P(X = 2) = 0.375')
+})
+
+test('shows the selected row on the whole page, and goes back when the run moves', () => {
+  // Arrange
+  render(<BinomialExample />)
+  type('Probability of success (p)', '0.5')
+  type('Trials per experiment (n)', '4')
+  type('Successes to show (k)', '3')
+  // Act
+  fireEvent.click(screen.getByRole('radio', { name: 'Show k = 1' }))
+  // Assert
+  expect(ks()).toEqual(['3', '2', '1', '0'])
+  expect(status()).toContain('Showing k = 1 of 4: P(X = 1) = 0.25')
+  for (const result of ['P(X = 1) = 0.25', 'P(X \\le 1) = 0.3125', 'P(X \\ge 1) = 0.9375', 'k - \\mu = -1']) expect(stepsTex()).toContain(result)
+  fireEvent.click(rows()[1])
+  expect(status()).toContain('Showing k = 2 of 4')
+  press('Prev')
+  expect(status()).toContain('Showing k = 2 of 4')
+  press('Run instantly')
+  expect(status()).toContain('Showing k = 4 of 4')
 })
 
 test('hides a column from the Columns menu, and has no search box', async () => {

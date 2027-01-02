@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react'
 const STEP_MS = 1000
 
 /** A walk over the values 0 to `last`: Run, Pause, Prev, Next and Run instantly. */
-export function useWalk(last: number) {
-  const [position, setPosition] = useState(0)
+export function useWalk(last: number, start: number) {
+  const [position, setPosition] = useState(start)
   const [playing, setPlaying] = useState(false)
   // A smaller `last` pulls the walk back with it.
   const current = Math.min(position, last)
@@ -36,6 +36,6 @@ export function useWalk(last: number) {
     prev: () => goTo(Math.max(0, current - 1)),
     next: () => goTo(Math.min(last, current + 1)),
     runInstantly: () => goTo(last),
-    reset: () => goTo(0),
+    goTo,
   }
 }

@@ -11,14 +11,13 @@ const SORTED = { asc: ['ascending', ArrowUp], desc: ['descending', ArrowDown] } 
 
 /**
  * The shadcn data table without its search bar: sortable headers, a menu to hide columns,
- * row selection and pagination. The columns and the data belong to the caller.
+ * pagination and clickable rows. The columns, the data and the selection belong to the caller.
  */
-export function DataTable<TData extends RowData>({ table, label, empty, rowClassName }: { table: ReactTable<typeof features, TData>; label: string; empty: string; rowClassName: (row: TData) => string }) {
+export function DataTable<TData extends RowData>({ table, label, empty, rowClassName, onRowClick }: { table: ReactTable<typeof features, TData>; label: string; empty: string; rowClassName: (row: TData) => string; onRowClick: (row: TData) => void }) {
   const rows = table.getRowModel().rows
   const { pageIndex, pageSize } = table.state.pagination
   const pages = Math.max(1, table.getPageCount())
   const total = table.getPrePaginatedRowModel().rows.length
-  const selected = table.getFilteredSelectedRowModel().rows.length
 
   return (
     <div className="flex flex-col gap-2">
@@ -82,7 +81,8 @@ export function DataTable<TData extends RowData>({ table, label, empty, rowClass
               </TableRow>
             ) : (
               rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() ? 'selected' : undefined} className={`h-12 ${rowClassName(row.original)}`}>
+                // The click is a shortcut: the control inside the row does the same for the keyboard.
+                <TableRow key={row.id} onClick={() => onRowClick(row.original)} className={`h-12 cursor-pointer ${rowClassName(row.original)}`}>
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
                       <table.FlexRender cell={cell} />
@@ -97,7 +97,7 @@ export function DataTable<TData extends RowData>({ table, label, empty, rowClass
 
       <div className="flex flex-wrap items-center justify-between gap-4 text-sm">
         <p className="text-muted-foreground">
-          {selected} of {total} row(s) selected.
+          {total} {total === 1 ? 'row' : 'rows'}
         </p>
         <div className="flex flex-wrap items-center gap-4">
           <label className="flex items-center gap-2">

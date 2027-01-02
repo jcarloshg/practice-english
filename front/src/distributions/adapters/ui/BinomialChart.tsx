@@ -1,5 +1,6 @@
 import { Bar, BarChart, CartesianGrid, Label, LabelList, Rectangle, XAxis, YAxis, type BarShapeProps } from 'recharts'
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart'
+import { axisTicks } from './axisTicks'
 import { short } from './format'
 
 const config = { theory: { label: 'Probability', color: 'var(--chart-2)' } } satisfies ChartConfig
@@ -9,10 +10,8 @@ export interface Point {
   theory: number
 }
 
-// The chart is as wide as its card, so what is written on it depends on how many columns share that width.
-const SMALL_NUMBERS = 50 // above this, the numbers of the axis get smaller so that all of them still fit
-const ALL_NUMBERS = 201 // above this they cannot all fit, and some are skipped
-const ALL_VALUES = 50 // above this, only the current column shows its value
+// Above this many columns, only the current one shows its value: more would overlap.
+const ALL_VALUES = 25
 
 // The current column is solid and outlined, the others are faded, so color is not the only cue.
 const shape =
@@ -25,13 +24,13 @@ const shape =
 export function BinomialChart({ points, current, summary }: { points: Point[]; current: number; summary: string }) {
   return (
     <div role="img" aria-label={summary}>
-      <ChartContainer config={config} className="aspect-auto h-72 w-full text-sm [&_.recharts-cartesian-axis-tick-value]:fill-foreground">
+      <ChartContainer config={config} className="aspect-auto h-128 w-full text-sm [&_.recharts-cartesian-axis-tick-value]:fill-foreground">
         <BarChart accessibilityLayer={false} data={points} margin={{ top: 48, right: 8, bottom: 8, left: 8 }}>
           <CartesianGrid vertical={false} />
-          <XAxis dataKey="k" interval={points.length > ALL_NUMBERS ? 'preserveStartEnd' : 0} tick={{ fontSize: points.length > SMALL_NUMBERS ? 8 : 12 }} angle={-90} textAnchor="end" dx={-5} height={64} tickLine={false} axisLine={false}>
+          <XAxis dataKey="k" ticks={axisTicks(points.length - 1)} interval={0} height={44} tickLine={false} axisLine={false}>
             <Label value="Number of successes (k)" position="insideBottom" className="fill-foreground" />
           </XAxis>
-          <YAxis width={64} tickLine={false} axisLine={false} tickFormatter={(value: number) => short(value)}>
+          <YAxis domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} width={64} tickLine={false} axisLine={false} tickFormatter={(value: number) => short(value)}>
             <Label value="Probability" angle={-90} position="insideLeft" style={{ textAnchor: 'middle' }} className="fill-foreground" />
           </YAxis>
           <ChartTooltip content={<ChartTooltipContent labelFormatter={(_, items) => `k = ${items[0]?.payload.k}`} />} />
