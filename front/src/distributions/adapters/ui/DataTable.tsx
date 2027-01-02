@@ -45,7 +45,8 @@ export function DataTable<TData extends RowData>({ table, label, empty, rowClass
       </DropdownMenu>
 
       <div role="region" aria-label={label} tabIndex={0} className="w-full overflow-auto rounded-md border outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_[data-slot=table-container]]:overflow-visible">
-        <Table>
+        {/* As wide as the card: the columns share it and their text wraps. */}
+        <Table className="table-fixed [&_td]:px-1 [&_td]:break-words [&_td]:whitespace-normal [&_th]:px-1 [&_th]:break-words [&_th]:whitespace-normal">
           <TableCaption className="sr-only">{label}</TableCaption>
           <TableHeader>
             {table.getHeaderGroups().map((group) => (
@@ -62,7 +63,7 @@ export function DataTable<TData extends RowData>({ table, label, empty, rowClass
                   const [order, Icon] = direction ? SORTED[direction] : (['none', ChevronsUpDown] as const)
                   return (
                     <TableHead key={header.id} scope="col" aria-sort={order}>
-                      <Button type="button" variant="ghost" className="-ml-2 h-11 gap-1 px-2" onClick={() => column.toggleSorting(direction === 'asc')}>
+                      <Button type="button" variant="ghost" className="h-auto min-h-11 w-full flex-wrap justify-start gap-1 px-0 text-left break-words whitespace-normal" onClick={() => column.toggleSorting(direction === 'asc')}>
                         <table.FlexRender header={header} />
                         <Icon aria-hidden="true" />
                       </Button>

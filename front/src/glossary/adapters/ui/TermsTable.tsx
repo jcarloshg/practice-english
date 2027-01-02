@@ -5,7 +5,7 @@ import type { Term } from './terms'
 /** Terms with their notation, meaning and example. */
 export function TermsTable({ title, terms }: { title: string; terms: Term[] }) {
   return (
-      <Table className="min-w-200 table-fixed text-base [&_td]:whitespace-normal">
+      <Table className="table-fixed text-base [&_td]:break-words [&_td]:whitespace-normal [&_th]:break-words [&_th]:whitespace-normal">
         <TableCaption className="sr-only">{title}</TableCaption>
         <TableHeader>
           <TableRow>

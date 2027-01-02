@@ -40,20 +40,17 @@ export function BinomialExample() {
   // While the field is not valid, the page keeps using the nearest usable k.
   const k = kValid ? Number(kText) : Math.min(n, Math.max(0, Math.round(Number(kText)) || 0))
 
-  const { probabilities, mean, std } = useMemo(() => binomial(n, p), [n, p])
+  const { probabilities, mean } = useMemo(() => binomial(n, p), [n, p])
   const probability = probabilities[k]
   const matches = history.filter((successes) => successes === k).length
 
-  // The chart shows four standard deviations around the mean, plus anything observed or studied outside them.
+  // The chart has a column for every number of successes, from 0 to n.
   const times = new Map<number, number>()
   for (const successes of history) times.set(successes, (times.get(successes) ?? 0) + 1)
-  const shown = [...times.keys(), k]
-  const from = Math.max(0, shown.reduce((low, value) => Math.min(low, value), Math.floor(mean - 4 * std)))
-  const to = Math.min(n, shown.reduce((high, value) => Math.max(high, value), Math.ceil(mean + 4 * std)))
-  const points: Point[] = Array.from({ length: to - from + 1 }, (_, index) => ({
-    k: from + index,
-    theory: probabilities[from + index],
-    observed: experiments > 0 ? (times.get(from + index) ?? 0) / experiments : undefined,
+  const points: Point[] = probabilities.map((theory, value) => ({
+    k: value,
+    theory,
+    observed: experiments > 0 ? (times.get(value) ?? 0) / experiments : undefined,
   }))
 
   // Old experiments were drawn with other values, so they no longer compare.
