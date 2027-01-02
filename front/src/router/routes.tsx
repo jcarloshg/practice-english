@@ -4,6 +4,7 @@ import { ManageAudiosPage } from '../audio-management/adapters/ui/ManageAudiosPa
 import { BernoulliPage } from '../distributions/adapters/ui/BernoulliPage'
 import { BinomialPage } from '../distributions/adapters/ui/BinomialPage'
 import { CombinationsPage } from '../combinations/adapters/ui/CombinationsPage'
+import { ProbabilityPage } from '../probability/adapters/ui/ProbabilityPage'
 import { GlossaryPage } from '../glossary/adapters/ui/GlossaryPage'
 import { DistributionsPage } from '../distributions/adapters/ui/DistributionsPage'
 import { ListeningPage } from '../audio-practice/adapters/ui/ListeningPage'
@@ -55,6 +56,7 @@ const distributionsRoute = createRoute({ getParentRoute: () => rootRoute, path: 
 const bernoulliRoute = createRoute({ getParentRoute: () => rootRoute, path: '/distributions/bernoulli', component: BernoulliPage })
 const binomialRoute = createRoute({ getParentRoute: () => rootRoute, path: '/distributions/binomial', component: BinomialPage })
 const combinationsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/combinations', component: CombinationsPage })
+const probabilityRoute = createRoute({ getParentRoute: () => rootRoute, path: '/probability', component: ProbabilityPage })
 const glossaryRoute = createRoute({ getParentRoute: () => rootRoute, path: '/glossary', component: GlossaryPage })
 
 // /write is the home (the list of practiced sentences); the chat lives at /write/practice (f14 ADR-001).
@@ -101,7 +103,7 @@ const placeholderRoutes = placeholderPaths.map((path) =>
   }),
 )
 
-const routeTree = rootRoute.addChildren([indexRoute, talkRoute, homeRoute, listeningRoute, manageAudiosRoute, writeRoute, writePracticeRoute, analysisRoute, modelAnalysisRoute, distributionsRoute, bernoulliRoute, binomialRoute, combinationsRoute, glossaryRoute, ...placeholderRoutes])
+const routeTree = rootRoute.addChildren([indexRoute, talkRoute, homeRoute, listeningRoute, manageAudiosRoute, writeRoute, writePracticeRoute, analysisRoute, modelAnalysisRoute, distributionsRoute, bernoulliRoute, binomialRoute, combinationsRoute, glossaryRoute, probabilityRoute, ...placeholderRoutes])
 
 /** Builds the router. Only the composition root (and tests) call it; pass a memory history to test. */
 export function createAppRouter(history?: RouterHistory) {
