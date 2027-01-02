@@ -36,7 +36,7 @@ export function ValuesTable({ current, selected, onSelect, n, probabilities, mea
       }),
       column.accessor('k', { header: 'k', sortFn: sortFn_basic, enableHiding: false }),
       column.display({ id: 'outcome', header: 'Outcome ω', enableSorting: false, cell: ({ row }) => example(row.original.k, n) }),
-      value('outcomes', 'Outcomes ω in Ω', (row) => choose(n, row.k), tiny),
+      value('outcomes', '# ω in Ω', (row) => choose(n, row.k), tiny),
       value('share', 'Share of Ω', (row) => choose(n, row.k) / 2 ** n, tiny),
       value('failures', 'Failures (n − k)', (row) => n - row.k),
       value('probability', 'P(X = k)', (row) => row.probability, tiny),

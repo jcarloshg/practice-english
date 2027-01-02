@@ -38,7 +38,20 @@ test('runs through every k from 0 to n, one value at a time', () => {
   expect(screen.getByRole('button', { name: 'Run' })).toBeTruthy()
 })
 
-test('starts at the k of the form, and reaches n whatever that k is', () => {
+test('starts every run at 0, also after a pause', () => {
+  // Arrange
+  vi.useFakeTimers()
+  render(<BinomialExample />)
+  // Act / Assert
+  press('Run')
+  expect(ks()).toEqual(['0'])
+  act(() => vi.advanceTimersByTime(1000))
+  press('Pause')
+  press('Run')
+  expect(ks()).toEqual(['0'])
+})
+
+test('opens at the k of the form, and reaches n whatever that k is', () => {
   // Arrange
   render(<BinomialExample />)
   expect(status()).toContain('k = 5 of 30')

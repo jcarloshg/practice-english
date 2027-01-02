@@ -27,9 +27,9 @@ export function useWalk(last: number, start: number) {
   return {
     current,
     running,
-    /** Goes on from the current value, or starts again at 0 when the end was reached. */
+    /** Always starts at 0 and goes up to `last`. */
     run: () => {
-      if (current >= last) setPosition(0)
+      setPosition(0)
       setPlaying(true)
     },
     pause: () => setPlaying(false),
