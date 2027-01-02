@@ -107,6 +107,15 @@ test('draws a theoretical chart and, after experiments, an observed one', () => 
   expect(screen.getByRole('img', { name: /^Observed share of 100 experiments/ })).toBeTruthy()
 })
 
+test('explains every formula it uses, as the glossary does', () => {
+  // Arrange / Act
+  render(<BinomialExample />)
+  // Assert
+  const names = within(screen.getByRole('table', { name: 'Formulas used on this page' })).getAllByRole('rowheader').map((cell) => cell.textContent)
+  expect(names).toHaveLength(13)
+  expect(names).toContain('Binomial probability')
+})
+
 test('has no accessibility violations', async () => {
   // Arrange
   const { container } = render(<BinomialExample />)

@@ -1,8 +1,8 @@
-import { ChartColumnBig, ListChecks, ListOrdered, Settings2, Sigma, } from 'lucide-react'
+import { BookOpen, ChartColumnBig, ListChecks, ListOrdered, Settings2, } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { binomial, runExperiment } from '../../domain/binomial'
-import { Beat } from './Beat'
 import { BinomialChart, type Point } from './BinomialChart'
+import { BinomialFormulaReference } from './BinomialFormulaReference'
 import { BinomialSteps } from './BinomialSteps'
 import { ExperimentsTable } from './ExperimentsTable'
 import { short, tiny } from './format'
@@ -40,7 +40,7 @@ export function BinomialExample() {
   // While the field is not valid, the page keeps using the nearest usable k.
   const k = kValid ? Number(kText) : Math.min(n, Math.max(0, Math.round(Number(kText)) || 0))
 
-  const { probabilities, mean, median, variance, std } = useMemo(() => binomial(n, p), [n, p])
+  const { probabilities, mean, std } = useMemo(() => binomial(n, p), [n, p])
   const probability = probabilities[k]
   const matches = history.filter((successes) => successes === k).length
 
@@ -64,15 +64,6 @@ export function BinomialExample() {
       steps.clear()
     }
   }
-
-  const [P, Q] = [short(p), short(1 - p)]
-  const formulas = [
-    { name: 'Binomial distribution', formula: 'P(X = k) = C(n, k) · pᵏ · (1 − p)ⁿ⁻ᵏ', values: `P(X = ${k}) = ${tiny(probability)}` },
-    { name: 'Mean', formula: 'μ = n · p', values: `${n} · ${P} = ${short(mean)}` },
-    { name: 'Median', formula: 'first k with P(X ≤ k) ≥ 0.5', values: `median = ${median}` },
-    { name: 'Variance', formula: 'σ² = n · p · (1 − p)', values: `${n} · ${P} · ${Q} = ${short(variance)}` },
-    { name: 'Std', formula: 'σ = √σ²', values: `√${short(variance)} = ${short(std)}` },
-  ]
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -109,18 +100,8 @@ export function BinomialExample() {
         <BinomialSteps n={n} k={k} p={p} probability={probability} />
       </Section>
 
-      <Section title="Formulas" icon={Sigma} className="lg:col-span-12">
-        <dl aria-label="Formulas with values" className="grid grid-cols-1 gap-6 text-base sm:grid-cols-2 xl:grid-cols-5">
-          {formulas.map(({ name, formula, values }) => (
-            <div key={name} className="flex flex-col gap-1">
-              <dt className="font-bold">{name}</dt>
-              <dd className="text-muted-foreground">{formula}</dd>
-              <dd className="tabular-nums">
-                <Beat>{values}</Beat>
-              </dd>
-            </div>
-          ))}
-        </dl>
+      <Section title="Formulas used" icon={BookOpen} className="lg:col-span-12">
+        <BinomialFormulaReference />
       </Section>
 
       <RunBar form="binomial-form" steps={steps} empty={experiments === 0} canStep={nValid && pValid} canRun={nValid && pValid && countValid} count={count} className="lg:col-span-12" />
