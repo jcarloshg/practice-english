@@ -98,7 +98,7 @@ export function BinomialExample() {
       </form>
 
       <Section title="Probability of each outcome" icon={ChartColumnBig} className="lg:col-span-8">
-        <BinomialChart points={points} latest={latest} experiments={experiments} summary={`Probability of 0 to ${n} successes. Mean ${short(mean)}. Probability of exactly ${k}: ${tiny(probability)}${experiments === 0 ? '' : `, observed ${short(matches / experiments)}`}.`} />
+        <BinomialChart points={points} latest={latest} experiments={experiments} summary={`Theoretical probability of 0 to ${n} successes. Mean ${short(mean)}. Probability of exactly ${k}: ${tiny(probability)}.`} observedSummary={`Observed share of ${experiments} experiments. Exactly ${k} successes: ${short(matches / experiments)}.`} />
       </Section>
 
       <Section title="All experiments" icon={ListOrdered} className="lg:col-span-12">

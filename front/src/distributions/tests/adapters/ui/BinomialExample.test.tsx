@@ -96,6 +96,17 @@ test('hides a column from the Columns menu, and has no search box', async () => 
   expect(screen.queryByRole('columnheader', { name: 'Mean so far', hidden: true })).toBeNull()
 })
 
+test('draws a theoretical chart and, after experiments, an observed one', () => {
+  // Arrange
+  render(<BinomialExample />)
+  expect(screen.getByRole('img', { name: /^Theoretical probability/ })).toBeTruthy()
+  expect(screen.queryByRole('img', { name: /^Observed share/ })).toBeNull()
+  // Act
+  press('Run instantly')
+  // Assert
+  expect(screen.getByRole('img', { name: /^Observed share of 100 experiments/ })).toBeTruthy()
+})
+
 test('has no accessibility violations', async () => {
   // Arrange
   const { container } = render(<BinomialExample />)
