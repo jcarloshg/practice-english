@@ -54,12 +54,17 @@ export function ValuesTable({ current, selected, onSelect, n, probabilities, mea
     initialState: { sorting: [{ id: 'k', desc: true }], pagination: { pageIndex: 0, pageSize: 10 } },
   })
 
+  // Over every row, not only the page on screen. Only counts and chances add up to something.
+  const sum = (get: (row: Value) => number) => data.reduce((total, row) => total + get(row), 0)
+  const outcomes = sum((row) => choose(n, row.k))
+  const totals = { k: 'Total', outcomes: tiny(outcomes), share: tiny(outcomes / 2 ** n), probability: tiny(sum((row) => row.probability)) }
+
   return (
     <>
       <p className="text-sm text-muted-foreground">
         Outcome ω: {outcome.meaning} Each row shows one outcome with k successes (S) and n − k failures (F); S×2, F×1 means S, S, F. Ω has 2{superscript(n)} = {tiny(2 ** n)} outcomes; C(n, k) of them have k successes.
       </p>
-      <DataTable table={table} label="All values of k" empty="No values yet." rowClassName={(row) => (row.k === selected ? 'bg-accent font-bold' : '')} onRowClick={(row) => onSelect(row.k)} />
+      <DataTable table={table} label="All values of k" empty="No values yet." rowClassName={(row) => (row.k === selected ? 'bg-accent font-bold' : '')} onRowClick={(row) => onSelect(row.k)} totals={totals} />
     </>
   )
 }

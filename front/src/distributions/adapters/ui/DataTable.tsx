@@ -3,7 +3,8 @@ import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRi
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
-import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import type { ReactNode } from 'react'
 import type { features } from './tableFeatures'
 
 const PAGE_SIZES = [10, 20, 50, 100]
@@ -13,7 +14,7 @@ const SORTED = { asc: ['ascending', ArrowUp], desc: ['descending', ArrowDown] } 
  * The shadcn data table without its search bar: sortable headers, a menu to hide columns,
  * pagination and clickable rows. The columns, the data and the selection belong to the caller.
  */
-export function DataTable<TData extends RowData>({ table, label, empty, rowClassName, onRowClick }: { table: ReactTable<typeof features, TData>; label: string; empty: string; rowClassName: (row: TData) => string; onRowClick: (row: TData) => void }) {
+export function DataTable<TData extends RowData>({ table, label, empty, rowClassName, onRowClick, totals }: { table: ReactTable<typeof features, TData>; label: string; empty: string; rowClassName: (row: TData) => string; onRowClick: (row: TData) => void; totals?: Record<string, ReactNode> }) {
   const rows = table.getRowModel().rows
   const { pageIndex, pageSize } = table.state.pagination
   const pages = Math.max(1, table.getPageCount())
@@ -43,11 +44,12 @@ export function DataTable<TData extends RowData>({ table, label, empty, rowClass
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <div role="region" aria-label={label} tabIndex={0} className="w-full overflow-auto rounded-md border outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_[data-slot=table-container]]:overflow-visible">
+      <div role="region" aria-label={label} tabIndex={0} className="max-h-96 w-full overflow-auto rounded-md border outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_[data-slot=table-container]]:overflow-visible">
         {/* As wide as the card: the columns share it and their text wraps. */}
         <Table className="table-fixed [&_td]:px-1 [&_td]:break-words [&_td]:whitespace-normal [&_th]:px-1 [&_th]:break-words [&_th]:whitespace-normal">
           <TableCaption className="sr-only">{label}</TableCaption>
-          <TableHeader>
+          {/* The header and the total stay in view while the rows scroll. */}
+          <TableHeader className="sticky top-0 z-10 bg-card">
             {table.getHeaderGroups().map((group) => (
               <TableRow key={group.id}>
                 {group.headers.map((header) => {
@@ -92,6 +94,15 @@ export function DataTable<TData extends RowData>({ table, label, empty, rowClass
               ))
             )}
           </TableBody>
+          {totals && (
+            <TableFooter className="sticky bottom-0 bg-muted font-bold tabular-nums">
+              <TableRow className="h-12">
+                {table.getVisibleLeafColumns().map((column) => (
+                  <TableCell key={column.id}>{totals[column.id]}</TableCell>
+                ))}
+              </TableRow>
+            </TableFooter>
+          )}
         </Table>
       </div>
 

@@ -15,7 +15,8 @@ afterEach(() => {
 const stepsTex = () => [...screen.getByRole('list', { name: 'Step by step' }).querySelectorAll('annotation')].map((a) => a.textContent).join(' ')
 
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
-const rows = () => within(screen.getByRole('region', { name: 'All values of k' })).getAllByRole('row').slice(1)
+const rows = () => within(screen.getByRole('region', { name: 'All values of k' })).getAllByRole('row').slice(1, -1)
+const totalRow = () => within(screen.getByRole('region', { name: 'All values of k' })).getAllByRole('row').at(-1)!
 const ks = () => rows().map((row) => within(row).getAllByRole('cell')[1].textContent)
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 const status = () => screen.getByRole('status').textContent
@@ -132,4 +133,16 @@ test('has no accessibility violations', async () => {
   const results = await axe(container)
   // Assert
   expect(results).toHaveNoViolations()
+})
+
+test('totals the counts and chances of every k in a last row', () => {
+  // Arrange
+  render(<BinomialExample />)
+  type('Trials per experiment (n)', '4')
+  type('Probability of success (p)', '0.5')
+  // Act
+  press('Run instantly')
+  // Assert
+  const cells = within(totalRow()).getAllByRole('cell').map((cell) => cell.textContent)
+  expect(cells.filter(Boolean)).toEqual(['Total', '16', '1', '1'])
 })

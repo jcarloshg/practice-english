@@ -30,7 +30,8 @@ export function BinomialChart({ points, current, summary }: { points: Point[]; c
           <XAxis dataKey="k" ticks={axisTicks(points.length - 1)} interval={0} height={44} tickLine={false} axisLine={false}>
             <Label value="Number of successes (k)" position="insideBottom" className="fill-foreground" />
           </XAxis>
-          <YAxis domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} width={64} tickLine={false} axisLine={false} tickFormatter={(value: number) => short(value)}>
+          {/* The scale ends near the highest probability, not at 1, so the columns use the height. */}
+          <YAxis width={64} tickLine={false} axisLine={false} tickFormatter={(value: number) => short(value)}>
             <Label value="Probability" angle={-90} position="insideLeft" style={{ textAnchor: 'middle' }} className="fill-foreground" />
           </YAxis>
           <ChartTooltip content={<ChartTooltipContent labelFormatter={(_, items) => `k = ${items[0]?.payload.k}`} />} />
